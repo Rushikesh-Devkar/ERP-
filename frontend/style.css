@@ -20,8 +20,11 @@
 }
 
 /* Layout */
-html, body { height: 100%; }
+html { font-size: 16px; }
 body{
+  font-size: 16px;
+  height: 100%;
+
   background: radial-gradient(1200px 800px at 10% -10%, rgba(109,94,252,.35), transparent 60%),
               radial-gradient(900px 600px at 100% 0%, rgba(33,212,253,.25), transparent 55%),
               linear-gradient(180deg, var(--bg), var(--bg2));
@@ -126,7 +129,9 @@ body{
 .glass-title{
   font-weight: 800;
   letter-spacing: .2px;
+  color: #1b2a4a; /* force headings visible on light panels */
 }
+
 
 .metric{
   font-size: 1.6rem;
@@ -141,21 +146,25 @@ body{
 /* Tables */
 .table-modern{
   --bs-table-bg: transparent;
-  color: #ffffff;
+  /* ensure text is readable on both dark and light cards */
+  color: var(--lightText);
 }
+
 
 .table-modern thead th{
   background: rgba(27,42,74,.06);
-  color: #ffffff;
+  color: #1b2a4a; /* header text black for visibility */
   font-weight: 800;
   border-bottom: 1px solid rgba(27,42,74,.12);
 }
 
+
 .table-modern td{
   border-bottom: 1px solid rgba(27,42,74,.08);
   vertical-align: middle;
-  color: #ffffff;
+  color: #1b2a4a; /* ensure readable text (was white on light cards) */
 }
+
 .table-modern tbody tr:hover td{
   background: rgba(109,94,252,.06);
 }
