@@ -337,7 +337,8 @@
                   <div class="col-6 col-md-3"><button class="btn btn-soft rounded-pill w-100" onclick="notify('Apply Leave (placeholder)')"><i class="fa-solid fa-plane-departure me-2"></i>Apply Leave</button></div>
                   <div class="col-6 col-md-3"><button class="btn btn-soft rounded-pill w-100" onclick="notify('Request Document (placeholder)')"><i class="fa-solid fa-file-arrow-up me-2"></i>Request Document</button></div>
                   <div class="col-6 col-md-3"><button class="btn btn-soft rounded-pill w-100" onclick="renderStudentView('myTimetable')"><i class="fa-solid fa-table me-2"></i>View Timetable</button></div>
-                  <div class="col-6 col-md-3"><button class="btn btn-soft rounded-pill w-100" onclick="renderStudentView('myMarks')"><i class="fa-solid fa-award me-2"></i>View Results</button></div>
+                  <div class="col-6 col-md-3"><button class="btn btn-soft rounded-pill w-100" onclick="renderStudentView('myResults')"><i class="fa-solid fa-award me-2"></i>View Results</button></div>
+
 
                   <div class="col-6 col-md-3"><button class="btn btn-accent rounded-pill w-100" onclick="notify('Fee Payment (placeholder)')"><i class="fa-solid fa-receipt me-2"></i>Fee Payment</button></div>
                   <div class="col-6 col-md-3"><button class="btn btn-soft rounded-pill w-100" onclick="notify('Download ID Card (placeholder)')"><i class="fa-solid fa-id-card me-2"></i>Download ID Card</button></div>
@@ -502,200 +503,494 @@
     DashUI.ensureRole('student');
     DashUI.hydrateSidebarCollapse();
 
-    function notify(msg){
-      const toastEl = document.createElement('div');
-      toastEl.className = 'position-fixed top-0 end-0 m-3 p-3 rounded-3 text-white';
-      toastEl.style.background = 'rgba(17,24,39,.9)';
-      toastEl.style.backdropFilter = 'blur(10px)';
-      toastEl.style.border = '1px solid rgba(255,255,255,.12)';
-      toastEl.innerHTML = '<div class="fw-bold"><i class="fa-solid fa-circle-info me-2"></i>' + String(msg).replace(/</g,'<') + '</div>';
-      document.body.appendChild(toastEl);
-      setTimeout(() => toastEl.remove(), 2200);
-    }
+    // =============== UTILITY FUNCTIONS ===============
+    function getToken(){ return localStorage.getItem('token'); }
+    function getUser(){ try{ return JSON.parse(localStorage.getItem('user')); }catch{ return null; } }
 
-    // Demo data
-    const demo = {
-      student: {
-        name: 'Aarav Sharma',
-        classText: 'Class 10 - A',
-        rollNo: '10A-023',
-        welcome: 'Aarav'
-      },
-      stats: {
-        attendancePct: 91.2,
-        overallMarksPct: 87.5,
-        subjectsTotal: 7,
-        pendingFees: 18000,
-        leaveBalance: 4
-      },
-      attendance: {
-        presentDays: 23,
-        absentDays: 2,
-        leaveDays: 3,
-        holidayCount: 6
-      },
-      fees: {
-        total: 52000,
-        paid: 34000,
-        pending: 18000,
-        dueDate: '2026-06-12'
-      },
-      marksBySubject: [
-        { subject: 'Mathematics', obtained: 92, total: 100 },
-        { subject: 'Science', obtained: 88, total: 100 },
-        { subject: 'English', obtained: 84, total: 100 },
-        { subject: 'Social Studies', obtained: 79, total: 100 },
-        { subject: 'Computer', obtained: 90, total: 100 }
-      ],
-      upcomingExams: [
-        { subject: 'Mathematics', date: '2026-06-05', time: '10:00 AM' },
-        { subject: 'Science', date: '2026-06-07', time: '11:30 AM' },
-        { subject: 'English', date: '2026-06-10', time: '09:00 AM' }
-      ],
-      leaveRequests: [
-        { date: '2026-05-20', reason: 'Fever', status: 'Approved' },
-        { date: '2026-05-28', reason: 'Family function', status: 'Pending' },
-        { date: '2026-06-01', reason: 'Medical appointment', status: 'Rejected' }
-      ],
-      docRequests: [
-        { name: 'Bonafide Certificate', date: '2026-05-18', status: 'Pending' },
-        { name: 'Leaving Certificate', date: '2026-05-10', status: 'Approved' }
-      ],
-      timetable: [
-        { time: '09:00 - 09:50', subject: 'Mathematics', faculty: 'Dr. Mehta', room: 'A-101' },
-        { time: '10:00 - 10:50', subject: 'Science', faculty: 'Mrs. Roy', room: 'Lab-1' },
-        { time: '11:10 - 12:00', subject: 'English', faculty: 'Mr. Singh', room: 'B-204' },
-        { time: '12:30 - 01:20', subject: 'Computer', faculty: 'Ms. Verma', room: 'Lab-2' }
-      ]
-    };
-
-    // Render
     function formatINR(num){
       const n = Number(num || 0);
       try { return n.toLocaleString('en-IN'); } catch { return String(n); }
     }
 
-    document.getElementById('studentName').textContent = demo.student.name;
-    document.getElementById('studentClass').textContent = demo.student.classText;
-    document.getElementById('studentRoll').textContent = 'Roll No ' + demo.student.rollNo;
-    document.getElementById('welcomeStudent').textContent = demo.student.welcome;
-    document.getElementById('currentDate').textContent = new Date().toLocaleDateString();
+    function esc(v){ return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
 
-    document.getElementById('stat-attendance').textContent = demo.stats.attendancePct + '%';
-    document.getElementById('stat-marks').textContent = demo.stats.overallMarksPct + '%';
-    document.getElementById('stat-subjects').textContent = demo.stats.subjectsTotal;
-    document.getElementById('stat-pending-fees').textContent = '₹ ' + formatINR(demo.stats.pendingFees);
-    document.getElementById('stat-leave').textContent = demo.stats.leaveBalance;
+    function notify(msg, type){
+      const toastEl = document.createElement('div');
+      toastEl.className = 'position-fixed top-0 end-0 m-3 p-3 rounded-3 text-white';
+      toastEl.style.background = type === 'error' ? 'rgba(220,38,38,.9)' : 'rgba(17,24,39,.9)';
+      toastEl.style.backdropFilter = 'blur(10px)';
+      toastEl.style.border = '1px solid rgba(255,255,255,.12)';
+      toastEl.style.zIndex = '9999';
+      toastEl.innerHTML = '<div class="fw-bold"><i class="fa-solid '+(type==='error'?'fa-circle-exclamation':'fa-circle-info')+' me-2"></i>' + String(msg).replace(/</g,'<') + '</div>';
+      document.body.appendChild(toastEl);
+      setTimeout(() => toastEl.remove(), 2500);
+    }
 
-    document.getElementById('fee-due').textContent = 'Due in 10 days';
-
-    document.getElementById('attendancePct').textContent = demo.stats.attendancePct + '%';
-    document.getElementById('presentDays').textContent = demo.attendance.presentDays;
-    document.getElementById('absentDays').textContent = demo.attendance.absentDays;
-    document.getElementById('leaveDays').textContent = demo.attendance.leaveDays;
-    document.getElementById('holidayDays').textContent = demo.attendance.holidayCount;
-
-    document.getElementById('feesTotal').textContent = '₹ ' + formatINR(demo.fees.total);
-    document.getElementById('feesPaid').textContent = '₹ ' + formatINR(demo.fees.paid);
-    document.getElementById('feesPending').textContent = '₹ ' + formatINR(demo.fees.pending);
-    document.getElementById('feesDue').textContent = new Date(demo.fees.dueDate).toLocaleDateString();
-
-    document.getElementById('tbl-subject-marks').innerHTML = demo.marksBySubject.map(r => {
-      const pct = (r.obtained / r.total) * 100;
-      return `<tr><td><strong>${r.subject}</strong></td><td>${r.obtained}</td><td>${r.total}</td><td><span class="badge badge-soft rounded-pill">${pct.toFixed(1)}%</span></td></tr>`;
-    }).join('');
-
-    document.getElementById('tbl-upcoming-exams').innerHTML = demo.upcomingExams.map(r => {
-      return `<tr><td>${r.subject}</td><td>${new Date(r.date).toLocaleDateString()}</td><td>${r.time}</td></tr>`;
-    }).join('');
-
-    document.getElementById('tbl-leave-requests').innerHTML = demo.leaveRequests.map(r => {
-      const cls = r.status === 'Approved' ? 'badge-green' : (r.status === 'Pending' ? 'badge-amber' : 'badge-red');
-      return `<tr><td>${new Date(r.date).toLocaleDateString()}</td><td>${r.reason}</td><td><span class="badge ${cls} rounded-pill">${r.status}</span></td></tr>`;
-    }).join('');
-
-    document.getElementById('tbl-doc-requests').innerHTML = demo.docRequests.map(r => {
-      const cls = r.status === 'Approved' ? 'badge-green' : (r.status === 'Pending' ? 'badge-amber' : 'badge-red');
-      return `<tr><td>${r.name}</td><td>${new Date(r.date).toLocaleDateString()}</td><td><span class="badge ${cls} rounded-pill">${r.status}</span></td></tr>`;
-    }).join('');
-
-    document.getElementById('tbl-today-timetable').innerHTML = demo.timetable.map(r => {
-      return `<tr><td>${r.time}</td><td>${r.subject}</td><td>${r.faculty}</td><td>${r.room}</td></tr>`;
-    }).join('');
-
-    // Charts
-    new Chart(document.getElementById('attendanceCircle'), {
-      type: 'doughnut',
-      data: {
-        labels: ['Present', 'Absent+Leave+Holiday'],
-        datasets: [{
-          data: [demo.stats.attendancePct, Math.max(0, 100 - demo.stats.attendancePct)],
-          backgroundColor: ['rgba(109,94,252,.95)', 'rgba(255,255,255,.18)'],
-          borderColor: ['rgba(109,94,252,1)', 'rgba(255,255,255,.18)'],
-          borderWidth: 1,
-          hoverOffset: 2
-        }]
-      },
-      options: {
-        responsive: true,
-        cutout: '72%',
-        plugins: { legend: { display: false } }
-      }
-    });
-
-    new Chart(document.getElementById('feesProgress'), {
-      type: 'bar',
-      data: {
-        labels: ['Fees'],
-        datasets: [{
-          label: 'Paid',
-          data: [Math.round((demo.fees.paid / demo.fees.total) * 100)],
-          backgroundColor: ['rgba(33,212,253,.65)'],
-          borderColor: ['rgba(33,212,253,1)'],
-          borderWidth: 1,
-          borderRadius: 10,
-          barThickness: 26
-        }]
-      },
-      options: {
-        responsive: true,
-        scales: {
-          y: {
-            beginAtZero: true,
-            max: 100,
-            ticks: { color: 'rgba(234,240,255,.75)' },
-            grid: { color: 'rgba(234,240,255,.08)' }
-          },
-          x: { ticks: { color: 'rgba(234,240,255,.75)' }, grid: { display: false } }
+    async function apiCall(endpoint, options = {}){
+      const token = getToken();
+      const config = {
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Content-Type': 'application/json',
         },
-        plugins: { legend: { display: false } }
+        ...options,
+      };
+      const res = await fetch('http://localhost:5000/api' + endpoint, config);
+      if(!res.ok){
+        if(res.status === 401) { DashUI.logout(); return; }
+        const text = await res.text();
+        throw new Error(text || 'Request failed (' + res.status + ')');
       }
+      const contentType = res.headers.get('content-type') || '';
+      if(contentType.includes('application/json')) return res.json();
+      return res.text();
+    }
+
+    // =============== GET STUDENT INFO FROM AUTH ===============
+    const currentUser = getUser();
+    let studentInfo = {
+      name: currentUser?.name || 'Student',
+      className: currentUser?.class || '—',
+      rollNo: currentUser?.rollNo || '—',
+      section: currentUser?.section || '',
+      id: currentUser?.id || '',
+      studentId: currentUser?.studentId || ''
+    };
+
+    // Populate sidebar profile from auth
+    document.getElementById('studentName').textContent = studentInfo.name;
+    document.getElementById('studentClass').textContent = studentInfo.className + (studentInfo.section ? ' - ' + studentInfo.section : '');
+    document.getElementById('studentRoll').textContent = 'Roll No ' + studentInfo.rollNo;
+    document.getElementById('welcomeStudent').textContent = studentInfo.name.split(' ')[0];
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    // =============== GLOBAL CHART REFERENCES ===============
+    let attendanceChart = null;
+    let feesChart = null;
+
+    function destroyChart(ref){
+      if(ref && typeof ref.destroy === 'function') try{ ref.destroy(); }catch(e){}
+      return null;
+    }
+
+    // =============== LOAD ALL DASHBOARD DATA ===============
+    async function loadDashboard(){
+      try {
+        const [summary, attendance, fees, marks, exams, leaves, docs, timetable, announcements] = await Promise.all([
+          apiCall('/students/dashboard-summary').catch(() => null),
+          apiCall('/students/attendance').catch(() => null),
+          apiCall('/students/fees').catch(() => null),
+          apiCall('/students/marks').catch(() => null),
+          apiCall('/students/exams').catch(() => null),
+          apiCall('/students/leave-requests').catch(() => null),
+          apiCall('/students/document-requests').catch(() => null),
+          apiCall('/students/timetable').catch(() => null),
+          apiCall('/announcements').catch(() => null),
+        ]);
+
+        populateStats(summary);
+        populateAttendance(attendance);
+        populateFees(fees);
+        populateMarks(marks);
+        populateExams(exams);
+        populateLeaves(leaves);
+        populateDocuments(docs);
+        populateTimetable(timetable);
+        populateAnnouncements(announcements);
+      } catch (err) {
+        console.error('Dashboard load error:', err);
+        notify('Failed to load some dashboard data', 'error');
+      }
+    }
+
+    // =============== POPULATE STAT CARDS ===============
+    function populateStats(data){
+      if(!data) return;
+      document.getElementById('stat-attendance').textContent = (data.attendancePct || 0) + '%';
+      document.getElementById('stat-marks').textContent = (data.marksPct || 0) + '%';
+      document.getElementById('stat-subjects').textContent = data.subjectCount || 0;
+      document.getElementById('stat-pending-fees').textContent = '₹ ' + formatINR(data.pendingFees || 0);
+      document.getElementById('stat-leave').textContent = data.leaveBalance || 0;
+
+      // Trends (simple: green arrows for positive)
+      document.getElementById('trend-attendance').textContent = (data.attendancePct || 0) >= 75 ? '+ Good' : '+ Needs improvement';
+      document.getElementById('trend-marks').textContent = (data.marksPct || 0) + '%';
+      document.getElementById('trend-subjects').textContent = (data.subjectCount || 0) + ' active';
+
+      if(data.dueDate){
+        const due = new Date(data.dueDate);
+        const daysLeft = Math.ceil((due - new Date()) / (1000*60*60*24));
+        document.getElementById('fee-due').textContent = daysLeft > 0 ? 'Due in ' + daysLeft + ' days' : 'Overdue!';
+      }
+    }
+
+    // =============== POPULATE ATTENDANCE OVERVIEW ===============
+    function populateAttendance(data){
+      if(!data) return;
+      document.getElementById('attendancePct').textContent = (data.attendancePct || 0) + '%';
+      document.getElementById('presentDays').textContent = data.present || 0;
+      document.getElementById('absentDays').textContent = data.absent || 0;
+      document.getElementById('leaveDays').textContent = data.leave || 0;
+      document.getElementById('holidayDays').textContent = data.holiday || 0;
+
+      // Donut chart
+      attendanceChart = destroyChart(attendanceChart);
+      const pct = data.attendancePct || 0;
+      attendanceChart = new Chart(document.getElementById('attendanceCircle'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Present', 'Absent+Leave+Holiday'],
+          datasets: [{
+            data: [pct, Math.max(0, 100 - pct)],
+            backgroundColor: ['rgba(109,94,252,.95)', 'rgba(255,255,255,.18)'],
+            borderColor: ['rgba(109,94,252,1)', 'rgba(255,255,255,.18)'],
+            borderWidth: 1,
+            hoverOffset: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          cutout: '72%',
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // =============== POPULATE FEES DETAILS ===============
+    function populateFees(data){
+      if(!data) return;
+      document.getElementById('feesTotal').textContent = '₹ ' + formatINR(data.totalFees || 0);
+      document.getElementById('feesPaid').textContent = '₹ ' + formatINR(data.paidFees || 0);
+      document.getElementById('feesPending').textContent = '₹ ' + formatINR(data.pendingFees || 0);
+      if(data.dueDate){
+        document.getElementById('feesDue').textContent = new Date(data.dueDate).toLocaleDateString('en-IN');
+      }
+
+      // Fees progress bar chart
+      feesChart = destroyChart(feesChart);
+      const paidPct = data.totalFees > 0 ? Math.round((data.paidFees / data.totalFees) * 100) : 0;
+      feesChart = new Chart(document.getElementById('feesProgress'), {
+        type: 'bar',
+        data: {
+          labels: ['Fees'],
+          datasets: [{
+            label: 'Paid',
+            data: [paidPct],
+            backgroundColor: ['rgba(33,212,253,.65)'],
+            borderColor: ['rgba(33,212,253,1)'],
+            borderWidth: 1,
+            borderRadius: 10,
+            barThickness: 26
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: 'rgba(234,240,255,.75)' },
+              grid: { color: 'rgba(234,240,255,.08)' }
+            },
+            x: { ticks: { color: 'rgba(234,240,255,.75)' }, grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Update "Pay Pending Fees" button to be functional
+      document.querySelector('.btn-accent.rounded-pill.w-100').onclick = function(){ payFeesModal(); };
+    }
+
+    // =============== POPULATE SUBJECT WISE MARKS ===============
+    function populateMarks(data){
+      const tbody = document.getElementById('tbl-subject-marks');
+      if(!data || !data.marks || data.marks.length === 0){
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No marks data available</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.marks.map(r => {
+        const pct = ((r.obtained || 0) / (r.total || 100)) * 100;
+        return '<tr><td><strong>' + esc(r.subject) + '</strong></td><td>' + (r.obtained || 0) + '</td><td>' + (r.total || 100) + '</td><td><span class="badge badge-soft rounded-pill">' + pct.toFixed(1) + '%</span></td></tr>';
+      }).join('');
+    }
+
+    // =============== POPULATE UPCOMING EXAMS ===============
+    function populateExams(data){
+      const tbody = document.getElementById('tbl-upcoming-exams');
+      if(!data || !data.exams || data.exams.length === 0){
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No upcoming exams</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.exams.map(r => {
+        const d = new Date(r.date);
+        return '<tr><td>' + esc(r.subject) + '</td><td>' + d.toLocaleDateString('en-IN') + '</td><td>' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + '</td></tr>';
+      }).join('');
+    }
+
+    // =============== POPULATE LEAVE REQUESTS ===============
+    function populateLeaves(data){
+      const tbody = document.getElementById('tbl-leave-requests');
+      if(!data || !data.leaves || data.leaves.length === 0){
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No leave requests</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.leaves.slice(0, 10).map(r => {
+        const cls = r.status === 'Approved' ? 'badge-green' : (r.status === 'Rejected' ? 'badge-red' : 'badge-amber');
+        return '<tr><td>' + new Date(r.date).toLocaleDateString('en-IN') + '</td><td>' + esc(r.reason) + '</td><td><span class="badge ' + cls + ' rounded-pill">' + esc(r.status) + '</span></td></tr>';
+      }).join('');
+    }
+
+    // =============== POPULATE DOCUMENT REQUESTS ===============
+    function populateDocuments(data){
+      const tbody = document.getElementById('tbl-doc-requests');
+      if(!data || !data.documents || data.documents.length === 0){
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No document requests</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.documents.slice(0, 10).map(r => {
+        const cls = r.status === 'Approved' ? 'badge-green' : (r.status === 'Rejected' ? 'badge-red' : 'badge-amber');
+        return '<tr><td>' + esc(r.documentType) + '</td><td>' + new Date(r.createdAt).toLocaleDateString('en-IN') + '</td><td><span class="badge ' + cls + ' rounded-pill">' + esc(r.status) + '</span></td></tr>';
+      }).join('');
+    }
+
+    // =============== POPULATE TIMETABLE ===============
+    function populateTimetable(data){
+      const tbody = document.getElementById('tbl-today-timetable');
+      if(!data || !data.periods || data.periods.length === 0){
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No timetable for today</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.periods.map(r => {
+        const timeStr = r.startTime + ' - ' + r.endTime;
+        return '<tr><td>' + timeStr + '</td><td>' + esc(r.subject) + '</td><td>' + esc(r.faculty) + '</td><td>' + esc(r.room) + '</td></tr>';
+      }).join('');
+    }
+
+    // =============== POPULATE ANNOUNCEMENTS ===============
+    function populateAnnouncements(data){
+      const container = document.querySelector('#student-main .card-glass.p-3.h-100 .d-flex.flex-column.gap-2');
+      if(!container) return;
+      if(!data || !data.announcements || data.announcements.length === 0){
+        container.innerHTML = '<div class="p-2 text-center text-muted">No announcements</div>';
+        return;
+      }
+      const icons = { 'Exam': 'fa-calendar-days', 'Notice': 'fa-bullhorn', 'Meeting': 'fa-people-group', 'Event': 'fa-star' };
+      container.innerHTML = data.announcements.slice(0, 5).map(a => {
+        const icon = icons[a.type] || 'fa-bullhorn';
+        const colors = ['rgba(33,212,253,.95)', 'rgba(245,158,11,.95)', 'rgba(109,94,252,.95)', 'rgba(34,197,94,.95)'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        return '<div class="p-2" style="border:1px solid rgba(255,255,255,.10); border-radius:14px; background:rgba(255,255,255,.03)">' +
+          '<div class="fw-bold"><i class="fa-solid ' + icon + ' me-2" style="color:' + color + '"></i>' + esc(a.title) + '</div>' +
+          '<div class="text-muted" style="color:rgba(234,240,255,.65)!important;">' + esc(a.content) + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    // =============== QUICK ACTIONS ===============
+    // Apply Leave Modal
+    function applyLeaveModal(){
+      showModal('Apply Leave', `
+        <form id="leaveForm">
+          <div class="mb-2">
+            <label class="fw-bold small">Leave Type</label>
+            <select class="form-select form-select-sm" id="leaveType">
+              <option value="Casual">Casual</option>
+              <option value="Medical">Medical</option>
+              <option value="Sick">Sick</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="fw-bold small">From Date</label>
+            <input type="date" class="form-control form-control-sm" id="leaveFrom" required>
+          </div>
+          <div class="mb-2">
+            <label class="fw-bold small">To Date</label>
+            <input type="date" class="form-control form-control-sm" id="leaveTo" required>
+          </div>
+          <div class="mb-2">
+            <label class="fw-bold small">Reason</label>
+            <textarea class="form-control form-control-sm" id="leaveReason" rows="2" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-accent rounded-pill w-100 mt-2">Submit Leave Request</button>
+        </form>
+      `);
+      document.getElementById('leaveForm').onsubmit = async function(e){
+        e.preventDefault();
+        try {
+          await apiCall('/students/apply-leave', {
+            method: 'POST',
+            body: JSON.stringify({
+              leaveType: document.getElementById('leaveType').value,
+              fromDate: document.getElementById('leaveFrom').value,
+              toDate: document.getElementById('leaveTo').value,
+              reason: document.getElementById('leaveReason').value
+            })
+          });
+          closeModal();
+          notify('Leave request submitted');
+          loadDashboard();
+        } catch(err){
+          notify('Failed: ' + err.message, 'error');
+        }
+      };
+    }
+
+    // Request Document Modal
+    function requestDocModal(){
+      showModal('Request Document', `
+        <form id="docForm">
+          <div class="mb-2">
+            <label class="fw-bold small">Document Type</label>
+            <select class="form-select form-select-sm" id="docType">
+              <option value="Bonafide">Bonafide Certificate</option>
+              <option value="Character">Character Certificate</option>
+              <option value="TC">Transfer Certificate</option>
+              <option value="IDCard">ID Card</option>
+              <option value="Marks Card">Marks Card</option>
+              <option value="Leaving">Leaving Certificate</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="fw-bold small">Reason (optional)</label>
+            <textarea class="form-control form-control-sm" id="docReason" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn btn-accent rounded-pill w-100 mt-2">Submit Request</button>
+        </form>
+      `);
+      document.getElementById('docForm').onsubmit = async function(e){
+        e.preventDefault();
+        try {
+          await apiCall('/students/request-document', {
+            method: 'POST',
+            body: JSON.stringify({
+              documentType: document.getElementById('docType').value,
+              reason: document.getElementById('docReason').value
+            })
+          });
+          closeModal();
+          notify('Document request submitted');
+          loadDashboard();
+        } catch(err){
+          notify('Failed: ' + err.message, 'error');
+        }
+      };
+    }
+
+    // Pay Fees Modal
+    function payFeesModal(){
+      showModal('Pay Pending Fees', `
+        <form id="payFeesForm">
+          <div class="mb-2">
+            <label class="fw-bold small">Amount (₹)</label>
+            <input type="number" class="form-control form-control-sm" id="payAmount" min="1" required placeholder="Enter amount">
+          </div>
+          <div class="mb-2">
+            <label class="fw-bold small">Payment Method</label>
+            <select class="form-select form-select-sm" id="payMethod">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+              <option value="BankTransfer">Bank Transfer</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-accent rounded-pill w-100 mt-2">Pay Now</button>
+          <div class="small mt-2 text-muted">Demo payment — will update DB directly. Razorpay/Stripe integration can be added later.</div>
+        </form>
+      `);
+      document.getElementById('payFeesForm').onsubmit = async function(e){
+        e.preventDefault();
+        try {
+          const result = await apiCall('/students/pay-fees', {
+            method: 'POST',
+            body: JSON.stringify({
+              amount: Number(document.getElementById('payAmount').value),
+              paymentMethod: document.getElementById('payMethod').value
+            })
+          });
+          closeModal();
+          notify('Payment of ₹' + formatINR(Number(document.getElementById('payAmount').value)) + ' successful');
+          loadDashboard();
+        } catch(err){
+          notify('Payment failed: ' + err.message, 'error');
+        }
+      };
+    }
+
+    // Download ID Card
+    async function downloadIdCard(){
+      try {
+        const token = getToken();
+        const res = await fetch('http://localhost:5000/api/students/download-id-card', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if(!res.ok) throw new Error('Failed to generate ID card');
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ID_Card_' + (studentInfo.rollNo || 'student') + '.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        notify('ID Card downloaded');
+      } catch(err){
+        notify('Failed: ' + err.message, 'error');
+      }
+    }
+
+    // =============== MODAL SYSTEM ===============
+    let modalOverlay = null;
+
+    function showModal(title, content){
+      closeModal();
+      modalOverlay = document.createElement('div');
+      modalOverlay.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center';
+      modalOverlay.style.background = 'rgba(0,0,0,.55)';
+      modalOverlay.style.zIndex = '9998';
+      modalOverlay.innerHTML = '<div class="card-glass p-4" style="max-width:480px;width:90%;max-height:90vh;overflow-y:auto;border-radius:18px;">' +
+        '<div class="d-flex align-items-center justify-content-between mb-3">' +
+        '<h5 class="glass-title m-0">' + esc(title) + '</h5>' +
+        '<button class="btn btn-sm btn-soft rounded-pill" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>' +
+        '</div>' + content + '</div>';
+      document.body.appendChild(modalOverlay);
+    }
+
+    function closeModal(){
+      if(modalOverlay){ modalOverlay.remove(); modalOverlay = null; }
+    }
+    window.closeModal = closeModal;
+
+    // =============== WIRE QUICK ACTION BUTTONS ===============
+    document.querySelectorAll('.quick-actions .row .col-6 .btn, .row.g-2 .col-6 .btn').forEach(btn => {
+      const text = btn.textContent.trim();
+      if(text.includes('Apply Leave')) btn.onclick = applyLeaveModal;
+      else if(text.includes('Request Document')) btn.onclick = requestDocModal;
+      else if(text.includes('Fee Payment')) btn.onclick = payFeesModal;
+      else if(text.includes('Download ID')) btn.onclick = downloadIdCard;
     });
 
-    // Navigation placeholders
-    function renderStudentView(view){
-      const placeholderMap = {
-        dashboard: 'Dashboard',
-        myProfile: 'My Profile (placeholder)',
-        myAttendance: 'My Attendance (placeholder)',
-        myMarks: 'My Marks (placeholder)',
-        myTimetable: 'My Timetable (placeholder)',
-        mySubjects: 'My Subjects (placeholder)',
-        examSchedule: 'Exam Schedule (placeholder)',
-        myPerformance: 'My Performance (placeholder)',
-        feeDetails: 'Fee Details (placeholder)',
-        paymentHistory: 'Payment History (placeholder)',
-        feeReceipts: 'Fee Receipts (placeholder)',
-        applyLeave: 'Apply Leave (placeholder)',
-        documentRequests: 'Document Requests (placeholder)',
-        leaveHistory: 'Leave History (placeholder)',
-        announcements: 'Announcements (placeholder)',
-        notices: 'Notices (placeholder)',
-        library: 'Library (placeholder)',
-        hostel: 'Hostel (placeholder)',
-        transport: 'Transport (placeholder)'
-      };
+    // Manual wiring since the above might not match due to icon prefixes
+    const allButtons = document.querySelectorAll('.row.g-2 .btn');
+    allButtons.forEach(btn => {
+      const txt = btn.textContent.trim();
+      if(txt.includes('Apply Leave')) btn.onclick = function(e){ e.preventDefault(); applyLeaveModal(); };
+      else if(txt.includes('Request Document')) btn.onclick = function(e){ e.preventDefault(); requestDocModal(); };
+      else if(txt.includes('Fee Payment')) btn.onclick = function(e){ e.preventDefault(); payFeesModal(); };
+      else if(txt.includes('Download ID')) btn.onclick = function(e){ e.preventDefault(); downloadIdCard(); };
+    });
 
+    // Fix the "Pay Pending Fees" button text in fees card
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = btn.textContent.trim();
+      if(txt.includes('Pay Pending')) btn.onclick = function(e){ e.preventDefault(); payFeesModal(); };
+    });
+
+    // =============== NAVIGATION / ROUTER ===============
+    function renderStudentView(view){
       const studentDashboard = document.getElementById('student-dashboard');
       const studentMain = document.getElementById('student-main');
       const placeholder = document.getElementById('student-placeholder');
@@ -704,24 +999,12 @@
         placeholder.classList.add('d-none');
         studentMain.classList.remove('d-none');
         studentDashboard.classList.remove('d-none');
+        loadDashboard();
       } else {
         studentMain.classList.add('d-none');
         studentDashboard.classList.add('d-none');
         placeholder.classList.remove('d-none');
-        const text = placeholderMap[view] || 'Dashboard';
-        placeholder.innerHTML = `
-          <div class="card-glass-light p-4">
-            <h4 class="glass-title mb-2"><i class="fa-solid fa-layer-group me-2"></i>${text}</h4>
-            <p class="mb-0" style="color:rgba(27,42,74,.65)!important; font-weight:700;">
-              Placeholder view. Connect to Attendance/Marks/Fees/Leave/Document/Timetable APIs when available.
-            </p>
-            <div class="mt-3">
-              <button class="btn btn-accent rounded-pill" onclick="renderStudentView('dashboard')">
-                <i class="fa-solid fa-house me-2"></i>Back to Dashboard
-              </button>
-            </div>
-          </div>
-        `;
+        renderDynamicView(view);
       }
 
       // Active visuals
@@ -731,7 +1014,356 @@
       });
     }
 
+    function renderDynamicView(view){
+      const ph = document.getElementById('student-placeholder');
+      ph.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>';
+
+      switch(view){
+        case 'myProfile':
+          renderProfileView(ph);
+          break;
+        case 'myAttendance':
+          renderAttendanceView(ph);
+          break;
+        case 'myMarks':
+          renderMarksView(ph);
+          break;
+        case 'myTimetable':
+          renderTimetableView(ph);
+          break;
+        case 'mySubjects':
+          renderSubjectsView(ph);
+          break;
+        case 'examSchedule':
+          renderExamScheduleView(ph);
+          break;
+        case 'myPerformance':
+          renderPerformanceView(ph);
+          break;
+        case 'feeDetails':
+          renderFeesView(ph);
+          break;
+        case 'paymentHistory':
+          renderPaymentHistoryView(ph);
+          break;
+        case 'feeReceipts':
+          renderPlaceholder(ph, 'Fee Receipts', 'Fee receipts will appear here once payments are made.');
+          break;
+        case 'applyLeave':
+          renderLeaveFormView(ph);
+          break;
+        case 'documentRequests':
+          renderDocumentRequestsView(ph);
+          break;
+        case 'leaveHistory':
+          renderLeaveHistoryView(ph);
+          break;
+        case 'announcements':
+          renderAnnouncementsView(ph);
+          break;
+        case 'notices':
+          renderPlaceholder(ph, 'Notices', 'Notices section coming soon.');
+          break;
+        case 'library':
+          renderPlaceholder(ph, 'Library', 'Library management system coming soon. You will be able to view and borrow books here.');
+          break;
+        case 'hostel':
+          renderPlaceholder(ph, 'Hostel', 'Hostel management coming soon.');
+          break;
+        case 'transport':
+          renderPlaceholder(ph, 'Transport', 'Transport management coming soon.');
+          break;
+        default:
+          renderPlaceholder(ph, view, 'This section is being developed.');
+      }
+    }
+
+    function renderPlaceholder(ph, title, msg){
+      ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-layer-group me-2"></i>' + esc(title) + '</h4><p class="mb-3" style="color:rgba(27,42,74,.65)!important;font-weight:700;">' + esc(msg) + '</p><button class="btn btn-accent rounded-pill" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back to Dashboard</button></div>';
+    }
+
+    // =============== DYNAMIC VIEWS ===============
+    async function renderProfileView(ph){
+      try {
+        const data = await apiCall('/students/profile');
+        const s = data.student || {};
+        const a = data.admission || {};
+
+        const name = esc(s.name || 'Student');
+        const className = esc(s.class || '—');
+        const section = esc(s.section || '—');
+        const rollNo = esc(s.rollNo || '—');
+        const parentName = esc(s.parentName || '—');
+        const email = esc(s.email || '—');
+        const dob = a.dob ? new Date(a.dob).toLocaleDateString('en-IN') : '—';
+        const gender = esc(a.gender || '—');
+        const bloodGroup = esc(a.blood_group || '—');
+        const mobile = esc(a.student_mobile || '—');
+        const fatherName = esc([a.father_first_name, a.father_last_name].filter(Boolean).join(' ') || '—');
+        const fatherMobile = esc(a.father_mobile || '—');
+        const motherName = esc([a.mother_first_name, a.mother_last_name].filter(Boolean).join(' ') || '—');
+        const motherMobile = esc(a.mother_mobile || '—');
+        const guardian = esc(a.guardian_name || '—');
+        const guardianMobile = esc(a.guardian_mobile || '—');
+        const address = esc([a.present_address_line1, a.present_city, a.present_state, a.present_pincode].filter(Boolean).join(', ') || '—');
+        const emergency = esc([a.emergency_contact_name, a.emergency_contact_mobile].filter(Boolean).join(' - ') || '—');
+        const nationality = esc(a.nationality || 'Indian');
+        const aadhaar = esc(a.aadhaar_no || '—');
+        const prevSchool = esc(a.previous_school_name || '—');
+
+        ph.innerHTML = '<div class="card-glass-light p-4">' +
+          '<div class="d-flex align-items-center gap-3 mb-3">' +
+          '<div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,rgba(109,94,252,.95),rgba(33,212,253,.75));display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-user fs-2" style="color:#fff;"></i></div>' +
+          '<div><h4 class="glass-title mb-1">' + name + '</h4><div class="text-muted small">' + className + ' - ' + section + ' | Roll: ' + rollNo + '</div></div>' +
+          '</div>' +
+          '<div class="row g-3">' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Email</div><div class="kv-value">' + email + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Mobile</div><div class="kv-value">' + mobile + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Date of Birth</div><div class="kv-value">' + dob + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Gender</div><div class="kv-value">' + gender + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Blood Group</div><div class="kv-value">' + bloodGroup + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Nationality</div><div class="kv-value">' + nationality + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Aadhaar No</div><div class="kv-value">' + aadhaar + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Parent/Guardian</div><div class="kv-value">' + parentName + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Father</div><div class="kv-value">' + fatherName + ' (' + fatherMobile + ')' + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Mother</div><div class="kv-value">' + motherName + ' (' + motherMobile + ')' + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Guardian</div><div class="kv-value">' + guardian + ' (' + guardianMobile + ')' + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Emergency</div><div class="kv-value">' + emergency + '</div></div></div>' +
+          '<div class="col-md-6"><div class="profile-kv"><div class="kv-label">Previous School</div><div class="kv-value">' + prevSchool + '</div></div></div>' +
+          '</div>' +
+          '<div class="mt-3"><button class="btn btn-accent rounded-pill" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back to Dashboard</button></div>' +
+          '</div>';
+      } catch(err){
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2">My Profile</h4><p class="text-danger">Failed to load profile: ' + esc(err.message) + '</p><button class="btn btn-accent rounded-pill" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div>';
+      }
+    }
+
+    async function renderAttendanceView(ph){
+      try {
+        const data = await apiCall('/students/attendance');
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-calendar-check me-2"></i>My Attendance</h4>' +
+          '<div class="row g-3 mt-2">' +
+          '<div class="col-6 col-md-3"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#6d5efc">' + (data.present||0) + '</div><div class="small text-muted fw-bold">Present</div></div></div>' +
+          '<div class="col-6 col-md-3"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#ef4444">' + (data.absent||0) + '</div><div class="small text-muted fw-bold">Absent</div></div></div>' +
+          '<div class="col-6 col-md-3"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#f59e0b">' + (data.leave||0) + '</div><div class="small text-muted fw-bold">Leave</div></div></div>' +
+          '<div class="col-6 col-md-3"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#21d4fd">' + (data.holiday||0) + '</div><div class="small text-muted fw-bold">Holiday</div></div></div>' +
+          '</div>' +
+          '<div class="mt-3"><canvas id="attendanceDetailChart" height="200"></canvas></div>' +
+          '<div class="mt-3"><button class="btn btn-accent rounded-pill" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div></div>';
+
+        new Chart(document.getElementById('attendanceDetailChart'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Present', 'Absent', 'Leave', 'Holiday'],
+            datasets: [{
+              data: [data.present||0, data.absent||0, data.leave||0, data.holiday||0],
+              backgroundColor: ['rgba(109,94,252,.95)', 'rgba(239,68,68,.8)', 'rgba(245,158,11,.8)', 'rgba(33,212,253,.8)'],
+              borderColor: ['rgba(109,94,252,1)', 'rgba(239,68,68,1)', 'rgba(245,158,11,1)', 'rgba(33,212,253,1)'],
+              borderWidth: 1
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#374151' } } } }
+        });
+      } catch(err){
+        renderPlaceholder(ph, 'My Attendance', 'Failed to load: ' + err.message);
+      }
+    }
+
+    async function renderMarksView(ph){
+      try {
+        const data = await apiCall('/students/marks');
+        const rows = (data.marks || []).map(r => {
+          const pct = ((r.obtained || 0) / (r.total || 100)) * 100;
+          return '<tr><td>' + esc(r.subject) + '</td><td>' + (r.obtained||0) + '</td><td>' + (r.total||100) + '</td><td><span class="badge badge-soft rounded-pill">' + pct.toFixed(1) + '%</span></td></tr>';
+        }).join('') || '<tr><td colspan="4" class="text-center text-muted">No marks available</td></tr>';
+
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-star-half-stroke me-2"></i>My Marks</h4>' +
+          '<div class="table-responsive"><table class="table table-modern"><thead><tr><th>Subject</th><th>Obtained</th><th>Total</th><th>Percentage</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<button class="btn btn-accent rounded-pill mt-2" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div>';
+      } catch(err){
+        renderPlaceholder(ph, 'My Marks', 'Failed to load: ' + err.message);
+      }
+    }
+
+    async function renderTimetableView(ph){
+      try {
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        let fullHtml = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-table me-2"></i>My Timetable</h4>';
+
+        for(const day of days){
+          const data = await apiCall('/students/timetable?day=' + day).catch(() => ({ periods: [] }));
+          const rows = (data.periods || []).map(r =>
+            '<tr><td>' + r.startTime + ' - ' + r.endTime + '</td><td>' + esc(r.subject) + '</td><td>' + esc(r.faculty) + '</td><td>' + esc(r.room) + '</td></tr>'
+          ).join('') || '<tr><td colspan="4" class="text-center text-muted">No classes</td></tr>';
+
+          const todayIdx = new Date().getDay();
+          const isToday = days[todayIdx] === day;
+          fullHtml += '<div class="mt-2 p-2" style="border:1px solid ' + (isToday ? 'rgba(109,94,252,.4)' : 'rgba(27,42,74,.12)') + ';border-radius:12px;">' +
+            '<h6 class="fw-bold mb-1" style="color:' + (isToday ? '#6d5efc' : 'inherit') + '">' + day + (isToday ? ' (Today)' : '') + '</h6>' +
+            '<div class="table-responsive"><table class="table table-modern table-sm mb-0"><thead><tr><th>Time</th><th>Subject</th><th>Faculty</th><th>Room</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+        }
+
+        fullHtml += '<div class="mt-3"><button class="btn btn-accent rounded-pill" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div></div>';
+        ph.innerHTML = fullHtml;
+      } catch(err){
+        renderPlaceholder(ph, 'My Timetable', 'Failed to load: ' + err.message);
+      }
+    }
+
+    async function renderSubjectsView(ph){
+      renderPlaceholder(ph, 'My Subjects', 'Subject list will be available once teachers assign subjects to your class.');
+    }
+
+    async function renderExamScheduleView(ph){
+      try {
+        const data = await apiCall('/students/exams');
+        const rows = (data.exams || []).map(r => {
+          const d = new Date(r.date);
+          return '<tr><td>' + esc(r.name || r.subject) + '</td><td>' + esc(r.subject) + '</td><td>' + d.toLocaleDateString('en-IN') + '</td><td>' + (r.maxMarks || 100) + '</td></tr>';
+        }).join('') || '<tr><td colspan="4" class="text-center text-muted">No exams scheduled</td></tr>';
+
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-chalkboard-user me-2"></i>Exam Schedule</h4>' +
+          '<div class="table-responsive"><table class="table table-modern"><thead><tr><th>Exam Name</th><th>Subject</th><th>Date</th><th>Max Marks</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<button class="btn btn-accent rounded-pill mt-2" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div>';
+      } catch(err){
+        renderPlaceholder(ph, 'Exam Schedule', 'Failed to load: ' + err.message);
+      }
+    }
+
+    async function renderPerformanceView(ph){
+      try {
+        const data = await apiCall('/students/dashboard-summary');
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-chart-column me-2"></i>My Performance</h4>' +
+          '<div class="row g-3 mt-2">' +
+          '<div class="col-6 col-md-3"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#6d5efc">' + (data.attendancePct||0) + '%</div><div class="small text-muted fw-bold">Attendance</div></div></div>' +
+          '<div class="col-6 col-md-3"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#21d4fd">' + (data.marksPct||0) + '%</div><div class="small text-muted fw-bold">Marks</div></div></div>' +
+          '<div class="col-6 col-md-3"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#f59e0b">' + (data.subjectCount||0) + '</div><div class="small text-muted fw-bold">Subjects</div></div></div>' +
+          '<div class="col-6 col-md-3"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#22c55e">' + (data.leaveBalance||0) + '</div><div class="small text-muted fw-bold">Leave Balance</div></div></div>' +
+          '</div>' +
+          '<div class="mt-3"><button class="btn btn-accent rounded-pill" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div></div>';
+      } catch(err){
+        renderPlaceholder(ph, 'My Performance', 'Failed to load: ' + err.message);
+      }
+    }
+
+    async function renderFeesView(ph){
+      try {
+        const data = await apiCall('/students/fees');
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-receipt me-2"></i>Fee Details</h4>' +
+          '<div class="row g-3 mt-2">' +
+          '<div class="col-md-4"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#6d5efc">₹ ' + formatINR(data.totalFees||0) + '</div><div class="small text-muted fw-bold">Total Fees</div></div></div>' +
+          '<div class="col-md-4"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#22c55e">₹ ' + formatINR(data.paidFees||0) + '</div><div class="small text-muted fw-bold">Paid</div></div></div>' +
+          '<div class="col-md-4"><div class="p-3 text-center" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;"><div class="fs-3 fw-extrabold" style="color:#ef4444">₹ ' + formatINR(data.pendingFees||0) + '</div><div class="small text-muted fw-bold">Pending</div></div></div>' +
+          '</div>' +
+          '<div class="mt-3"><button class="btn btn-accent rounded-pill" onclick="payFeesModal()"><i class="fa-solid fa-credit-card me-2"></i>Pay Pending Fees</button></div>' +
+          '<div class="mt-2"><button class="btn btn-soft rounded-pill" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div></div>';
+      } catch(err){
+        renderPlaceholder(ph, 'Fee Details', 'Failed to load: ' + err.message);
+      }
+    }
+
+    async function renderPaymentHistoryView(ph){
+      try {
+        const data = await apiCall('/students/payment-history');
+        const rows = (data.payments || []).map(p =>
+          '<tr><td>' + new Date(p.paidAt || p.createdAt).toLocaleDateString('en-IN') + '</td><td>₹ ' + formatINR(p.amount||0) + '</td><td>' + esc(p.paymentMethod||'—') + '</td><td>' + esc(p.receiptNo||'—') + '</td></tr>'
+        ).join('') || '<tr><td colspan="4" class="text-center text-muted">No payments yet</td></tr>';
+
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-clock-rotate-left me-2"></i>Payment History</h4>' +
+          '<div class="table-responsive"><table class="table table-modern"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Receipt</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<button class="btn btn-accent rounded-pill mt-2" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div>';
+      } catch(err){
+        renderPlaceholder(ph, 'Payment History', 'Failed to load: ' + err.message);
+      }
+    }
+
+    function renderLeaveFormView(ph){
+      ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-plane-departure me-2"></i>Apply Leave</h4>' +
+        '<form id="leaveFormFull">' +
+        '<div class="mb-2"><label class="fw-bold small">Leave Type</label><select class="form-select" id="leaveTypeFull"><option value="Casual">Casual</option><option value="Medical">Medical</option><option value="Sick">Sick</option><option value="Other">Other</option></select></div>' +
+        '<div class="row g-2 mb-2"><div class="col-md-6"><label class="fw-bold small">From Date</label><input type="date" class="form-control" id="leaveFromFull" required></div><div class="col-md-6"><label class="fw-bold small">To Date</label><input type="date" class="form-control" id="leaveToFull" required></div></div>' +
+        '<div class="mb-2"><label class="fw-bold small">Reason</label><textarea class="form-control" id="leaveReasonFull" rows="3" required></textarea></div>' +
+        '<button type="submit" class="btn btn-accent rounded-pill"><i class="fa-solid fa-paper-plane me-2"></i>Submit Leave Request</button>' +
+        '<button type="button" class="btn btn-soft rounded-pill ms-2" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button>' +
+        '</form></div>';
+
+      document.getElementById('leaveFormFull').onsubmit = async function(e){
+        e.preventDefault();
+        try {
+          await apiCall('/students/apply-leave', {
+            method: 'POST',
+            body: JSON.stringify({
+              leaveType: document.getElementById('leaveTypeFull').value,
+              fromDate: document.getElementById('leaveFromFull').value,
+              toDate: document.getElementById('leaveToFull').value,
+              reason: document.getElementById('leaveReasonFull').value
+            })
+          });
+          notify('Leave request submitted');
+          renderStudentView('leaveHistory');
+        } catch(err){
+          notify('Failed: ' + err.message, 'error');
+        }
+      };
+    }
+
+    async function renderDocumentRequestsView(ph){
+      try {
+        const data = await apiCall('/students/document-requests');
+        const rows = (data.documents || []).map(r => {
+          const cls = r.status === 'Approved' ? 'badge-green' : (r.status === 'Rejected' ? 'badge-red' : 'badge-amber');
+          return '<tr><td>' + esc(r.documentType) + '</td><td>' + new Date(r.createdAt).toLocaleDateString('en-IN') + '</td><td><span class="badge ' + cls + ' rounded-pill">' + esc(r.status) + '</span></td></tr>';
+        }).join('') || '<tr><td colspan="3" class="text-center text-muted">No document requests</td></tr>';
+
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-file-arrow-up me-2"></i>Document Requests</h4>' +
+          '<button class="btn btn-accent rounded-pill btn-sm mb-2" onclick="requestDocModal()"><i class="fa-solid fa-plus me-2"></i>New Request</button>' +
+          '<div class="table-responsive"><table class="table table-modern"><thead><tr><th>Document</th><th>Date</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<button class="btn btn-soft rounded-pill mt-2" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div>';
+      } catch(err){
+        renderPlaceholder(ph, 'Document Requests', 'Failed to load: ' + err.message);
+      }
+    }
+
+    async function renderLeaveHistoryView(ph){
+      try {
+        const data = await apiCall('/students/leave-requests');
+        const rows = (data.leaves || []).map(r => {
+          const cls = r.status === 'Approved' ? 'badge-green' : (r.status === 'Rejected' ? 'badge-red' : 'badge-amber');
+          return '<tr><td>' + new Date(r.date).toLocaleDateString('en-IN') + '</td><td>' + new Date(r.toDate).toLocaleDateString('en-IN') + '</td><td>' + esc(r.reason) + '</td><td>' + esc(r.leaveType) + '</td><td><span class="badge ' + cls + ' rounded-pill">' + esc(r.status) + '</span></td></tr>';
+        }).join('') || '<tr><td colspan="5" class="text-center text-muted">No leave requests</td></tr>';
+
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-clock-rotate-left me-2"></i>Leave History</h4>' +
+          '<button class="btn btn-accent rounded-pill btn-sm mb-2" onclick="applyLeaveModal()"><i class="fa-solid fa-plus me-2"></i>Apply Leave</button>' +
+          '<div class="table-responsive"><table class="table table-modern"><thead><tr><th>From</th><th>To</th><th>Reason</th><th>Type</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<button class="btn btn-soft rounded-pill mt-2" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div>';
+      } catch(err){
+        renderPlaceholder(ph, 'Leave History', 'Failed to load: ' + err.message);
+      }
+    }
+
+    async function renderAnnouncementsView(ph){
+      try {
+        const data = await apiCall('/announcements');
+        const icons = { 'Exam': 'fa-calendar-days', 'Notice': 'fa-bullhorn', 'Meeting': 'fa-people-group', 'Event': 'fa-star' };
+        const items = (data.announcements || []).map(a => {
+          const icon = icons[a.type] || 'fa-bullhorn';
+          return '<div class="p-3 mb-2" style="border:1px solid rgba(27,42,74,.12);border-radius:14px;">' +
+            '<div class="fw-bold"><i class="fa-solid ' + icon + ' me-2" style="color:#6d5efc"></i>' + esc(a.title) + '</div>' +
+            '<div class="text-muted small mt-1">' + esc(a.content) + '</div>' +
+            '<div class="small mt-1" style="color:rgba(27,42,74,.5)">Posted by ' + esc(a.createdBy || 'Admin') + ' • ' + new Date(a.createdAt).toLocaleDateString('en-IN') + '</div>' +
+            '</div>';
+        }).join('') || '<p class="text-muted">No announcements</p>';
+
+        ph.innerHTML = '<div class="card-glass-light p-4"><h4 class="glass-title mb-2"><i class="fa-solid fa-bullhorn me-2"></i>Announcements</h4>' + items +
+          '<button class="btn btn-soft rounded-pill mt-2" onclick="renderStudentView(\'dashboard\')"><i class="fa-solid fa-house me-2"></i>Back</button></div>';
+      } catch(err){
+        renderPlaceholder(ph, 'Announcements', 'Failed to load: ' + err.message);
+      }
+    }
+
+    // =============== INIT ===============
     window.renderStudentView = renderStudentView;
+    document.addEventListener('DOMContentLoaded', loadDashboard);
   </script>
 </body>
 </html>

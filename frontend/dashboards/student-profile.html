@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Profile - School ERP</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css" />
+
+  <style>
+    body{background:rgba(27,42,74,.04)}
+    .profile-header{background:linear-gradient(135deg,rgba(109,94,252,.10),rgba(33,212,253,.08));border:1px solid rgba(27,42,74,.12);border-radius:16px;overflow:hidden}
+    .profile-avatar{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(109,94,252,.20),rgba(33,212,253,.15));color:#4f46e5;font-weight:900;font-size:2.2rem;flex-shrink:0;border:3px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(109,94,252,.18)}
+    .profile-avatar img{width:100px;height:100px;border-radius:50%;object-fit:cover}
+
+    .info-card{border:1px solid rgba(27,42,74,.10);border-radius:12px;background:rgba(255,255,255,.85);box-shadow:0 4px 16px rgba(27,42,74,.04);height:100%}
+    .info-card-header{padding:14px 18px;border-bottom:1px solid rgba(27,42,74,.08);font-weight:800;color:rgba(27,42,74,.85);display:flex;align-items:center;gap:8px}
+    .info-card-body{padding:14px 18px}
+
+    .profile-kv{display:grid;grid-template-columns:160px 1fr;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(27,42,74,.08)}
+    .profile-kv:last-child{border-bottom:none}
+    .kv-label{font-weight:800;color:rgba(27,42,74,.55);font-size:.85rem}
+    .kv-value{color:rgba(27,42,74,.96);font-weight:600;word-break:break-word}
+
+    .action-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;font-weight:800;font-size:.85rem;border:1px solid rgba(27,42,74,.12);background:rgba(255,255,255,.85);color:rgba(27,42,74,.8);transition:all .15s ease;text-decoration:none}
+    .action-btn:hover{background:rgba(109,94,252,.08);border-color:rgba(109,94,252,.3);color:#4f46e5}
+    .action-btn i{font-size:.9rem}
+
+    .section-divider{height:1px;background:rgba(27,42,74,.08);margin:4px 0 14px}
+
+    .doc-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(109,94,252,.08);border:1px solid rgba(109,94,252,.18);font-size:.8rem;font-weight:700;color:#4f46e5}
+
+    @media (max-width: 768px){
+      .profile-kv{grid-template-columns:1fr;gap:2px}
+      .profile-avatar{width:70px;height:70px;font-size:1.6rem}
+      .profile-avatar img{width:70px;height:70px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell d-flex">
+    <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">
+      <div class="sidebar-brand">
+        <div class="brand-mark">ERP</div>
+        <div class="brand-text"><strong>School ERP</strong><span>Admin Console</span></div>
+      </div>
+      <div class="px-2 pb-3">
+        <button class="btn btn-sm btn-soft rounded-pill" onclick="DashUI.sidebarToggle()"><i class="fa-solid fa-bars"></i></button>
+      </div>
+      <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
+        <a class="nav-link" href="./admin-dashboard.html" data-nav="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+        <a class="nav-link active" href="./students.html" data-nav="students"><i class="fa-solid fa-user-graduate"></i><span>Students</span></a>
+        <a class="nav-link" href="./admissions.html" data-nav="admissions"><i class="fa-solid fa-file-signature"></i><span>Admissions</span></a>
+        <a class="nav-link" href="./attendance.html" data-nav="attendance"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span></a>
+        <a class="nav-link" href="./classes.html" data-nav="classes"><i class="fa-solid fa-layer-group"></i><span>Classes</span></a>
+        <a class="nav-link" href="./subjects.html" data-nav="subjects"><i class="fa-solid fa-book"></i><span>Subjects</span></a>
+        <a class="nav-link" href="./teachers.html" data-nav="teachers"><i class="fa-solid fa-chalkboard-user"></i><span>Teachers</span></a>
+        <a class="nav-link mt-2" href="#" onclick="DashUI.logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+      </div>
+    </nav>
+
+    <main class="main flex-fill">
+      <div class="topbar py-3">
+        <div class="container-fluid px-3 px-md-4">
+          <div class="d-flex align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <a href="./students.html" class="action-btn" onclick="return goBackToList()">
+                <i class="fa-solid fa-arrow-left"></i> Back to Students
+              </a>
+              <div>
+                <h4 class="m-0 glass-title"><i class="fa-solid fa-id-card me-2"></i>Student Profile</h4>
+                <div class="text-muted" style="color:rgba(27,42,74,.65)!important;font-weight:800;" id="profileSubtitle">Loading...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container-fluid">
+        <div class="p-3 p-md-4" id="profileContent">
+          <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+            <div class="mt-2 fw-bold" style="color:rgba(27,42,74,.6)">Loading student profile...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../script.js"></script>
+  <script>
+    DashUI.ensureRole('admin');
+    DashUI.hydrateSidebarCollapse();
+
+    const params = new URLSearchParams(window.location.search);
+    const studentId = params.get('id');
+    const studentType = params.get('type') || 'registered';
+
+    function esc(v){ return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
+    function display(v){ const t=String(v??'').trim(); return t?esc(t):'&mdash;'; }
+    function initials(n){ return (n||'S').split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]?.toUpperCase()).join('')||'ST'; }
+    function fmtDate(d){ if(!d) return '&mdash;'; try{return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}catch{return '&mdash;';} }
+    function fmtCurrency(n){ const v=Number(n); return Number.isFinite(v)?'\u20B9 '+v.toLocaleString('en-IN'):'&mdash;'; }
+
+    async function apiCall(ep,opts={}){ return DashAPI.apiCall(ep,opts); }
+
+    function kv(label,value){
+      return `<div class="profile-kv"><div class="kv-label">${esc(label)}</div><div class="kv-value">${display(value)}</div></div>`;
+    }
+
+    function infoCard(title, icon, rows, colClass='col-12 col-md-6 col-xl-4'){
+      return `<div class="${colClass}"><div class="info-card"><div class="info-card-header"><i class="fa-solid ${icon}"></i>${esc(title)}</div><div class="info-card-body">${rows.join('')}</div></div></div>`;
+    }
+
+    function goBackToList(){
+      // Navigate back to students page which will restore filters from sessionStorage
+      window.location.href = 'students.html';
+      return false;
+    }
+
+    async function loadProfile(){
+      const content = document.getElementById('profileContent');
+      const subtitle = document.getElementById('profileSubtitle');
+      subtitle.textContent = 'Loading...';
+
+      try{
+        let studentRaw, admissionRaw, feesData, attendanceData, marksData;
+
+        if(studentType === 'admission'){
+          // Load admission data
+          admissionRaw = await apiCall(`/admissions/${studentId}`);
+          subtitle.textContent = `Admission: ${admissionRaw.application_no || studentId}`;
+
+          // Try to load associated student if studentId exists
+          if(admissionRaw.studentId){
+            try{
+              const allStudents = await apiCall('/admin/students').catch(()=>[]);
+              const found = (Array.isArray(allStudents)?allStudents:[]).find(s => String(s._id) === String(admissionRaw.studentId));
+              if(found) studentRaw = found;
+            }catch(e){}
+          }
+        } else {
+          // Find student by _id from the admin list
+          const allStudents = await apiCall('/admin/students').catch(()=>[]);
+          studentRaw = (Array.isArray(allStudents)?allStudents:[]).find(s => String(s._id) === String(studentId));
+
+          // Also load admission if linked
+          if(studentRaw){
+            try{
+              const admData = await apiCall('/admissions?page=1&limit=500').catch(()=>({items:[]}));
+              const admItems = admData.items || [];
+              admissionRaw = admItems.find(a => String(a.studentId) === String(studentId));
+            }catch(e){}
+          }
+          subtitle.textContent = studentRaw ? `Student: ${studentRaw.rollNo || studentId}` : 'Student Profile';
+        }
+
+        // Load fees
+        try{
+          if(studentRaw){
+            feesData = await apiCall(`/admin/fee-records?studentId=${encodeURIComponent(studentRaw._id)}`).catch(()=>null);
+          }
+        }catch(e){}
+
+        // Load attendance summary
+        try{
+          if(studentRaw){
+            const attData = await apiCall(`/admin/attendance/students?studentId=${encodeURIComponent(studentRaw._id)}&limit=500`).catch(()=>null);
+            attendanceData = attData?.items || attData || null;
+          }
+        }catch(e){}
+
+        // Load marks/exam results
+        try{
+          // We can't query marks by studentId directly from the available APIs easily,
+          // but the marks API might have data. We'll show what we can.
+          // For now, marks data is best-effort
+        }catch(e){}
+
+        renderProfile(studentRaw, admissionRaw, feesData, attendanceData);
+      }catch(err){
+        content.innerHTML = `<div class="text-center py-5"><div class="text-danger fw-bold">Failed to load profile: ${esc(err.message)}</div>
+          <a href="./students.html" class="btn btn-soft rounded-pill mt-3"><i class="fa-solid fa-arrow-left me-2"></i>Back to Students</a>
+        </div>`;
+      }
+    }
+
+    function renderProfile(student, admission, feesRecords, attendanceRecords){
+      const content = document.getElementById('profileContent');
+
+      // Derive the best available data
+      const name = student?.userId?.name ||
+        (admission ? [admission.student_first_name, admission.student_middle_name, admission.student_last_name].filter(Boolean).join(' ') : '') ||
+        'Student';
+
+      const rollNo = student?.rollNo || admission?.application_no || '—';
+      const admissionNo = admission?.application_no || student?.rollNo || '—';
+      const className = student?.class || admission?.class_applying_for || '—';
+      const section = student?.sectionId?.name || student?.sectionId || admission?.section_preference || '—';
+      const status = admission?.status || 'active';
+
+      // Fee info
+      let totalFees = 0, paidFees = 0, dueFees = 0, feeStatus = '—';
+      if(Array.isArray(feesRecords) && feesRecords.length){
+        totalFees = feesRecords.reduce((s,r)=>s+(r.totalAmount||0),0);
+        paidFees = feesRecords.reduce((s,r)=>s+(r.paidAmount||0),0);
+        dueFees = totalFees - paidFees;
+        const allPaid = feesRecords.every(r=>r.status==='paid');
+        const somePaid = feesRecords.some(r=>r.status==='partially_paid'||r.status==='paid');
+        feeStatus = allPaid ? 'Paid' : somePaid ? 'Partially Paid' : 'Due';
+      } else if(student) {
+        // Try to get fees from Fees model via the admin APIs - use best-effort
+        // The Fees model might have a single record per student
+      }
+
+      // Attendance summary
+      let presentCount=0, absentCount=0, leaveCount=0, totalAtt=0;
+      if(Array.isArray(attendanceRecords)){
+        attendanceRecords.forEach(rec => {
+          if(Array.isArray(rec.entries)){
+            rec.entries.forEach(e => {
+              if(String(e.studentId) === String(student?._id || '')){
+                totalAtt++;
+                if(e.status === 'Present' || e.status === 'Late') presentCount++;
+                else if(e.status === 'Absent') absentCount++;
+                else if(e.status === 'Leave' || e.status === 'Approved Leave' || e.status === 'Medical Leave') leaveCount++;
+                else totalAtt--;
+              }
+            });
+          }
+        });
+      }
+      const attPct = totalAtt > 0 ? Math.round((presentCount/totalAtt)*100) : 0;
+
+      // Documents from admission
+      const docFields = [
+        {label:'Student Photo', key:'student_photo_path'},
+        {label:'Birth Certificate', key:'birth_certificate_path'},
+        {label:'TC Document', key:'tc_document_path'},
+        {label:'Marksheet', key:'marksheet_path'},
+        {label:'Aadhaar Copy', key:'aadhaar_copy_path'},
+        {label:'Caste Certificate', key:'caste_certificate_path'},
+        {label:'Medical Certificate', key:'medical_certificate_path'},
+        {label:'Migration Certificate', key:'migration_certificate_path'},
+        {label:'Father Photo', key:'father_photo_path'},
+        {label:'Mother Photo', key:'mother_photo_path'},
+      ];
+
+      const hasDocs = admission && docFields.some(f => admission[f.key]);
+
+      const photoHtml = admission?.student_photo_path
+        ? `<div class="profile-avatar"><img src="${esc(admission.student_photo_path)}" alt="${esc(name)}" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(name))}'"></div>`
+        : `<div class="profile-avatar">${esc(initials(name))}</div>`;
+
+      content.innerHTML = `
+        <!-- Profile Header -->
+        <div class="profile-header p-3 p-md-4 mb-3">
+          <div class="d-flex flex-wrap align-items-center gap-4">
+            ${photoHtml}
+            <div class="flex-grow-1" style="min-width:200px">
+              <h4 class="glass-title mb-1" style="font-size:1.5rem">${esc(name)}</h4>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <span class="doc-badge"><i class="fa-solid fa-hashtag"></i> ${esc(admissionNo)}</span>
+                <span class="doc-badge"><i class="fa-solid fa-graduation-cap"></i> ${esc(className)}</span>
+                <span class="doc-badge"><i class="fa-solid fa-layer-group"></i> Sec ${esc(section)}</span>
+                <span class="badge-status ${status==='active'||status==='approved'?'badge-active':'badge-pending'}">${esc(status)}</span>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a class="action-btn" href="#" onclick="alert('Edit student functionality coming soon');return false"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+              <a class="action-btn" href="#" onclick="window.print();return false"><i class="fa-solid fa-print"></i> Print</a>
+              <a class="action-btn" href="#" onclick="alert('Download ID Card coming soon');return false"><i class="fa-solid fa-id-card"></i> ID Card</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+
+          <!-- Basic Information -->
+          ${infoCard('Basic Information', 'fa-user', [
+            kv('Full Name', name),
+            kv('Date of Birth', admission?.dob ? fmtDate(admission.dob) : (student?.createdAt ? fmtDate(student.createdAt) : '—')),
+            kv('Gender', admission?.gender || '—'),
+            kv('Blood Group', admission?.blood_group || '—'),
+            kv('Nationality', admission?.nationality || 'Indian'),
+            kv('Religion', admission?.religion || '—'),
+            kv('Caste', admission?.caste || '—'),
+            kv('Aadhaar No', admission?.aadhaar_no || '—'),
+            kv('Mother Tongue', admission?.mother_tongue || '—'),
+          ])}
+
+          <!-- Academic Information -->
+          ${infoCard('Academic Information', 'fa-book-open', [
+            kv('Class', className),
+            kv('Section', section),
+            kv('Academic Year', admission?.academic_year || '—'),
+            kv('Roll Number', rollNo),
+            kv('Admission No', admissionNo),
+            kv('Medium', admission?.medium_of_instruction || '—'),
+            kv('Previous School', admission?.previous_school_name || '—'),
+            kv('Admission Date', admission?.createdAt ? fmtDate(admission.createdAt) : (student?.createdAt ? fmtDate(student.createdAt) : '—')),
+          ])}
+
+          <!-- Parent Information -->
+          ${infoCard('Parent Information', 'fa-people-roof', [
+            kv('Father Name', admission ? [admission.father_first_name,admission.father_last_name].filter(Boolean).join(' ') : (student?.parentName || '—')),
+            kv('Father Occupation', admission?.father_occupation || '—'),
+            kv('Father Mobile', admission?.father_mobile || '—'),
+            kv('Father Email', admission?.father_email || '—'),
+            kv('Mother Name', admission ? [admission.mother_first_name,admission.mother_last_name].filter(Boolean).join(' ') : '—'),
+            kv('Mother Mobile', admission?.mother_mobile || '—'),
+            kv('Guardian Name', admission?.guardian_name || '—'),
+            kv('Guardian Mobile', admission?.guardian_mobile || '—'),
+            kv('Emergency Contact', [admission?.emergency_contact_name,admission?.emergency_contact_mobile].filter(Boolean).join(' - ') || '—'),
+            kv('Present Address', admission ? [admission.present_address_line1,admission.present_city,admission.present_state,admission.present_pincode].filter(Boolean).join(', ') : '—'),
+            kv('Student Email', admission?.student_email || student?.userId?.email || '—'),
+            kv('Student Mobile', admission?.student_mobile || '—'),
+          ])}
+
+          <!-- Fee Information -->
+          ${infoCard('Fee Information', 'fa-indian-rupee-sign', [
+            kv('Total Fees', feesRecords ? fmtCurrency(totalFees) : (student ? '\u20B9 50,000' : '—')),
+            kv('Paid Fees', feesRecords ? fmtCurrency(paidFees) : (student ? '\u20B9 0' : '—')),
+            kv('Due Fees', feesRecords ? fmtCurrency(dueFees) : (student ? '\u20B9 50,000' : '—')),
+            kv('Payment Status', feeStatus),
+          ])}
+
+          <!-- Attendance Summary -->
+          ${infoCard('Attendance Summary', 'fa-calendar-check', [
+            kv('Total Records', totalAtt || '—'),
+            kv('Present Days', presentCount || '—'),
+            kv('Absent Days', absentCount || '—'),
+            kv('Leave Days', leaveCount || '—'),
+            kv('Attendance %', totalAtt > 0 ? attPct + '%' : '—'),
+          ])}
+
+          <!-- Exam & Result -->
+          ${infoCard('Exam & Result', 'fa-award', [
+            kv('Latest Exam', '—'),
+            kv('Percentage', '—'),
+            kv('Grade', '—'),
+            kv('Status', '—'),
+          ])}
+
+          <!-- Documents -->
+          ${hasDocs ? infoCard('Documents', 'fa-folder-open', docFields.filter(f=>admission[f.key]).map(f=>{
+            const path = admission[f.key];
+            const filename = path ? path.split(/[/\\\\]/).pop() : 'download';
+            return kv(f.label, `<a href="${esc(path)}" target="_blank" style="color:#4f46e5;font-weight:700">${esc(filename)} <i class="fa-solid fa-download"></i></a>`);
+          })) : infoCard('Documents', 'fa-folder-open', [kv('Documents', 'No documents uploaded')])}
+
+        </div>
+
+        <!-- Action Buttons Row -->
+        <div class="mt-3 d-flex flex-wrap gap-2 p-3" style="background:rgba(255,255,255,.5);border-radius:12px;border:1px solid rgba(27,42,74,.08)">
+          <a class="action-btn" href="./attendance.html?studentId=${encodeURIComponent(student?._id||'')}"><i class="fa-solid fa-calendar-check"></i> View Attendance</a>
+          <a class="action-btn" href="./fees-collection.html?studentId=${encodeURIComponent(student?._id||'')}"><i class="fa-solid fa-indian-rupee-sign"></i> View Fees</a>
+          <a class="action-btn" href="./exams-results.html?studentId=${encodeURIComponent(student?._id||'')}"><i class="fa-solid fa-award"></i> View Results</a>
+          <a class="action-btn" href="./leave-management.html?studentId=${encodeURIComponent(student?._id||'')}"><i class="fa-solid fa-clock"></i> Leave History</a>
+          <a class="action-btn" href="./admissions.html?studentId=${encodeURIComponent(admission?._id||admission?.id||'')}"><i class="fa-solid fa-file-signature"></i> View Documents</a>
+        </div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

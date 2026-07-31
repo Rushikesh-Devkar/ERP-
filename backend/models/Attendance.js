@@ -17,13 +17,16 @@ const attendanceSchema = new mongoose.Schema(
     entries: [
       {
         studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
-        status: {
+status: {
           type: String,
-          enum: ['Present', 'Absent', 'Leave'],
+          enum: ['Present', 'Absent', 'Late', 'Leave', 'Half Day'],
           required: true,
         },
       },
     ],
+    verificationStatus: { type: String, enum: ['pending_class_teacher', 'approved', 'rejected'], default: 'approved' },
+    verifiedByStaffId: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff', default: null },
+    verifiedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

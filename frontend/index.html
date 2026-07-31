@@ -104,8 +104,8 @@
     
     <form id="loginForm">
       <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="email" required>
+        <label>Email or Username</label>
+        <input type="text" id="email" required>
       </div>
       
       <div class="form-group">
@@ -148,6 +148,11 @@ const response = await fetch(`${API_BASE}/auth/login`, {
         // Store token and user info
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
+        if(data.user.firstLogin || data.user.forcePasswordReset){
+          localStorage.setItem('pendingPasswordChange', 'true');
+          window.location.href = '/dashboards/change-password.html';
+          return;
+        }
 
         // Redirect based on role
         switch(data.user.role) {

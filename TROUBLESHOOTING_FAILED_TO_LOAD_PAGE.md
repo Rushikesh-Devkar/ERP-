@@ -1,36 +1,46 @@
-# Troubleshooting: “failed to load page” (School ERP)
+# Troubleshooting: Failed to Load Page / Access Denied
 
-## What to check (fast)
-1. Open the page that fails.
-2. DevTools → **Network** tab.
-3. Reload (Ctrl+R).
-4. Click the **first failed request** (red).
-5. Record:
-   - Request URL
-   - Status code (404/500/etc)
-   - Response text (if any)
+## Issue
+Student dashboard document request submit returns "Access denied"
 
-## Common causes in this repo
-### 1) Static assets path mismatch
-The Express server serves files only from:
-- `frontend/` via `express.static(path.join(__dirname, '../frontend'))`
+## Debug Steps
 
-So these relative links must resolve correctly from each dashboard HTML page:
-- `../script.js`
-- `../style.css`
-- `./staff-dashboard.js`
+### 1. Check Browser localStorage
+Open browser DevTools (F12) → Console, then run:
+```js
+console.log('Token:', localStorage.getItem('token'));
+console.log('User:', localStorage.getItem('user'));
+```
 
-### 2) Uploads not exposed via Express
-If a dashboard tries to link to files under `uploads/...`, they will **404** unless the server has:
-- `app.use('/uploads', express.static(...))`
+Expected output for student:
+- `token`: a JWT string (starts with `eyJ...`)
+- `user`: `{"id":"...","name":"Student Name","role":"student","studentId":"...",...}`
 
-Your server currently does not mount `uploads`.
+### 2. Verify JWT Token Decodes Correctly
+Copy your token and paste it at [jwt.io](https://jwt.io) to check the payload contains:
+```json
+{
+  "userId": "...",
+  "role": "student",
+  "studentId": "...",
+  "iat": ...,
+  "exp": ...
+}
+```
 
-## Server-side quick verification
-Run the backend and check console output:
-- It should print `🚀 Server running on port 5000`
-- If MongoDB fails, API calls may fail, but static pages should still load.
+### 3. Clear and Re-login
+If localStorage has stale data:
+```js
+localStorage.clear();
+```
+Then login fresh as student.
 
-## If you provide the first failing Network request
-I can patch the exact path/server static mounting required.
+### 4. Check Server Console
+Look for these logs in the terminal running the server:
+- `✅ MongoDB Connected`
+- `🚀 Server running on port 5000`
+- After submitting document request: `✅ Document request created: ID=...`
+
+### 5. Verify Student Database Record
+The student user must have `role: 'student'` in the users collection.
 

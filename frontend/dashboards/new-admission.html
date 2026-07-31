@@ -19,7 +19,8 @@
     .step-no{display:block; font-size:.75rem; color:rgba(27,42,74,.55)}
     .step-title{display:block; line-height:1.15}
     .step-heading{border-bottom:1px solid rgba(27,42,74,.10); padding-bottom:14px; margin-bottom:16px}
-    label.form-label{margin-bottom:.25rem; font-weight:800; color:rgba(27,42,74,.88)}
+    label.form-label{margin-bottom:.25rem; font-weight:900; color:#0b0f1a}
+
     .form-control, .form-select{background:rgba(255,255,255,.96) !important}
     .req{color:rgba(220,38,38,1); font-weight:900}
     .error-text{min-height:18px; font-size:12px; color:rgba(220,38,38,1); font-weight:700}
@@ -250,6 +251,17 @@
                 <div class="col-12 col-md-4"><label class="form-label">Relation to Student</label><input class="form-control js-name" id="guardian_relation" name="guardian_relation" /><div class="error-text" id="err_guardian_relation"></div></div>
                 <div class="col-12 col-md-4"><label class="form-label">Guardian Mobile</label><input class="form-control js-digits" id="guardian_mobile" name="guardian_mobile" inputmode="numeric" maxlength="10" data-exact="10" /><div class="error-text" id="err_guardian_mobile"></div></div>
                 <div class="col-12"><label class="form-label">Guardian Address</label><textarea class="form-control js-address" id="guardian_address" name="guardian_address" rows="2"></textarea><div class="error-text" id="err_guardian_address"></div></div>
+              </div>
+              <div class="mt-4 p-3 border rounded bg-light">
+                <h6 class="mb-3"><i class="fa-solid fa-key me-2"></i>Optional Student ERP Access</h6>
+                <div class="row g-2">
+                  <div class="col-12 col-md-3"><label class="form-label">ERP Access</label><select class="form-select" id="erp_access" name="erp_access"><option value="Disable" selected>Disable</option><option value="Enable">Enable</option></select></div>
+                  <div class="col-12 col-md-3"><label class="form-label">ERP Username</label><input class="form-control" id="erp_username" name="erp_username" autocomplete="off"></div>
+                  <div class="col-12 col-md-3"><label class="form-label">ERP Email</label><input class="form-control js-email" type="email" id="erp_email" name="erp_email"></div>
+                  <div class="col-12 col-md-3"><label class="form-label">Temporary Password</label><input class="form-control" type="password" id="temporary_password" name="temporary_password" minlength="8"></div>
+                  <div class="col-12 col-md-3"><label class="form-label">Confirm Password</label><input class="form-control" type="password" id="confirm_temporary_password" name="confirm_temporary_password" minlength="8"></div>
+                </div>
+                <small class="text-muted">When enabled, these credentials create a linked student account and the student must change the temporary password at first login.</small>
               </div>
             </section>
 
@@ -490,6 +502,18 @@
       return ok;
     }
 
+    function validateErpAccess(){
+      if(val('erp_access') !== 'Enable') return true;
+      const email = val('erp_email');
+      const password = val('temporary_password');
+      const confirm = val('confirm_temporary_password');
+      if(!email || !patterns.email.test(email) || password.length < 8 || password !== confirm){
+        $('submitStatus').innerHTML = '<div class="alert alert-warning">Enabled ERP access requires a valid ERP email and matching temporary password of at least 8 characters.</div>';
+        return false;
+      }
+      return true;
+    }
+
     function setStep(step){
       state.step = step;
       document.querySelectorAll('section[data-step]').forEach(section => {
@@ -522,8 +546,9 @@
 
     function reviewKv(key, value){
       const text = String(value || '').trim() || '-';
-      return `<div class="review-kv"><div class="review-key">${esc(key)}</div><div class="review-val">${esc(text)}</div></div>`;
+      return `<div class="review-kv"><div class="review-key">${esc(key)}</div><div class="review-val" style="color:#0b0f1a">${esc(text)}</div></div>`;
     }
+
 
     function reviewSection(title, rows){
       return `<div class="col-12 col-lg-6"><div class="review-card p-3 h-100"><div class="fw-bold mb-2">${esc(title)}</div>${rows.join('')}</div></div>`;
@@ -614,6 +639,7 @@
       for(let step = 1; step <= 5; step++){
         if(!validateStep(step)) ok = false;
       }
+      if(!validateErpAccess()) ok = false;
       if(!ok){
         const bad = document.querySelector('.is-invalid');
         const badStep = bad?.closest('section[data-step]')?.dataset.step;

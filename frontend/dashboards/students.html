@@ -7,28 +7,42 @@
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-
   <link rel="stylesheet" href="../style.css" />
+
   <style>
     body{background:rgba(27,42,74,.04)}
-    .student-toolbar{background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.10); border-radius:8px}
-    .student-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px}
-    .student-card{border:1px solid rgba(27,42,74,.12); border-radius:8px; background:rgba(255,255,255,.82); box-shadow:0 10px 28px rgba(27,42,74,.08); cursor:pointer; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease}
-    .student-card:hover{transform:translateY(-2px); border-color:rgba(109,94,252,.45); box-shadow:0 16px 34px rgba(27,42,74,.14)}
-    .student-avatar{width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:rgba(109,94,252,.12); color:rgba(109,94,252,1); font-weight:900; flex:0 0 auto}
-    .student-name{font-size:1rem; font-weight:900; color:rgba(27,42,74,.96); line-height:1.25}
-    .student-meta{color:rgba(27,42,74,.68); font-size:.86rem; font-weight:800}
-    .info-pill{border:1px solid rgba(27,42,74,.12); border-radius:999px; padding:5px 9px; color:rgba(27,42,74,.72); background:rgba(255,255,255,.72); font-size:.78rem; font-weight:800}
-    .detail-panel{background:rgba(255,255,255,.9); border:1px solid rgba(27,42,74,.12); border-radius:8px; box-shadow:0 18px 42px rgba(27,42,74,.12)}
-    .detail-section{border:1px solid rgba(27,42,74,.10); border-radius:8px; background:rgba(255,255,255,.72)}
-    .kv{display:grid; grid-template-columns:190px 1fr; gap:10px; padding:8px 0; border-bottom:1px dashed rgba(27,42,74,.14)}
-    .kv:last-child{border-bottom:none}
-    .key{font-weight:900; color:rgba(27,42,74,.66)}
-    .val{color:rgba(27,42,74,.96); word-break:break-word}
-    .empty-state{border:1px dashed rgba(27,42,74,.2); border-radius:8px; background:rgba(255,255,255,.62); color:rgba(27,42,74,.68); font-weight:800}
+    .filter-bar{background:rgba(255,255,255,.9); border:1px solid rgba(27,42,74,.12); border-radius:12px; box-shadow:0 8px 24px rgba(27,42,74,.06)}
+    .student-table-wrap{background:rgba(255,255,255,.9); border:1px solid rgba(27,42,74,.12); border-radius:12px; box-shadow:0 8px 24px rgba(27,42,74,.06); overflow:hidden}
+    .student-table{width:100%; border-collapse:collapse; font-size:.9rem}
+    .student-table th{background:rgba(27,42,74,.05); color:rgba(27,42,74,.8); font-weight:800; padding:12px 14px; border-bottom:2px solid rgba(27,42,74,.12); text-align:left; white-space:nowrap}
+    .student-table td{padding:10px 14px; border-bottom:1px solid rgba(27,42,74,.08); vertical-align:middle; color:rgba(27,42,74,.9)}
+    .student-table tbody tr{cursor:pointer; transition:background .15s ease}
+    .student-table tbody tr:hover{background:rgba(109,94,252,.06)}
+    .student-table tbody tr:last-child td{border-bottom:none}
+    .stu-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(109,94,252,.12);color:rgba(109,94,252,1);font-weight:900;font-size:.85rem;flex-shrink:0}
+    .stu-avatar img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+    .badge-status{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:800;text-transform:uppercase}
+    .badge-active{background:rgba(34,197,94,.12);color:#16a34a;border:1px solid rgba(34,197,94,.25)}
+    .badge-inactive{background:rgba(239,68,68,.10);color:#dc2626;border:1px solid rgba(239,68,68,.25)}
+    .badge-pending{background:rgba(245,158,11,.10);color:#b45309;border:1px solid rgba(245,158,11,.25)}
+    .badge-registered{background:rgba(109,94,252,.10);color:#4f46e5;border:1px solid rgba(109,94,252,.25)}
+    .filter-label{font-weight:800;color:rgba(27,42,74,.65);font-size:.8rem;margin-bottom:2px}
+    .stat-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid rgba(27,42,74,.12);font-size:.82rem;font-weight:800;color:rgba(27,42,74,.7)}
+    .stat-pill strong{color:rgba(27,42,74,.95)}
+
+    @media (max-width: 992px){
+      .student-table th:nth-child(5),
+      .student-table td:nth-child(5),
+      .student-table th:nth-child(6),
+      .student-table td:nth-child(6),
+      .student-table th:nth-child(8),
+      .student-table td:nth-child(8){display:none}
+    }
     @media (max-width: 576px){
-      .student-grid{grid-template-columns:1fr}
-      .kv{grid-template-columns:1fr; gap:2px}
+      .student-table th:nth-child(3),
+      .student-table td:nth-child(3),
+      .student-table th:nth-child(7),
+      .student-table td:nth-child(7){display:none}
     }
   </style>
 </head>
@@ -37,51 +51,22 @@
     <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">
       <div class="sidebar-brand">
         <div class="brand-mark">ERP</div>
-        <div class="brand-text">
-          <strong>School ERP</strong>
-          <span>Admin Console</span>
-        </div>
+        <div class="brand-text"><strong>School ERP</strong><span>Admin Console</span></div>
       </div>
-
       <div class="px-2 pb-3">
         <button class="btn btn-sm btn-soft rounded-pill" onclick="DashUI.sidebarToggle()" title="Collapse sidebar">
           <i class="fa-solid fa-bars"></i>
         </button>
       </div>
-
       <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
-        <a class="nav-link" href="./admin-dashboard.html" data-nav="dashboard">
-          <i class="fa-solid fa-gauge-high"></i>
-          <span>Dashboard</span>
-        </a>
-        <a class="nav-link active" href="./students.html" data-nav="students">
-          <i class="fa-solid fa-user-graduate"></i>
-          <span>Students</span>
-        </a>
-        <a class="nav-link" href="./admissions.html" data-nav="admissions">
-          <i class="fa-solid fa-file-signature"></i>
-          <span>Admissions</span>
-        </a>
-        <a class="nav-link" href="./admin-dashboard.html">
-          <i class="fa-solid fa-calendar-check"></i>
-          <span>Attendance</span>
-        </a>
-        <a class="nav-link" href="./admin-dashboard.html">
-          <i class="fa-solid fa-layer-group"></i>
-          <span>Classes</span>
-        </a>
-        <a class="nav-link" href="./admin-dashboard.html">
-          <i class="fa-solid fa-book"></i>
-          <span>Subjects</span>
-        </a>
-        <a class="nav-link" href="./admin-dashboard.html">
-          <i class="fa-solid fa-chalkboard-user"></i>
-          <span>Teachers</span>
-        </a>
-        <a class="nav-link mt-2" href="#" onclick="DashUI.logout()">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span>Logout</span>
-        </a>
+        <a class="nav-link" href="./admin-dashboard.html" data-nav="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+        <a class="nav-link active" href="./students.html" data-nav="students"><i class="fa-solid fa-user-graduate"></i><span>Students</span></a>
+        <a class="nav-link" href="./admissions.html" data-nav="admissions"><i class="fa-solid fa-file-signature"></i><span>Admissions</span></a>
+        <a class="nav-link" href="./attendance.html" data-nav="attendance"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span></a>
+        <a class="nav-link" href="./classes.html" data-nav="classes"><i class="fa-solid fa-layer-group"></i><span>Classes</span></a>
+        <a class="nav-link" href="./subjects.html" data-nav="subjects"><i class="fa-solid fa-book"></i><span>Subjects</span></a>
+        <a class="nav-link" href="./teachers.html" data-nav="teachers"><i class="fa-solid fa-chalkboard-user"></i><span>Teachers</span></a>
+        <a class="nav-link mt-2" href="#" onclick="DashUI.logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
       </div>
     </nav>
 
@@ -91,49 +76,85 @@
           <div class="d-flex align-items-center justify-content-between gap-3">
             <div>
               <h4 class="m-0 glass-title"><i class="fa-solid fa-user-graduate me-2"></i>Students</h4>
-              <div class="text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:800;">Student list and admission details</div>
+              <div class="text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:800;">Manage all registered students</div>
             </div>
-            <button class="btn btn-success rounded-pill" onclick="location.href='new-admission.html'">
-              <i class="fa-solid fa-plus me-2"></i>New Admission
-            </button>
+            <div class="d-flex gap-2">
+              <button class="btn btn-soft rounded-pill" onclick="loadData()"><i class="fa-solid fa-rotate me-2"></i>Refresh</button>
+              <button class="btn btn-success rounded-pill" onclick="location.href='new-admission.html'"><i class="fa-solid fa-plus me-2"></i>New Admission</button>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="container-fluid">
         <div class="p-3 p-md-4">
-          <div class="student-toolbar p-3 p-md-4 mb-3">
-            <div class="row g-2 align-items-center">
-              <div class="col-12 col-lg-7">
-                <div class="input-group">
-                  <span class="input-group-text btn-soft" style="border-radius:8px 0 0 8px; border-right:none;">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                  </span>
-                  <input id="studentSearch" class="form-control" placeholder="Search student name, student ID, application no, roll no" autocomplete="off" />
-                </div>
+          <!-- Filter Bar -->
+          <div class="filter-bar p-3 p-md-4 mb-3">
+            <div class="row g-2 align-items-end">
+              <div class="col-12 col-md-3">
+                <div class="filter-label"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</div>
+                <input id="searchInput" class="form-control" placeholder="Name, Admission No, Roll No...">
               </div>
-              <div class="col-12 col-lg-5">
-                <div class="d-flex flex-wrap justify-content-lg-end gap-2">
-                  <span class="info-pill" id="totalStudents">Students: 0</span>
-                  <span class="info-pill" id="admissionStudents">Admission records: 0</span>
-                  <button class="btn btn-soft rounded-pill" onclick="loadStudentsPage()">
-                    <i class="fa-solid fa-rotate me-2"></i>Refresh
-                  </button>
-                </div>
+              <div class="col-6 col-md-2">
+                <div class="filter-label">Class</div>
+                <select id="filterClass" class="form-select"><option value="">All Classes</option></select>
+              </div>
+              <div class="col-6 col-md-2">
+                <div class="filter-label">Section</div>
+                <select id="filterSection" class="form-select"><option value="">All Sections</option></select>
+              </div>
+              <div class="col-6 col-md-2">
+                <div class="filter-label">Status</div>
+                <select id="filterStatus" class="form-select">
+                  <option value="">All Status</option>
+                  <option value="active">Active</option>
+                  <option value="registered">Registered</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-2">
+                <div class="filter-label">Source</div>
+                <select id="filterSource" class="form-select">
+                  <option value="">All Sources</option>
+                  <option value="registered">Registered</option>
+                  <option value="admission">Admission</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-1">
+                <button class="btn btn-accent rounded-pill w-100" onclick="applyFilters()"><i class="fa-solid fa-filter"></i></button>
               </div>
             </div>
           </div>
 
-          <div class="row g-3">
-            <div class="col-12 col-xl-5">
-              <div id="studentList" class="student-grid"></div>
-            </div>
-            <div class="col-12 col-xl-7">
-              <div id="studentDetails" class="detail-panel p-3 p-md-4">
-                <div class="empty-state p-4 text-center">
-                  Select a student box to open full details.
-                </div>
-              </div>
+          <!-- Stats -->
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="stat-pill"><i class="fa-solid fa-users"></i> Total: <strong id="statTotal">0</strong></span>
+            <span class="stat-pill"><i class="fa-solid fa-check-circle text-success"></i> Active: <strong id="statActive" class="text-success">0</strong></span>
+            <span class="stat-pill"><i class="fa-solid fa-clock text-warning"></i> Pending: <strong id="statPending" class="text-warning">0</strong></span>
+          </div>
+
+          <!-- Student Table -->
+          <div class="student-table-wrap">
+            <div class="table-responsive">
+              <table class="student-table" id="studentTable">
+                <thead>
+                  <tr>
+                    <th style="width:50px">Photo</th>
+                    <th>Name</th>
+                    <th>Admission No</th>
+                    <th>Roll No</th>
+                    <th>Class</th>
+                    <th>Section</th>
+                    <th>Status</th>
+                    <th>Contact</th>
+                  </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                  <tr><td colspan="8" class="text-center py-4" style="color:rgba(27,42,74,.5);font-weight:700">Loading students...</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -146,302 +167,210 @@
     DashUI.ensureRole('admin');
     DashUI.hydrateSidebarCollapse();
 
-    const state = {
-      cards: [],
-      admissionById: new Map(),
-      selectedKey: null
-    };
+    let allStudents = [];
+    let classesList = [];
+    let sectionsList = [];
 
-    function esc(value){
-      return String(value ?? '').replace(/[&<>"']/g, ch => ({
-        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-      })[ch]);
-    }
-
-    function display(value){
-      const text = String(value ?? '').trim();
-      return text ? esc(text) : '&mdash;';
-    }
+    function esc(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
 
     function fullName(item){
-      return [item.student_first_name, item.student_middle_name, item.student_last_name]
-        .filter(Boolean).join(' ').trim();
+      const f = item.student_first_name || item.userId?.name || '';
+      const m = item.student_middle_name || '';
+      const l = item.student_last_name || '';
+      return [f, m, l].filter(Boolean).join(' ').trim() || 'Unnamed';
     }
 
     function initials(name){
-      const parts = String(name || 'Student').trim().split(/\s+/).filter(Boolean);
-      return parts.slice(0, 2).map(p => p[0]?.toUpperCase()).join('') || 'ST';
+      return (name || 'S').split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]?.toUpperCase()).join('') || 'ST';
     }
 
-    function kv(key, value){
-      return `<div class="kv"><div class="key">${esc(key)}</div><div class="val">${display(value)}</div></div>`;
+    async function apiCall(ep, opts={}){
+      return DashAPI.apiCall(ep, opts);
     }
 
-    function section(title, icon, rows){
-      return `
-        <div class="col-12 col-lg-6">
-          <div class="detail-section p-3 h-100">
-            <div class="fw-bold mb-2"><i class="fa-solid ${icon} me-2"></i>${esc(title)}</div>
-            ${rows.join('')}
-          </div>
-        </div>
-      `;
+    async function loadClassesAndSections(){
+      try{
+        classesList = await apiCall('/admin/classes').catch(()=>[]);
+        sectionsList = await apiCall('/admin/sections').catch(()=>[]);
+        const clsSel = document.getElementById('filterClass');
+        const secSel = document.getElementById('filterSection');
+        clsSel.innerHTML = '<option value="">All Classes</option>' + classesList.map(c=>`<option value="${esc(c.name||c._id)}">${esc(c.name)}</option>`).join('');
+        secSel.innerHTML = '<option value="">All Sections</option>' + sectionsList.map(s=>`<option value="${esc(s.name||s._id)}">${esc(s.name)}</option>`).join('');
+      }catch(e){}
     }
 
-    async function apiCall(endpoint, options = {}){
-      return DashAPI.apiCall(endpoint, options);
-    }
+    async function loadData(){
+      // Save scroll position before reload
+      sessionStorage.setItem('studentsPageScroll', window.scrollY);
 
-    async function loadStudentsPage(){
-      const list = document.getElementById('studentList');
-      list.innerHTML = `<div class="empty-state p-4 text-center">Loading students...</div>`;
-      document.getElementById('studentDetails').innerHTML = `<div class="empty-state p-4 text-center">Select a student box to open full details.</div>`;
+      document.getElementById('studentTableBody').innerHTML = '<tr><td colspan="8" class="text-center py-4" style="color:rgba(27,42,74,.5);font-weight:700">Loading...</td></tr>';
 
       try{
-        const [registered, admissions] = await Promise.all([
-          apiCall('/admin/students').catch(() => []),
-          apiCall('/admissions?page=1&limit=100').catch(() => ({ items: [] }))
+        const [registered, admissionsData] = await Promise.all([
+          apiCall('/admin/students').catch(()=>[]),
+          apiCall('/admissions?page=1&limit=500').catch(()=>({items:[]}))
         ]);
 
-        const admissionCards = (admissions.items || []).map(item => {
-          const name = fullName(item) || 'Unnamed Student';
-          return {
-            key: `admission-${item.id}`,
-            source: 'admission',
-            id: item.id,
-            studentId: item.application_no || item.id,
-            name,
-            className: item.class_applying_for,
-            status: item.status,
-            photo: item.student_photo_path,
-            search: `${name} ${item.application_no || ''} ${item.class_applying_for || ''}`.toLowerCase()
-          };
-        });
+        const admissionItems = admissionsData.items || [];
 
-        const registeredCards = (Array.isArray(registered) ? registered : []).map(item => {
-          const name = item.userId?.name || 'Unnamed Student';
-          return {
-            key: `student-${item._id}`,
+        // Build unified list
+        const students = [];
+
+        (Array.isArray(registered) ? registered : []).forEach(s => {
+          const name = s.userId?.name || 'Unnamed';
+          students.push({
+            _id: s._id,
             source: 'registered',
-            raw: item,
-            studentId: item.rollNo || item._id,
+            sourceId: s._id,
             name,
-            className: item.class,
-            status: 'registered',
-            search: `${name} ${item.rollNo || ''} ${item._id || ''} ${item.userId?.email || ''} ${item.class || ''}`.toLowerCase()
-          };
+            admissionNo: s.admissionNumber || s.rollNo || s._id,
+            rollNo: s.rollNo || '',
+            className: s.class || '',
+            sectionName: s.sectionId?.name || s.sectionId || '',
+            status: 'active',
+            contact: s.userId?.email || '',
+            photo: null,
+            raw: s,
+            searchStr: `${name} ${s.rollNo||''} ${s.admissionNumber||''} ${s.class||''}`.toLowerCase()
+          });
         });
 
-        state.cards = [...admissionCards, ...registeredCards];
-        document.getElementById('totalStudents').textContent = `Students: ${state.cards.length}`;
-        document.getElementById('admissionStudents').textContent = `Admission records: ${admissionCards.length}`;
-        renderList();
+        admissionItems.forEach(item => {
+          const name = fullName(item) || 'Unnamed';
+          students.push({
+            _id: item.id || item._id,
+            source: 'admission',
+            sourceId: item.id || item._id,
+            name,
+            admissionNo: item.application_no || item.id,
+            rollNo: '',
+            className: item.class_applying_for || '',
+            sectionName: item.section_preference || '',
+            status: item.status || 'pending',
+            contact: item.student_mobile || '',
+            photo: item.student_photo_path || null,
+            raw: item,
+            searchStr: `${name} ${item.application_no||''} ${item.class_applying_for||''} ${item.student_mobile||''}`.toLowerCase()
+          });
+        });
 
-        const requestedAdmissionId = new URLSearchParams(window.location.search).get('admissionId');
-        if(requestedAdmissionId){
-          const newCard = state.cards.find(card => card.source === 'admission' && String(card.id) === String(requestedAdmissionId));
-          if(newCard) openStudent(newCard.key);
-        }
+        allStudents = students;
+        updateStats();
+        applyFilters();
+
+        // Restore scroll position
+        const savedScroll = sessionStorage.getItem('studentsPageScroll');
+        if(savedScroll) setTimeout(() => window.scrollTo(0, parseInt(savedScroll)), 100);
       }catch(err){
-        list.innerHTML = `<div class="empty-state p-4 text-danger">Failed to load students: ${esc(err.message || err)}</div>`;
+        document.getElementById('studentTableBody').innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">Failed: ${esc(err.message)}</td></tr>`;
       }
     }
 
-    function renderList(){
-      const query = document.getElementById('studentSearch').value.trim().toLowerCase();
-      const list = document.getElementById('studentList');
-      const filtered = state.cards.filter(card => !query || card.search.includes(query));
+    function updateStats(){
+      document.getElementById('statTotal').textContent = allStudents.length;
+      document.getElementById('statActive').textContent = allStudents.filter(s => s.status === 'active').length;
+      document.getElementById('statPending').textContent = allStudents.filter(s => ['pending','under_review','waitlisted'].includes(s.status)).length;
+    }
 
-      if(!filtered.length){
-        list.innerHTML = `<div class="empty-state p-4 text-center">No students found.</div>`;
+    function applyFilters(){
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cls = document.getElementById('filterClass').value;
+      const sec = document.getElementById('filterSection').value;
+      const status = document.getElementById('filterStatus').value;
+      const source = document.getElementById('filterSource').value;
+
+      let filtered = allStudents;
+
+      if(search){
+        filtered = filtered.filter(s => s.searchStr.includes(search));
+      }
+      if(cls){
+        filtered = filtered.filter(s => s.className?.toLowerCase() === cls.toLowerCase());
+      }
+      if(sec){
+        filtered = filtered.filter(s => s.sectionName?.toLowerCase() === sec.toLowerCase());
+      }
+      if(status){
+        filtered = filtered.filter(s => s.status?.toLowerCase() === status.toLowerCase());
+      }
+      if(source){
+        filtered = filtered.filter(s => s.source === source);
+      }
+
+      renderTable(filtered);
+    }
+
+    function renderTable(students){
+      const tbody = document.getElementById('studentTableBody');
+
+      if(!students.length){
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4" style="color:rgba(27,42,74,.5);font-weight:700">No students found.</td></tr>';
         return;
       }
 
-      list.innerHTML = filtered.map(card => {
-        const active = state.selectedKey === card.key ? 'border-color:rgba(109,94,252,.75);' : '';
-        const sourceLabel = card.source === 'admission' ? 'Admission' : 'Account';
-        return `
-          <div class="student-card p-3" style="${active}" onclick="openStudent('${esc(card.key)}')">
-            <div class="d-flex gap-3 align-items-start">
-              <div class="student-avatar">${esc(initials(card.name))}</div>
-              <div class="flex-grow-1">
-                <div class="student-name">${display(card.name)}</div>
-                <div class="student-meta">ID: ${display(card.studentId)}</div>
-                <div class="d-flex flex-wrap gap-2 mt-3">
-                  <span class="info-pill"><i class="fa-solid fa-layer-group me-1"></i>${display(card.className)}</span>
-                  <span class="info-pill">${esc(sourceLabel)}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
+      tbody.innerHTML = students.map(s => {
+        const statusClass = s.status === 'active' ? 'badge-active' : 
+                           s.status === 'pending' || s.status === 'under_review' || s.status === 'waitlisted' ? 'badge-pending' :
+                           s.status === 'approved' ? 'badge-registered' : 'badge-inactive';
+        const initialsStr = initials(s.name);
+        const photoHtml = s.photo
+          ? `<div class="stu-avatar"><img src="${esc(s.photo)}" alt="${esc(s.name)}" onerror="this.style.display='none'"></div>`
+          : `<div class="stu-avatar">${esc(initialsStr)}</div>`;
+
+        return `<tr onclick="openStudentProfile('${esc(s._id)}','${esc(s.source)}')">
+          <td>${photoHtml}</td>
+          <td><strong>${esc(s.name)}</strong></td>
+          <td style="font-family:monospace;font-size:.85rem">${esc(s.admissionNo)}</td>
+          <td>${esc(s.rollNo)}</td>
+          <td>${esc(s.className)}</td>
+          <td>${esc(s.sectionName)}</td>
+          <td><span class="badge-status ${statusClass}">${esc(s.status)}</span></td>
+          <td style="font-size:.85rem">${esc(s.contact)}</td>
+        </tr>`;
       }).join('');
     }
 
-    async function openStudent(key){
-      const card = state.cards.find(item => item.key === key);
-      if(!card) return;
-      state.selectedKey = key;
-      renderList();
+    function openStudentProfile(id, source){
+      // Save current search/filter state to session
+      sessionStorage.setItem('studentsPageScroll', window.scrollY);
+      sessionStorage.setItem('studentsSearch', document.getElementById('searchInput').value);
+      sessionStorage.setItem('studentsClass', document.getElementById('filterClass').value);
+      sessionStorage.setItem('studentsSection', document.getElementById('filterSection').value);
+      sessionStorage.setItem('studentsStatus', document.getElementById('filterStatus').value);
+      sessionStorage.setItem('studentsSource', document.getElementById('filterSource').value);
 
-      if(card.source === 'registered'){
-        renderRegisteredStudent(card.raw);
-        return;
-      }
-
-      const details = document.getElementById('studentDetails');
-      details.innerHTML = `<div class="empty-state p-4 text-center">Loading full admission details...</div>`;
-      try{
-        let data = state.admissionById.get(card.id);
-        if(!data){
-          data = await apiCall(`/admissions/${card.id}`);
-          state.admissionById.set(card.id, data);
-        }
-        renderAdmissionStudent(data);
-      }catch(err){
-        details.innerHTML = `<div class="empty-state p-4 text-danger">Failed to load details: ${esc(err.message || err)}</div>`;
-      }
+      window.location.href = `student-profile.html?id=${encodeURIComponent(id)}&type=${encodeURIComponent(source)}`;
     }
 
-    function renderRegisteredStudent(student){
-      document.getElementById('studentDetails').innerHTML = `
-        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
-          <div>
-            <h5 class="glass-title m-0">${display(student.userId?.name)}</h5>
-            <div class="student-meta">Student ID / Roll No: ${display(student.rollNo)}</div>
-          </div>
-          <span class="info-pill">Registered Student</span>
-        </div>
-        <div class="row g-3">
-          ${section('Student Account', 'fa-id-card', [
-            kv('Full Name', student.userId?.name),
-            kv('Email', student.userId?.email),
-            kv('Role', student.userId?.role),
-            kv('Student Record ID', student._id),
-            kv('User ID', student.userId?._id),
-          ])}
-          ${section('Academic Details', 'fa-book-open', [
-            kv('Class', student.class),
-            kv('Roll No', student.rollNo),
-            kv('Parent Name', student.parentName),
-            kv('Created On', student.createdAt ? new Date(student.createdAt).toLocaleDateString() : ''),
-            kv('Updated On', student.updatedAt ? new Date(student.updatedAt).toLocaleDateString() : ''),
-          ])}
-        </div>
-      `;
+    // Restore filter state from session
+    function restoreFilters(){
+      const search = sessionStorage.getItem('studentsSearch');
+      const cls = sessionStorage.getItem('studentsClass');
+      const sec = sessionStorage.getItem('studentsSection');
+      const status = sessionStorage.getItem('studentsStatus');
+      const source = sessionStorage.getItem('studentsSource');
+      if(search) document.getElementById('searchInput').value = search;
+      if(cls) document.getElementById('filterClass').value = cls;
+      if(sec) document.getElementById('filterSection').value = sec;
+      if(status) document.getElementById('filterStatus').value = status;
+      if(source) document.getElementById('filterSource').value = source;
     }
 
-    function renderAdmissionStudent(data){
-      const name = fullName(data);
-      document.getElementById('studentDetails').innerHTML = `
-        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
-          <div>
-            <h5 class="glass-title m-0">${display(name)}</h5>
-            <div class="student-meta">Student ID / Application No: ${display(data.application_no)}</div>
-          </div>
-          <span class="info-pill">${display(data.status || 'Admission')}</span>
-        </div>
-        <div class="row g-3">
-          ${section('Student Information', 'fa-user', [
-            kv('Full Name', name),
-            kv('DOB', data.dob),
-            kv('Age', data.age),
-            kv('Gender', data.gender),
-            kv('Blood Group', data.blood_group),
-            kv('Nationality', data.nationality),
-            kv('Religion', data.religion),
-            kv('Caste', data.caste),
-            kv('Caste Category', data.caste_category),
-            kv('Mother Tongue', data.mother_tongue),
-            kv('Place of Birth', data.place_of_birth),
-            kv('Aadhaar No', data.aadhaar_no),
-            kv('Birth Certificate No', data.birth_certificate_no),
-          ])}
-          ${section('Academic Details', 'fa-book-open', [
-            kv('Academic Year', data.academic_year),
-            kv('Class Applying For', data.class_applying_for),
-            kv('Section Preference', data.section_preference),
-            kv('Medium of Instruction', data.medium_of_instruction),
-            kv('Second Language', data.second_language),
-            kv('Third Language', data.third_language),
-            kv('Previous School Name', data.previous_school_name),
-            kv('Previous School Board', data.previous_school_board),
-            kv('Previous Class Passed', data.previous_class_passed),
-            kv('Percentage / Marks', data.percentage_last_class),
-            kv('TC Number', data.tc_number),
-            kv('Extracurricular', data.extracurricular_activities),
-            kv('Special Needs', data.special_needs),
-            kv('Special Needs Details', data.special_needs_details),
-          ])}
-          ${section('Address & Contact', 'fa-location-dot', [
-            kv('Present Address Line 1', data.present_address_line1),
-            kv('Present Address Line 2', data.present_address_line2),
-            kv('Present City', data.present_city),
-            kv('Present District', data.present_district),
-            kv('Present State', data.present_state),
-            kv('Present PIN', data.present_pincode),
-            kv('Permanent Address Same', data.is_permanent_same),
-            kv('Permanent Address Line 1', data.permanent_address_line1),
-            kv('Permanent City', data.permanent_city),
-            kv('Permanent District', data.permanent_district),
-            kv('Permanent State', data.permanent_state),
-            kv('Permanent PIN', data.permanent_pincode),
-            kv('Student Mobile', data.student_mobile),
-            kv('Student Email', data.student_email),
-          ])}
-          ${section('Parent / Guardian', 'fa-people-roof', [
-            kv('Father Name', [data.father_first_name, data.father_last_name].filter(Boolean).join(' ')),
-            kv('Father Qualification', data.father_qualification),
-            kv('Father Occupation', data.father_occupation),
-            kv('Father Employer', data.father_employer_name),
-            kv('Father Annual Income', data.father_annual_income),
-            kv('Father Mobile', data.father_mobile),
-            kv('Father Email', data.father_email),
-            kv('Father Aadhaar', data.father_aadhaar),
-            kv('Father PAN', data.father_pan),
-            kv('Mother Name', [data.mother_first_name, data.mother_last_name].filter(Boolean).join(' ')),
-            kv('Mother Qualification', data.mother_qualification),
-            kv('Mother Occupation', data.mother_occupation),
-            kv('Mother Annual Income', data.mother_annual_income),
-            kv('Mother Mobile', data.mother_mobile),
-            kv('Mother Email', data.mother_email),
-            kv('Mother Aadhaar', data.mother_aadhaar),
-            kv('Guardian Name', data.guardian_name),
-            kv('Guardian Relation', data.guardian_relation),
-            kv('Guardian Mobile', data.guardian_mobile),
-            kv('Guardian Address', data.guardian_address),
-            kv('Emergency Contact', data.emergency_contact_name),
-            kv('Emergency Relation', data.emergency_contact_relation),
-            kv('Emergency Mobile', data.emergency_contact_mobile),
-          ])}
-          ${section('Admission & Fees', 'fa-receipt', [
-            kv('Application No', data.application_no),
-            kv('Applied Date', data.applied_date ? new Date(data.applied_date).toLocaleDateString() : ''),
-            kv('Status', data.status),
-            kv('Admission Fee Paid', data.admission_fee_paid),
-            kv('Admission Fee Amount', data.admission_fee_amount),
-            kv('Remarks', data.remarks),
-            kv('Rejection Reason', data.rejection_reason),
-          ])}
-          ${section('Documents', 'fa-folder-open', [
-            kv('Student Photo', data.student_photo_path),
-            kv('Birth Certificate', data.birth_certificate_path),
-            kv('TC Document', data.tc_document_path),
-            kv('Previous Year Marksheet', data.marksheet_path),
-            kv('Aadhaar Copy', data.aadhaar_copy_path),
-            kv('Caste Certificate', data.caste_certificate_path),
-            kv('Medical Certificate', data.medical_certificate_path),
-            kv('Migration Certificate', data.migration_certificate_path),
-            kv('Father Photo', data.father_photo_path),
-            kv('Mother Photo', data.mother_photo_path),
-          ])}
-        </div>
-      `;
-    }
+    // Event listeners
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    document.getElementById('filterClass').addEventListener('change', applyFilters);
+    document.getElementById('filterSection').addEventListener('change', applyFilters);
+    document.getElementById('filterStatus').addEventListener('change', applyFilters);
+    document.getElementById('filterSource').addEventListener('change', applyFilters);
 
-    document.getElementById('studentSearch').addEventListener('input', renderList);
-    loadStudentsPage();
+    // Init
+    (async function init(){
+      await loadClassesAndSections();
+      restoreFilters();
+      await loadData();
+    })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+

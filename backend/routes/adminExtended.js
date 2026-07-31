@@ -14,7 +14,7 @@ router.use(requireRole(['admin']));
 router.post('/admissions', adminExtendedController.createAdmission);
 router.get('/admissions', adminExtendedController.listAdmissions);
 
-// Attendance (admin)
+// Attendance (admin) - legacy endpoints (kept)
 router.get('/attendance', adminExtendedController.getAttendance);
 router.post('/attendance', adminExtendedController.markAttendanceAdmin);
 
@@ -56,6 +56,13 @@ router.get('/settings', adminExtendedController.getSettings);
 // Dashboard workflow items
 router.get('/workflow/pending-leaves', adminExtendedController.getPendingLeaveRequests);
 router.get('/workflow/pending-doc-requests', adminExtendedController.getPendingDocumentRequests);
+
+// Leave Management (single module)
+router.get('/leave/pending', adminExtendedController.getLeaveRequestsPending);
+router.get('/leave/request/:id', adminExtendedController.getLeaveRequestById);
+router.post('/leave/action', adminExtendedController.postLeaveAction);
+router.get('/leave/dashboard-stats', adminExtendedController.getLeaveDashboardStats);
+router.get('/leave/staff-on-leave', adminExtendedController.getStaffOnLeave);
 
 module.exports = router;
 

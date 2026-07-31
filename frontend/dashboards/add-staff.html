@@ -200,7 +200,7 @@
         f('ifsc_code','IFSC Code','text',{required:true, cls:'js-ifsc', max:'11'}), f('uan_number','UAN Number','text',{cls:'js-digits', max:'12', exact:'12'}), f('pf_number','PF Number','text',{cls:'js-code'}), f('esic_number','ESIC Number','text',{cls:'js-code'}), area('tax_information','Tax Information')
       ]},
       { title:'System Access & Authentication', icon:'fa-shield-halved', fields:[
-        f('username','Username','text',{required:true, cls:'js-username'}), f('password','Password','password',{required:true, minLength:'8'}), f('confirm_password','Confirm Password','password',{required:true, minLength:'8'}), search('role_assignment','Role Assignment',['Teacher','Class Teacher','Admin Staff','HR Admin','Payroll Admin','IT Support','Branch Manager','Principal'], true),
+        f('username','ERP Email / Username','text',{required:true, cls:'js-username'}), f('password','Temporary Password','password',{required:true, minLength:'8'}), f('confirm_password','Confirm Password','password',{required:true, minLength:'8'}), sel('account_status','Account Status',['Active','Inactive'], true), search('role_assignment','Role Assignment',['Teacher','Class Teacher','Admin Staff','HR Admin','Payroll Admin','IT Support','Branch Manager','Principal'], true),
         checks('permissions','Permissions',['Student Records','Attendance','Exams & Results','Fee View','Payroll','Reports','Inventory','Settings']), toggle('two_factor_authentication','Two-Factor Authentication Option')
       ]},
       { title:'Attendance & Leave Configuration', icon:'fa-calendar-check', fields:[

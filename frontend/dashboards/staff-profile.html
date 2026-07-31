@@ -3,32 +3,558 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff Profile - School ERP</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css" />
-  <link rel="stylesheet" href="/dashboards/staff-module.css" />
+  <title>My Profile - School ERP</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="./staff-dashboard.css" />
+  <script src="./staff-api.js?v=1.0"></script>
+  <script src="./staff-common.js?v=1.0"></script>
+  <script src="./staff-header.js?v=1.0"></script>
+  <script src="./staff-dashboard.js?v=1.0"></script>
 </head>
 <body>
   <div class="app-shell d-flex">
     <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">
-      <div class="sidebar-brand"><div class="brand-mark">ERP</div><div class="brand-text"><strong>School ERP</strong><span>Admin Console</span></div></div>
-      <div class="px-2 pb-3"><button class="btn btn-sm btn-soft rounded-pill" onclick="DashUI.sidebarToggle()" title="Collapse sidebar"><i class="fa-solid fa-bars"></i></button></div>
+      <div class="sidebar-brand"><div class="brand-mark">🏫</div><div class="brand-text"><strong>School ERP</strong><span>Staff Portal</span></div></div>
+      <div class="px-2 pb-3"><div class="d-flex gap-2"><button class="btn btn-sm btn-soft rounded-pill" onclick="StaffCommon.sidebarToggle()"><i class="fa-solid fa-bars"></i></button><div class="d-none d-md-flex align-items-center ms-auto"><span class="badge rounded-pill bg-transparent border" style="border-color:rgba(255,255,255,.2);color:var(--muted);">Staff</span></div></div></div>
+      <div class="mx-2 mb-3 staff-profile-card"><div class="d-flex align-items-center gap-3"><div class="avatar"><i class="fa-solid fa-user fs-2" style="color:#fff;"></i></div><div class="flex-grow-1 min-width-0"><div id="sidebarStaffName" class="fw-bold" style="font-size:1rem;">Staff Name</div><div id="sidebarStaffRole" class="text-muted" style="color:rgba(234,240,255,.65)!important;font-weight:700;">Subject Teacher</div><div id="sidebarStaffDept" class="text-muted" style="color:rgba(234,240,255,.65)!important;font-weight:700;font-size:.8rem;">Department</div><div class="mt-2 d-flex align-items-center gap-2"><span class="badge badge-green rounded-pill staff-status-badge">Active</span><span class="small" style="color:rgba(234,240,255,.65)!important;">Online</span></div></div></div></div>
       <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
-        <a class="nav-link" href="./admin-dashboard.html"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
-        <a class="nav-link active" href="/staff"><i class="fa-solid fa-users"></i><span>Staff Directory</span></a>
-        <a class="nav-link" href="/staff/add"><i class="fa-solid fa-user-plus"></i><span>Add Staff</span></a>
-        <a class="nav-link" href="/teachers"><i class="fa-solid fa-chalkboard-user"></i><span>Teachers</span></a>
-        <a class="nav-link mt-2" href="#" onclick="DashUI.logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+        <a class="nav-link" href="./staff-dashboard-home.html" data-staff-nav="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+        <a class="nav-link" href="./staff-my-classes.html" data-staff-nav="myClasses"><i class="fa-solid fa-chalkboard-user"></i><span>My Classes</span></a>
+        <a class="nav-link" href="./staff-my-subjects.html" data-staff-nav="mySubjects"><i class="fa-solid fa-book"></i><span>My Subjects</span></a>
+        <a class="nav-link" href="./staff-attendance.html" data-staff-nav="attendance"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span></a>
+        <a class="nav-link" href="./staff-student-attendance.html" data-staff-nav="studentAttendance"><i class="fa-solid fa-users"></i><span>Student Attendance</span></a>
+        <a class="nav-link" href="./staff-leave-requests.html" data-staff-nav="leaveRequests"><i class="fa-solid fa-file-import"></i><span>Leave Requests</span></a>
+        <a class="nav-link" href="./staff-documents.html" data-staff-nav="documents"><i class="fa-solid fa-folder-open"></i><span>Documents</span></a>
+        <a class="nav-link" href="./staff-timetable.html" data-staff-nav="timetable"><i class="fa-solid fa-table"></i><span>Timetable</span></a>
+        <a class="nav-link" href="./staff-notifications.html" data-staff-nav="notifications"><i class="fa-solid fa-bell"></i><span>Notifications</span></a>
+        <a class="nav-link active" href="./staff-profile.html" data-staff-nav="profile"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+        <a class="nav-link" href="./staff-settings.html" data-staff-nav="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+        <a class="nav-link mt-2" href="#" onclick="StaffCommon.logout()" data-staff-logout><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
       </div>
     </nav>
+
     <main class="main flex-fill">
-      <div class="topbar py-3"><div class="container-fluid px-3 px-md-4"><h4 class="m-0 staff-page-title"><i class="fa-solid fa-id-card me-2"></i>Staff Profile</h4></div></div>
-      <div class="container-fluid"><div class="main-inner"><div class="p-3 p-md-4" id="profileMount"></div></div></div>
+      <div class="topbar py-3"><div class="container-fluid px-3 px-md-4"><div class="d-flex align-items-center gap-3"><div class="d-flex d-md-none"><button class="btn btn-soft rounded-pill" onclick="StaffCommon.sidebarToggle()"><i class="fa-solid fa-bars"></i></button></div><div class="flex-grow-1"><div class="d-flex align-items-center gap-2"><div class="fw-bold" style="color:rgba(27,42,74,.82);">Welcome,</div><div id="headerGreetingName" class="fw-extrabold" style="color:rgba(27,42,74,.95);">Staff</div></div><div class="d-flex align-items-center gap-3 flex-wrap"><span id="headerStaffRole" class="text-muted" style="color:rgba(27,42,74,.65)!important;font-weight:700;font-size:0.85rem;">Staff Member</span><span id="headerClock" class="text-muted" style="color:rgba(27,42,74,.65)!important;font-weight:700;font-size:0.85rem;"><i class="fa-regular fa-clock me-1"></i> loading...</span></div></div><div class="d-flex align-items-center gap-2"><a href="./staff-notifications.html" class="btn btn-soft rounded-pill px-3"><i class="fa-solid fa-bell"></i><span class="ms-2 d-none d-sm-inline">Notifications</span></a><div class="dropdown"><button class="btn btn-soft dropdown-toggle rounded-pill px-3" data-bs-toggle="dropdown"><i class="fa-solid fa-circle-user me-2"></i><span class="d-none d-md-inline" id="headerDropdownLabel">Staff</span></button><ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="./staff-profile.html"><i class="fa-solid fa-user me-2"></i>My Profile</a></li><li><a class="dropdown-item" href="./staff-settings.html"><i class="fa-solid fa-sliders me-2"></i>Settings</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item" href="#" onclick="StaffCommon.logout()" data-staff-logout><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li></ul></div></div></div></div></div>
+
+      <div class="container-fluid"><div class="main-inner"><div class="p-3 p-md-4">
+        <div class="page-title-area">
+          <div>
+            <h4><i class="fa-solid fa-user me-2"></i>My Profile</h4>
+            <div class="page-subtitle">Your personal and employment details</div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-soft rounded-pill" onclick="openEditModal()"><i class="fa-solid fa-pen me-1"></i>Edit Profile</button>
+            <button class="btn btn-soft rounded-pill" onclick="openChangePasswordModal()"><i class="fa-solid fa-lock me-1"></i>Change Password</button>
+          </div>
+        </div>
+
+        <!-- Profile Header Card -->
+        <div class="card-glass-light p-4 mb-3">
+          <div class="d-flex align-items-center gap-4 flex-wrap">
+            <div class="profile-photo-wrapper" id="profilePhotoWrapper">
+              <div id="profilePhotoPlaceholder" style="width:100%;height:100%;background:linear-gradient(135deg,rgba(109,94,252,.95),rgba(33,212,253,.75));display:flex;align-items:center;justify-content:center;border-radius:22px;">
+                <i class="fa-solid fa-user fs-1" style="color:#fff;"></i>
+              </div>
+              <img id="profilePhotoImg" src="" alt="Profile" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:22px;" />
+              <div class="photo-overlay" onclick="document.getElementById('photoUploadInput').click()">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+              <input type="file" id="photoUploadInput" accept="image/*" style="display:none;" onchange="uploadProfilePhoto(event)" />
+            </div>
+            <div class="flex-grow-1 min-width-0">
+              <h3 class="fw-extrabold" id="profileFullName" style="color:#1b2a4a;">Loading...</h3>
+              <div class="d-flex gap-2 flex-wrap mt-2">
+                <span class="badge badge-soft rounded-pill" id="profileEmpId">Employee ID: —</span>
+                <span class="badge badge-soft rounded-pill" id="profileDesignation">—</span>
+                <span class="badge badge-soft rounded-pill" id="profileDept">—</span>
+                <span class="badge badge-green rounded-pill" id="profileStatus">Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Information Grid -->
+        <div class="row g-3">
+          <!-- Personal Information -->
+          <div class="col-12 col-md-6">
+            <div class="card-glass-light p-3 h-100">
+              <h5 class="fw-bold mb-3"><i class="fa-solid fa-circle-info me-2" style="color:rgba(109,94,252,0.85);"></i>Personal Information</h5>
+              <div class="profile-info-grid" id="personalInfoGrid">
+                <div class="text-center text-muted py-3" style="font-weight:600;grid-column:1/-1;"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Employment Details -->
+          <div class="col-12 col-md-6">
+            <div class="card-glass-light p-3 h-100">
+              <h5 class="fw-bold mb-3"><i class="fa-solid fa-briefcase me-2" style="color:rgba(33,212,253,0.85);"></i>Employment Details</h5>
+              <div class="profile-info-grid" id="employmentInfoGrid">
+                <div class="text-center text-muted py-3" style="font-weight:600;grid-column:1/-1;"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emergency Contact -->
+          <div class="col-12 col-md-6">
+            <div class="card-glass-light p-3 h-100">
+              <h5 class="fw-bold mb-3"><i class="fa-solid fa-phone me-2" style="color:rgba(245,158,11,0.85);"></i>Emergency Contact</h5>
+              <div class="profile-info-grid" id="emergencyInfoGrid">
+                <div class="text-center text-muted py-3" style="font-weight:600;grid-column:1/-1;"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="col-12 col-md-6">
+            <div class="card-glass-light p-3 h-100">
+              <h5 class="fw-bold mb-3"><i class="fa-solid fa-location-dot me-2" style="color:rgba(239,68,68,0.85);"></i>Address</h5>
+              <div class="profile-info-grid" id="addressInfoGrid">
+                <div class="text-center text-muted py-3" style="font-weight:600;grid-column:1/-1;"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Qualification & Experience -->
+          <div class="col-12 col-md-6">
+            <div class="card-glass-light p-3 h-100">
+              <h5 class="fw-bold mb-3"><i class="fa-solid fa-graduation-cap me-2" style="color:rgba(34,197,94,0.85);"></i>Qualification & Experience</h5>
+              <div class="profile-info-grid" id="qualificationInfoGrid">
+                <div class="text-center text-muted py-3" style="font-weight:600;grid-column:1/-1;"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assigned Classes & Subjects -->
+          <div class="col-12 col-md-6">
+            <div class="card-glass-light p-3 h-100">
+              <h5 class="fw-bold mb-3"><i class="fa-solid fa-chalkboard-user me-2" style="color:rgba(109,94,252,0.85);"></i>Assigned Classes & Subjects</h5>
+              <div id="assignedInfo">
+                <div class="text-center text-muted py-3" style="font-weight:600;"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Login History -->
+          <div class="col-12">
+            <div class="card-glass-light p-3">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left me-2" style="color:rgba(109,94,252,0.85);"></i>Login History</h5>
+              </div>
+              <div id="loginHistoryContainer">
+                <div class="text-center text-muted py-3" style="font-weight:600;"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div></div>
     </main>
   </div>
-  <script src="/script.js"></script>
-  <script>window.STAFF_MODULE_MODE = 'profile';</script>
-  <script src="/dashboards/staff-module.js"></script>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal fade staff-modal" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-pen me-2"></i>Edit Personal Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="editFullName" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Mobile Number</label>
+              <input type="text" class="form-control" id="editMobile" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Personal Email</label>
+              <input type="email" class="form-control" id="editEmail" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Blood Group</label>
+              <input type="text" class="form-control" id="editBloodGroup" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Gender</label>
+              <input type="text" class="form-control" id="editGender" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Date of Birth</label>
+              <input type="date" class="form-control" id="editDob" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Current Address</label>
+              <textarea class="form-control" id="editAddress" rows="2"></textarea>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">City</label>
+              <input type="text" class="form-control" id="editCity" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">State</label>
+              <input type="text" class="form-control" id="editState" />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Qualification Level</label>
+              <input type="text" class="form-control" id="editQualification" />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Degree Name</label>
+              <input type="text" class="form-control" id="editDegree" />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Total Experience (Years)</label>
+              <input type="number" class="form-control" id="editExperience" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-soft rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-accent rounded-pill" onclick="saveProfile()"><i class="fa-solid fa-floppy-disk me-1"></i>Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal fade staff-modal" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-lock me-2"></i>Change Password</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Current Password</label>
+            <input type="password" class="form-control" id="currentPassword" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New Password</label>
+            <input type="password" class="form-control" id="newPassword" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Confirm New Password</label>
+            <input type="password" class="form-control" id="confirmPassword" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-soft rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-accent rounded-pill" onclick="changePassword()"><i class="fa-solid fa-check me-1"></i>Update Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../script.js"></script>
+  <script>
+    (function() {
+      'use strict';
+
+      if (typeof DashUI !== 'undefined' && DashUI.ensureRole) DashUI.ensureRole('staff');
+      StaffCommon.setActiveNav('profile');
+      StaffCommon.hydrateSidebarCollapse();
+      StaffHeader.init();
+
+      let currentStaffData = null;
+
+      function renderInfoGrid(containerId, items) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        if (!items || items.length === 0) {
+          container.innerHTML = '<div class="col-12 text-muted fw-bold py-2">No data available</div>';
+          return;
+        }
+        container.innerHTML = items.map(item => `
+          <div class="profile-info-item">
+            <div class="info-label">${StaffCommon.esc(item.label)}</div>
+            <div class="info-value">${StaffCommon.esc(item.value || '—')}</div>
+          </div>
+        `).join('');
+      }
+
+      async function loadProfile() {
+        try {
+          const staff = await StaffAPI.getProfile();
+          if (!staff) return;
+          currentStaffData = staff;
+
+          const name = staff.fullName || staff.firstName || 'Staff';
+          StaffCommon.setText('sidebarStaffName', name);
+          StaffCommon.setText('sidebarStaffRole', staff.designation || 'Subject Teacher');
+          StaffCommon.setText('sidebarStaffDept', staff.department || '');
+          StaffCommon.setText('headerGreetingName', name.split(' ')[0]);
+
+          StaffCommon.setText('profileFullName', name);
+          StaffCommon.setText('profileEmpId', 'Employee ID: ' + (staff.employeeId || '—'));
+          StaffCommon.setText('profileDesignation', staff.designation || '—');
+          StaffCommon.setText('profileDept', staff.department || '—');
+          StaffCommon.setText('profileStatus', staff.employmentStatus || staff.status || 'Active');
+
+          if (window.StaffHeader && StaffHeader.updateFromAPI) StaffHeader.updateFromAPI(staff);
+
+          // Profile photo
+          if (staff.profilePhoto) {
+            const placeholder = document.getElementById('profilePhotoPlaceholder');
+            const img = document.getElementById('profilePhotoImg');
+            if (placeholder) placeholder.style.display = 'none';
+            if (img) { img.src = staff.profilePhoto; img.style.display = 'block'; }
+          }
+
+          // Personal Information
+          renderInfoGrid('personalInfoGrid', [
+            { label: 'Full Name', value: name },
+            { label: 'Employee ID', value: staff.employeeId },
+            { label: 'Official Email', value: staff.officialEmail },
+            { label: 'Personal Email', value: staff.personalEmail },
+            { label: 'Mobile Number', value: staff.mobileNumber },
+            { label: 'Alternate Mobile', value: staff.alternateMobileNumber },
+            { label: 'Date of Birth', value: StaffCommon.formatDate(staff.dateOfBirth) },
+            { label: 'Gender', value: staff.gender },
+            { label: 'Blood Group', value: staff.bloodGroup },
+            { label: 'Nationality', value: staff.nationality },
+            { label: 'Marital Status', value: staff.maritalStatus },
+            { label: 'Languages', value: staff.languagesKnown },
+          ]);
+
+          // Employment Details
+          renderInfoGrid('employmentInfoGrid', [
+            { label: 'Designation', value: staff.designation },
+            { label: 'Department', value: staff.department },
+            { label: 'Employee Type', value: staff.employeeType },
+            { label: 'Employment Status', value: staff.employmentStatus || staff.status },
+            { label: 'Date of Joining', value: StaffCommon.formatDate(staff.dateOfJoining) },
+            { label: 'Work Location', value: staff.workLocation },
+            { label: 'Shift Timing', value: staff.shiftTiming },
+            { label: 'Reporting Manager', value: staff.reportingManager },
+            { label: 'Leave Balance', value: String(staff.leaveBalance ?? 0) },
+            { label: 'Salary Grade', value: staff.salary ? '₹' + StaffCommon.formatNumber(staff.salary) : '—' },
+          ]);
+
+          // Emergency Contact
+          renderInfoGrid('emergencyInfoGrid', [
+            { label: 'Emergency Contact Person', value: staff.emergencyContactName },
+            { label: 'Emergency Contact Number', value: staff.emergencyContactNumber },
+          ]);
+
+          // Address
+          renderInfoGrid('addressInfoGrid', [
+            { label: 'Current Address', value: staff.currentAddress },
+            { label: 'Permanent Address', value: staff.permanentAddress },
+            { label: 'City', value: staff.city },
+            { label: 'State', value: staff.state },
+            { label: 'Country', value: staff.country },
+            { label: 'Pin Code', value: staff.pinCode },
+          ]);
+
+          // Qualification & Experience
+          renderInfoGrid('qualificationInfoGrid', [
+            { label: 'Qualification Level', value: staff.qualificationLevel },
+            { label: 'Degree Name', value: staff.degreeName },
+            { label: 'Specialization', value: staff.specialization },
+            { label: 'University/Board', value: staff.universityBoard },
+            { label: 'Passing Year', value: staff.passingYear },
+            { label: 'Percentage/CGPA', value: staff.percentageCgpa },
+            { label: 'Total Experience', value: staff.totalExperience ? staff.totalExperience + ' years' : '—' },
+            { label: 'Previous Organization', value: staff.previousOrganization },
+            { label: 'Previous Designation', value: staff.previousDesignation },
+            { label: 'Skills', value: staff.skills },
+            { label: 'Certifications', value: staff.certifications },
+          ]);
+
+          // Assigned Classes & Subjects
+          const assignedEl = document.getElementById('assignedInfo');
+          if (assignedEl) {
+            if (staff.assignedClasses && staff.assignedClasses.length > 0) {
+              const assignedByClass = {};
+              staff.assignedClasses.forEach(a => {
+                const key = a.class + (a.section ? ' - ' + a.section : '');
+                if (!assignedByClass[key]) assignedByClass[key] = [];
+                assignedByClass[key].push(a.subject);
+              });
+              assignedEl.innerHTML = Object.entries(assignedByClass).map(([cls, subjects]) => `
+                <div class="mb-2 p-2" style="background:rgba(255,255,255,0.4);border-radius:10px;border:1px solid rgba(27,42,74,0.06);">
+                  <div class="fw-bold" style="color:#1b2a4a;font-size:0.9rem;">${StaffCommon.esc(cls)}</div>
+                  <div class="d-flex flex-wrap gap-1 mt-1">
+                    ${subjects.map(s => `<span class="badge badge-soft rounded-pill" style="font-size:0.75rem;">${StaffCommon.esc(s)}</span>`).join('')}
+                  </div>
+                </div>
+              `).join('');
+            } else {
+              assignedEl.innerHTML = '<div class="text-muted fw-bold py-2">No assignments found</div>';
+            }
+          }
+
+        } catch (e) {
+          const msg = StaffCommon.esc(e.message);
+          document.querySelectorAll('.profile-info-grid').forEach(el => {
+            el.innerHTML = '<div class="text-danger fw-bold py-2" style="grid-column:1/-1;"><i class="fa-solid fa-triangle-exclamation me-2"></i>Failed: ' + msg + '</div>';
+          });
+        }
+      }
+
+      // ── Upload Profile Photo ──────────────────────────────────────
+      window.uploadProfilePhoto = async function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        try {
+          const formData = new FormData();
+          formData.append('photo', file);
+          const result = await StaffAPI.uploadProfilePhoto(formData);
+          if (result && result.profilePhoto) {
+            const placeholder = document.getElementById('profilePhotoPlaceholder');
+            const img = document.getElementById('profilePhotoImg');
+            if (placeholder) placeholder.style.display = 'none';
+            if (img) { img.src = result.profilePhoto; img.style.display = 'block'; }
+            StaffCommon.showToast('Profile photo updated successfully', 'success');
+          }
+        } catch (e) {
+          StaffCommon.showToast('Failed to upload photo: ' + e.message, 'error');
+        }
+      };
+
+      // ── Open Edit Modal ───────────────────────────────────────────
+      window.openEditModal = function() {
+        if (!currentStaffData) return;
+        document.getElementById('editFullName').value = currentStaffData.fullName || '';
+        document.getElementById('editMobile').value = currentStaffData.mobileNumber || '';
+        document.getElementById('editEmail').value = currentStaffData.personalEmail || '';
+        document.getElementById('editBloodGroup').value = currentStaffData.bloodGroup || '';
+        document.getElementById('editGender').value = currentStaffData.gender || '';
+        document.getElementById('editDob').value = currentStaffData.dateOfBirth ? new Date(currentStaffData.dateOfBirth).toISOString().split('T')[0] : '';
+        document.getElementById('editAddress').value = currentStaffData.currentAddress || '';
+        document.getElementById('editCity').value = currentStaffData.city || '';
+        document.getElementById('editState').value = currentStaffData.state || '';
+        document.getElementById('editQualification').value = currentStaffData.qualificationLevel || '';
+        document.getElementById('editDegree').value = currentStaffData.degreeName || '';
+        document.getElementById('editExperience').value = currentStaffData.totalExperience || '';
+        const modal = new bootstrap.Modal(document.getElementById('editProfileModal'));
+        modal.show();
+      };
+
+      // ── Save Profile ──────────────────────────────────────────────
+      window.saveProfile = async function() {
+        const data = {
+          fullName: document.getElementById('editFullName').value,
+          mobileNumber: document.getElementById('editMobile').value,
+          personalEmail: document.getElementById('editEmail').value,
+          bloodGroup: document.getElementById('editBloodGroup').value,
+          gender: document.getElementById('editGender').value,
+          dateOfBirth: document.getElementById('editDob').value,
+          currentAddress: document.getElementById('editAddress').value,
+          city: document.getElementById('editCity').value,
+          state: document.getElementById('editState').value,
+          qualificationLevel: document.getElementById('editQualification').value,
+          degreeName: document.getElementById('editDegree').value,
+          totalExperience: parseInt(document.getElementById('editExperience').value) || 0,
+        };
+        try {
+          const result = await StaffAPI.updateProfile(data);
+          if (result) {
+            StaffCommon.showToast('Profile updated successfully', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('editProfileModal')).hide();
+            loadProfile();
+          }
+        } catch (e) {
+          StaffCommon.showToast('Failed to update: ' + e.message, 'error');
+        }
+      };
+
+      // ── Open Change Password Modal ────────────────────────────────
+      window.openChangePasswordModal = function() {
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmPassword').value = '';
+        const modal = new bootstrap.Modal(document.getElementById('changePasswordModal'));
+        modal.show();
+      };
+
+      // ── Change Password ───────────────────────────────────────────
+      window.changePassword = async function() {
+        const current = document.getElementById('currentPassword').value;
+        const newPass = document.getElementById('newPassword').value;
+        const confirm = document.getElementById('confirmPassword').value;
+        if (!current || !newPass || !confirm) {
+          StaffCommon.showToast('Please fill all fields', 'warning');
+          return;
+        }
+        if (newPass !== confirm) {
+          StaffCommon.showToast('Passwords do not match', 'error');
+          return;
+        }
+        if (newPass.length < 6) {
+          StaffCommon.showToast('Password must be at least 6 characters', 'warning');
+          return;
+        }
+        try {
+          const result = await StaffAPI.changePassword({ currentPassword: current, newPassword: newPass });
+          if (result) {
+            StaffCommon.showToast('Password changed successfully', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('changePasswordModal')).hide();
+          }
+        } catch (e) {
+          StaffCommon.showToast('Failed: ' + e.message, 'error');
+        }
+      };
+
+      // ── Load Login History ────────────────────────────────────────
+      async function loadLoginHistory() {
+        const container = document.getElementById('loginHistoryContainer');
+        if (!container) return;
+        try {
+          const data = await StaffAPI.getLoginHistory();
+          if (!data) {
+            container.innerHTML = '<div class="text-muted fw-bold py-2">No login history available</div>';
+            return;
+          }
+          let html = '';
+          if (data.lastLogin) {
+            html += `
+              <div class="login-history-item">
+                <div class="login-icon"><i class="fa-solid fa-right-to-bracket"></i></div>
+                <div class="flex-grow-1">
+                  <div class="login-detail">Last Login</div>
+                  <div class="login-time">${StaffCommon.formatDateTime(data.lastLogin)}</div>
+                </div>
+              </div>
+            `;
+          }
+          if (data.loginHistory && data.loginHistory.length > 0) {
+            data.loginHistory.slice(0, 10).forEach(entry => {
+              html += `
+                <div class="login-history-item">
+                  <div class="login-icon"><i class="fa-solid fa-clock"></i></div>
+                  <div class="flex-grow-1">
+                    <div class="login-detail">${StaffCommon.esc(entry.ip || 'Unknown IP')}</div>
+                    <div class="login-time">${StaffCommon.formatDateTime(entry.timestamp || entry.time)}</div>
+                  </div>
+                </div>
+              `;
+            });
+          } else if (!data.lastLogin) {
+            html = '<div class="text-muted fw-bold py-2">No login history available</div>';
+          }
+          container.innerHTML = html;
+        } catch (e) {
+          container.innerHTML = '<div class="text-muted fw-bold py-2">Could not load login history</div>';
+        }
+      }
+
+      // ── Init ──────────────────────────────────────────────────────
+      async function init() {
+        await Promise.all([loadProfile(), loadLoginHistory()]);
+      }
+
+      init();
+
+    })();
+  </script>
 </body>
 </html>
+
