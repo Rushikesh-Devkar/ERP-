@@ -292,17 +292,27 @@
         return;
       }
 
-      await apiCall(`/admissions/${id}/status`, {
-        method: 'PUT',
-        body: JSON.stringify({ status, rejection_reason: rejection_reason || null })
-      });
-      await loadAdmissions(state.page);
+      try{
+        await apiCall(`/admissions/${id}/status`, {
+          method: 'PUT',
+          body: JSON.stringify({ status, rejection_reason: rejection_reason || null })
+        });
+        await loadAdmissions(state.page);
+      }catch(err){
+        alert(err?.message || 'Failed to update status');
+        console.error(err);
+      }
     }
 
     async function del(id){
       if(!confirm('Delete this application?')) return;
-      await apiCall(`/admissions/${id}`, { method:'DELETE' });
-      await loadAdmissions(state.page);
+      try{
+        await apiCall(`/admissions/${id}`, { method:'DELETE' });
+        await loadAdmissions(state.page);
+      }catch(err){
+        alert(err?.message || 'Failed to delete');
+        console.error(err);
+      }
     }
 
     document.getElementById('btnExportCsv').addEventListener('click', ()=>{

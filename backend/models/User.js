@@ -12,8 +12,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
-    lowercase: true
+    lowercase: true,
+    trim: true
   },
+  username: { type: String, trim: true, lowercase: true, unique: true, sparse: true },
   password: {
     type: String,
     required: true,
@@ -21,9 +23,19 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['student', 'staff', 'principal', 'admin'],
+    enum: ['student', 'staff', 'principal', 'admin', 'teacher', 'accountant', 'librarian', 'office_staff'],
     required: true
-  }
+  },
+  staffId: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff', unique: true, sparse: true },
+  studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', unique: true, sparse: true },
+  status: { type: String, enum: ['Active', 'Inactive', 'Locked'], default: 'Active' },
+  accountActive: { type: Boolean, default: true },
+  // Existing accounts stay usable after this schema upgrade; provisioning flows
+  // explicitly set this to true for newly issued temporary credentials.
+  firstLogin: { type: Boolean, default: false },
+  forcePasswordReset: { type: Boolean, default: false },
+  lastLogin: { type: Date, default: null },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }
 }, {
   timestamps: true
 });
@@ -38,6 +50,10 @@ userSchema.pre('save', async function(next) {
 // Compare password method
 userSchema.methods.comparePassword = async function(candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
+};
+
+userSchema.methods.isUsable = function() {
+  return this.accountActive && this.status === 'Active';
 };
 
 // Keep existing bcrypt-based password hashing.

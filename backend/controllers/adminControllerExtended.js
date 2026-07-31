@@ -23,8 +23,14 @@ const Notification = require('../models/Notification');
 const LeaveRequest = require('../models/LeaveRequest');
 const DocumentRequest = require('../models/DocumentRequest');
 
+const StaffLeaveRecords = require('../models/StaffLeaveRecords');
+const StudentLeaveRecords = require('../models/StudentLeaveRecords');
+const LeaveHistory = require('../models/LeaveHistory');
+const LeaveApprovals = require('../models/LeaveApprovals');
+
 // Helpers
 const toObjectId = (v) => (v ? v : undefined);
+
 
 // ----------------------------
 // Admissions
@@ -441,7 +447,77 @@ exports.getSettings = async (req, res) => {
 // ----------------------------
 exports.getPendingLeaveRequests = async (req, res) => {
   try {
-    const items = await LeaveRequest.find({ status: { $in: ['pending_teacher', 'pending'] } })
+    const baseQuery = { status: { $in: ['pending_teacher', 'pending'] } };
+
+    // Best-effort filters (for dashboard widget)
+    const {
+      staffQuery,
+      studentQuery,
+      employeeId,
+      admissionNo,
+      name,
+      role,
+      department,
+      class: classId,
+      section,
+      leaveType,
+      status,
+      from,
+      to,
+    } = req.query;
+
+    if (department) baseQuery.department = department;
+    if (leaveType) baseQuery.leaveType = leaveType;
+
+    if (role) baseQuery.requestedByRole = role === 'staff' ? 'staff' : 'student';
+
+    // Date range (applied to from/to)
+    if (from || to) {
+      const f = from ? new Date(from) : new Date(0);
+      const t = to ? new Date(to) : new Date();
+      baseQuery.$or = [
+        { fromDate: { $gte: f, $lte: t } },
+        { toDate: { $gte: f, $lte: t } },
+        { fromDate: { $lte: t }, toDate: { $gte: f } },
+      ];
+    }
+
+    const items = await LeaveRequest.find(baseQuery)
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .populate('requestedByUserId')
+      .lean();
+
+    // Convert to widget-friendly shape (avoid UI relying on missing nested data)
+    const out = items.map((r) => {
+      const requestedByRole = r.requestedByRole;
+      const user = r.requestedByUserId || {};
+      return {
+        _id: r._id,
+        requestedByRole,
+        name: user.name || user.fullName || '',
+        photo: user.photo || user.profilePhoto || '',
+        leaveType: r.leaveType,
+        fromDate: r.fromDate,
+        toDate: r.toDate,
+        appliedAt: r.createdAt,
+        reason: r.reason,
+        status: r.status === 'pending_teacher' ? 'pending' : r.status,
+        employeeIdOrAdmissionNo: r.requestedByRole === 'staff' ? (r.staffId?.employeeId || '') : (r.studentId?.admissionNumber || ''),
+        totalDays: r.totalDays ?? null,
+      };
+    });
+
+    res.json(out);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+
+exports.getPendingDocumentRequests = async (req, res) => {
+  try {
+    const items = await DocumentRequest.find({ status: 'pending_admin' })
       .sort({ createdAt: -1 })
       .limit(20)
       .populate('requestedByUserId');
@@ -451,15 +527,438 @@ exports.getPendingLeaveRequests = async (req, res) => {
   }
 };
 
-exports.getPendingDocumentRequests = async (req, res) => {
+// ----------------------------
+// Leave Management APIs (Admin)
+// ----------------------------
+
+function leaveStatusToUI(status) {
+  if (status === 'pending_teacher') return 'pending';
+  return status;
+}
+
+function computeTotalDays(fromDate, toDate) {
+  const f = new Date(fromDate);
+  const t = new Date(toDate);
+  if (Number.isNaN(f.getTime()) || Number.isNaN(t.getTime())) return 0;
+  const ms = t.setHours(0, 0, 0, 0) - f.setHours(0, 0, 0, 0);
+  const days = Math.floor(ms / (1000 * 60 * 60 * 24)) + 1;
+  return Math.max(0, days);
+}
+
+function attachActorNames(req) {
+  const adminUser = req.user || {};
+  return {
+    adminId: adminUser.userId || adminUser._id || null,
+    adminName: adminUser.name || adminUser.fullName || (adminUser.email ? String(adminUser.email) : 'Admin'),
+  };
+}
+
+exports.getLeaveRequestsPending = async (req, res) => {
   try {
-    const items = await DocumentRequest.find({ status: 'pending' })
+    const {
+      staffQuery,
+      studentQuery,
+      employeeId,
+      admissionNo,
+      name,
+      role,
+      department,
+      class: classId,
+      section,
+      leaveType,
+      status,
+      from,
+      to,
+      pendingOnly,
+    } = req.query;
+
+    const baseQuery = { status: { $in: ['pending_teacher', 'pending'] } };
+
+    if (role) baseQuery.requestedByRole = role === 'staff' ? 'staff' : 'student';
+    if (leaveType) baseQuery.leaveType = leaveType;
+
+    // NOTE: Current LeaveRequest schema does not include department/class/section snapshots.
+    // So we only apply filters that exist directly on LeaveRequest or requestedByUser.
+
+    if (from || to) {
+      const f = from ? new Date(from) : new Date(0);
+      const t = to ? new Date(to) : new Date();
+      baseQuery.$and = [
+        { $or: [
+          { fromDate: { $gte: f, $lte: t } },
+          { toDate: { $gte: f, $lte: t } },
+          { fromDate: { $lte: t }, toDate: { $gte: f } },
+        ] },
+      ];
+    }
+
+    let query = LeaveRequest.find(baseQuery)
       .sort({ createdAt: -1 })
-      .limit(20)
-      .populate('userId');
-    res.json(items);
+      .limit(200)
+      .populate('requestedByUserId');
+
+    const items = await query.lean();
+
+    // best-effort filtering by fields not present in LeaveRequest: use populated role-specific IDs only
+    const filtered = items.filter((r) => {
+      const user = r.requestedByUserId || {};
+      const computedName = user.name || user.fullName || '';
+      const computedId = r.requestedByRole === 'staff'
+        ? (r.staffId?.employeeId || employeeId || '')
+        : (r.studentId?.admissionNumber || admissionNo || '');
+
+      if (name && !computedName.toLowerCase().includes(String(name).toLowerCase())) return false;
+      if (employeeId && r.requestedByRole === 'staff' && !(computedId && computedId === String(employeeId))) return false;
+      if (admissionNo && r.requestedByRole === 'student' && !(computedId && computedId === String(admissionNo))) return false;
+      if (pendingOnly && String(pendingOnly).toLowerCase() === 'true') {
+        // already limited to pending in baseQuery
+      }
+      return true;
+    });
+
+    const out = filtered.map((r) => {
+      const user = r.requestedByUserId || {};
+      const totalDays = r.totalDays ?? computeTotalDays(r.fromDate, r.toDate);
+
+      return {
+        _id: r._id,
+        requestedByRole: r.requestedByRole,
+        name: user.name || user.fullName || '',
+        photo: user.photo || user.profilePhoto || '',
+        department: r.department || '',
+        className: r.className || r.class || '',
+        sectionName: r.sectionName || r.section || '',
+        employeeIdOrAdmissionNo:
+          r.requestedByRole === 'staff' ? (r.staffId?.employeeId || '') : (r.studentId?.admissionNumber || ''),
+        role: r.requestedByRole,
+        leaveType: r.leaveType,
+        fromDate: r.fromDate,
+        toDate: r.toDate,
+        totalDays,
+        reason: r.reason,
+        attachmentFileName: r.attachmentFileName || '',
+        appliedAt: r.createdAt,
+        status: leaveStatusToUI(r.status),
+      };
+    });
+
+    res.json({ items: out });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 };
+
+exports.getLeaveRequestById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!id) return res.status(400).json({ message: 'id is required' });
+
+    const r = await LeaveRequest.findById(id)
+      .populate('requestedByUserId')
+      .lean();
+
+    if (!r) return res.status(404).json({ message: 'Leave request not found' });
+
+    const out = {
+      ...r,
+      totalDays: r.totalDays ?? computeTotalDays(r.fromDate, r.toDate),
+      statusUI: leaveStatusToUI(r.status),
+    };
+
+    res.json(out);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+exports.postLeaveAction = async (req, res) => {
+  try {
+    const { requestId, action, remarks = '', moreInfoNote = '', fromDate, toDate } = req.body;
+    if (!requestId || !action) return res.status(400).json({ message: 'requestId and action are required' });
+
+    const actor = attachActorNames(req);
+    if (!actor.adminId) return res.status(401).json({ message: 'Unauthorized' });
+
+    const leave = await LeaveRequest.findById(requestId);
+    if (!leave) return res.status(404).json({ message: 'Leave request not found' });
+
+    // Audit history
+    await LeaveHistory.create({
+      leaveRequestId: leave._id,
+      actorRole: 'admin',
+      actorId: actor.adminId,
+      actorName: actor.adminName,
+      actionTaken: action,
+      remarks,
+      fromDate: fromDate ? new Date(fromDate) : null,
+      toDate: toDate ? new Date(toDate) : null,
+    });
+
+    // Approvals explicit log
+    await LeaveApprovals.create({
+      leaveRequestId: leave._id,
+      adminId: actor.adminId,
+      adminName: actor.adminName,
+      actionTaken: action,
+      remarks,
+      moreInfoNote,
+      decidedAt: new Date(),
+      statusAfterAction: '',
+    });
+
+    // Workflow transitions
+    let nextStatus = leave.status;
+
+    if (action === 'verify') {
+      leave.teacherDecision = {
+        status: 'approved',
+        decidedByStaffId: leave.staffId,
+        decidedAt: new Date(),
+        note: remarks,
+      };
+      nextStatus = leave.status === 'pending_teacher' ? 'teacher_approved_pending_principal' : leave.status;
+    } else if (action === 'approve') {
+      nextStatus = 'approved';
+      leave.approvedBy = actor.adminId;
+      leave.approvedAt = new Date();
+      leave.adminRemarks = remarks || '';
+    } else if (action === 'reject') {
+      nextStatus = 'rejected';
+      leave.rejectionReason = remarks || '';
+      leave.adminRemarks = remarks || '';
+    } else if (action === 'request_more_information') {
+      nextStatus = leave.status;
+      leave.adminRemarks = moreInfoNote || remarks || '';
+    } else if (action === 'modify_dates') {
+      if (fromDate) leave.fromDate = new Date(fromDate);
+      if (toDate) leave.toDate = new Date(toDate);
+      leave.numberOfDays = computeTotalDays(leave.fromDate, leave.toDate);
+      nextStatus = leave.status;
+    } else if (action === 'cancel_approval') {
+      nextStatus = 'pending_teacher';
+    } else if (action === 'reopen_closed') {
+      nextStatus = 'pending_teacher';
+    } else {
+      return res.status(400).json({ message: 'Unknown action' });
+    }
+
+    leave.status = nextStatus;
+
+    if (action === 'modify_dates') {
+      leave.numberOfDays = computeTotalDays(leave.fromDate, leave.toDate);
+    }
+
+    await leave.save();
+
+    // Create/update leave records
+    if (leave.requestedByRole === 'staff') {
+      const staff = await Staff.findById(leave.staffId).lean();
+      const staffId = leave.staffId;
+      const rec = await StaffLeaveRecords.findOneAndUpdate(
+        { staffId },
+        {
+          $setOnInsert: {
+            staffId,
+            employeeId: staff?.employeeId || '',
+            name: staff?.fullName || '',
+            department: staff?.department || '',
+            designation: staff?.designation || '',
+          },
+        },
+        { upsert: true, new: true }
+      );
+
+      const days = computeTotalDays(leave.fromDate, leave.toDate);
+
+      if (nextStatus === 'approved') {
+        rec.leavesUsed = (rec.leavesUsed || 0) + days;
+        rec.leavesRemaining = Math.max(0, (rec.totalLeaveEntitlement || 0) - rec.leavesUsed);
+      }
+
+      rec.lastSyncedAt = new Date();
+      await rec.save();
+    }
+
+    // === ENHANCED NOTIFICATIONS FOR STAFF ===
+    const submitterId = leave.requestedByUserId;
+    const staff = await Staff.findById(leave.staffId).lean();
+    const actorUser = await User.findById(actor.adminId).select('name');
+
+    if (nextStatus === 'approved') {
+      try {
+        await Notification.create({
+          userId: submitterId,
+          senderId: actor.adminId,
+          type: 'leave_approved',
+          entityRef: { type: 'LeaveRequest', id: leave._id },
+          message: `✅ Your leave has been Approved.\n\nApproved By: ${actorUser?.name || 'Admin'}\nApproved Date: ${new Date().toLocaleDateString()}\nAdmin Remarks: ${remarks || 'N/A'}\nLeave Status: ${nextStatus}\n\nLeave Type: ${leave.leaveType}\nDates: ${leave.fromDate?.toLocaleDateString()} to ${leave.toDate?.toLocaleDateString()}\nTotal Days: ${leave.numberOfDays}`,
+          status: 'unread',
+          priority: 'High',
+          link: `/staff-leave-requests.html`,
+          metadata: {
+            approvedBy: actorUser?.name || 'Admin',
+            approvedAt: new Date(),
+            adminRemarks: remarks || '',
+            status: 'approved',
+            leaveType: leave.leaveType,
+            numberOfDays: leave.numberOfDays,
+          },
+        });
+      } catch (notifErr) {
+        console.warn('[postLeaveAction] Approval notification error:', notifErr.message);
+      }
+    } else if (nextStatus === 'rejected') {
+      try {
+        await Notification.create({
+          userId: submitterId,
+          senderId: actor.adminId,
+          type: 'leave_rejected',
+          entityRef: { type: 'LeaveRequest', id: leave._id },
+          message: `❌ Leave Request Rejected.\n\nRejection Reason: ${remarks || 'No specific reason provided'}\nReviewed By: ${actorUser?.name || 'Admin'}\nReview Date: ${new Date().toLocaleDateString()}\n\nLeave Type: ${leave.leaveType}\nDates: ${leave.fromDate?.toLocaleDateString()} to ${leave.toDate?.toLocaleDateString()}`,
+          status: 'unread',
+          priority: 'High',
+          link: `/staff-leave-requests.html`,
+          metadata: {
+            rejectedBy: actorUser?.name || 'Admin',
+            rejectedAt: new Date(),
+            rejectionReason: remarks || '',
+            status: 'rejected',
+          },
+        });
+      } catch (notifErr) {
+        console.warn('[postLeaveAction] Rejection notification error:', notifErr.message);
+      }
+    }
+
+    res.json({ message: 'Leave action saved', requestId: leave._id, status: leave.status });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+/**
+ * GET /admin/leave/dashboard-stats
+ * Returns dashboard widget data for admin
+ */
+exports.getLeaveDashboardStats = async (req, res) => {
+  try {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+
+    const [
+      staffOnLeave,
+      pendingRequests,
+      approvedToday,
+      rejectedToday,
+      totalLeaves,
+    ] = await Promise.all([
+      // Staff currently on approved leave (overlapping today)
+      LeaveRequest.countDocuments({
+        requestedByRole: 'staff',
+        status: 'approved',
+        fromDate: { $lte: todayEnd },
+        toDate: { $gte: todayStart },
+      }),
+      // Pending leave requests
+      LeaveRequest.countDocuments({
+        $or: [
+          { status: 'pending' },
+          { status: 'pending_teacher' },
+        ],
+      }),
+      // Approved today
+      LeaveRequest.countDocuments({
+        status: 'approved',
+        approvedAt: { $gte: todayStart, $lt: todayEnd },
+      }),
+      // Rejected today
+      LeaveRequest.countDocuments({
+        status: 'rejected',
+        createdAt: { $gte: todayStart, $lt: todayEnd },
+      }),
+      // Total leave requests
+      LeaveRequest.countDocuments(),
+    ]);
+
+    res.json({
+      staffOnLeave,
+      pendingRequests,
+      approvedToday,
+      rejectedToday,
+      totalLeaves,
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+/**
+ * GET /admin/leave/staff-on-leave
+ * Returns list of staff currently on approved leave
+ */
+exports.getStaffOnLeave = async (req, res) => {
+  try {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+
+    const { search, department, leaveType } = req.query;
+    const match = {
+      requestedByRole: 'staff',
+      status: 'approved',
+      fromDate: { $lte: todayEnd },
+      toDate: { $gte: todayStart },
+    };
+
+    if (leaveType) match.leaveType = leaveType;
+
+    let leaves = await LeaveRequest.find(match)
+      .populate('staffId')
+      .populate('requestedByUserId', 'name email')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // Filter by search/department
+    if (search || department) {
+      const searchLower = (search || '').toLowerCase();
+      leaves = leaves.filter(l => {
+        const staff = l.staffId || {};
+        const name = staff.fullName || '';
+        const empId = staff.employeeId || '';
+        const dept = staff.department || '';
+        if (department && dept !== department) return false;
+        if (search && !name.toLowerCase().includes(searchLower) && !empId.toLowerCase().includes(searchLower)) return false;
+        return true;
+      });
+    }
+
+    // Get leave balance for each staff
+    const enhanced = await Promise.all(leaves.map(async (l) => {
+      const staff = l.staffId || {};
+      const leaveRec = await StaffLeaveRecords.findOne({ staffId: staff._id }).lean();
+      return {
+        _id: l._id,
+        staffId: staff._id,
+        name: staff.fullName || '',
+        employeeId: staff.employeeId || '',
+        department: staff.department || '',
+        designation: staff.designation || '',
+        profilePhoto: staff.profilePhoto || '',
+        leaveType: l.leaveType,
+        reason: l.reason,
+        fromDate: l.fromDate,
+        toDate: l.toDate,
+        numberOfDays: l.numberOfDays || 1,
+        remainingLeaveBalance: leaveRec?.leavesRemaining ?? 0,
+        status: l.status,
+      };
+    }));
+
+    res.json({ items: enhanced, total: enhanced.length });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
 

@@ -5,8 +5,9 @@ const studentSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true,
-    unique: true
+    unique: true,
+    sparse: true,
+    default: null
   },
   class: {
     type: String,
@@ -20,7 +21,11 @@ const studentSchema = new mongoose.Schema({
   parentName: {
     type: String,
     required: true
-  }
+  },
+  sectionId: { type: String, default: '' },
+  admissionNumber: { type: String, unique: true, sparse: true },
+  profilePhoto: { type: String, default: '' },
+  erpAccess: { type: Boolean, default: false }
 }, {
   timestamps: true
 });

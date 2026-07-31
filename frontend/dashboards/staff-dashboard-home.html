@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Home - School ERP</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+
+  <!-- Shared enterprise theme -->
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="./staff-dashboard.css" />
+
+  <!-- Core Staff Modules -->
+  <script src="./staff-api.js?v=1.0"></script>
+  <script src="./staff-common.js?v=1.0"></script>
+  <script src="./staff-header.js?v=1.0"></script>
+  <script src="./staff-dashboard.js?v=1.0"></script>
+</head>
+<body>
+  <div class="app-shell d-flex">
+
+    <!-- ============ SIDEBAR (reused from staff-dashboard.html) ============ -->
+    <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">
+      <div class="sidebar-brand">
+        <div class="brand-mark">🏫</div>
+        <div class="brand-text">
+          <strong>School ERP</strong>
+          <span>Staff Portal</span>
+        </div>
+      </div>
+
+      <div class="px-2 pb-3">
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-soft rounded-pill" onclick="StaffCommon.sidebarToggle()" title="Collapse sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="d-none d-md-flex align-items-center ms-auto">
+            <span class="badge rounded-pill bg-transparent border" style="border-color:rgba(255,255,255,.2); color:var(--muted);">Staff</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mx-2 mb-3 staff-profile-card">
+        <div class="d-flex align-items-center gap-3">
+          <div class="avatar" id="sidebarAvatar">
+            <i class="fa-solid fa-user fs-2" style="color:#fff;"></i>
+          </div>
+          <div class="flex-grow-1 min-width-0">
+            <div id="sidebarStaffName" class="fw-bold" style="font-size:1rem;">Staff Name</div>
+            <div id="sidebarStaffRole" class="text-muted" style="color:rgba(234,240,255,.65)!important; font-weight:700;">Subject Teacher</div>
+            <div id="sidebarStaffDept" class="text-muted" style="color:rgba(234,240,255,.65)!important; font-weight:700; font-size:.8rem;">Department</div>
+            <div class="mt-2 d-flex align-items-center gap-2">
+              <span class="badge badge-green rounded-pill staff-status-badge">Active</span>
+              <span class="small" style="color:rgba(234,240,255,.65)!important;">Online</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
+        <a class="nav-link active" href="./staff-dashboard-home.html" data-staff-nav="dashboard">
+          <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-link" href="./staff-my-classes.html" data-staff-nav="myClasses">
+          <i class="fa-solid fa-chalkboard-user"></i><span>My Classes</span>
+        </a>
+        <a class="nav-link" href="./staff-my-subjects.html" data-staff-nav="mySubjects">
+          <i class="fa-solid fa-book"></i><span>My Subjects</span>
+        </a>
+        <a class="nav-link" href="./staff-attendance.html" data-staff-nav="attendance">
+          <i class="fa-solid fa-calendar-check"></i><span>Attendance</span>
+        </a>
+        <a class="nav-link" href="./staff-student-attendance.html" data-staff-nav="studentAttendance">
+          <i class="fa-solid fa-users"></i><span>Student Attendance</span>
+        </a>
+        <a class="nav-link" href="./staff-leave-requests.html" data-staff-nav="leaveRequests">
+          <i class="fa-solid fa-file-import"></i><span>Leave Requests</span>
+        </a>
+        <a class="nav-link" href="./staff-documents.html" data-staff-nav="documents">
+          <i class="fa-solid fa-folder-open"></i><span>Documents</span>
+        </a>
+        <a class="nav-link" href="./staff-timetable.html" data-staff-nav="timetable">
+          <i class="fa-solid fa-table"></i><span>Timetable</span>
+        </a>
+        <a class="nav-link" href="./staff-notifications.html" data-staff-nav="notifications">
+          <i class="fa-solid fa-bell"></i><span>Notifications</span>
+        </a>
+        <a class="nav-link" href="./staff-profile.html" data-staff-nav="profile">
+          <i class="fa-solid fa-user"></i><span>Profile</span>
+        </a>
+        <a class="nav-link" href="./staff-settings.html" data-staff-nav="settings">
+          <i class="fa-solid fa-gear"></i><span>Settings</span>
+        </a>
+        <a class="nav-link mt-2" href="#" onclick="StaffCommon.logout()" data-staff-logout>
+          <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main class="main flex-fill">
+      <!-- Top Header Bar -->
+      <div class="topbar py-3">
+        <div class="container-fluid px-3 px-md-4">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex d-md-none">
+              <button class="btn btn-soft rounded-pill" onclick="StaffCommon.sidebarToggle()" aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+              </button>
+            </div>
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-2">
+                <div class="fw-bold" style="color:rgba(27,42,74,.82);">Welcome,</div>
+                <div id="headerGreetingName" class="fw-extrabold" style="color:rgba(27,42,74,.95);">Staff</div>
+              </div>
+              <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span id="headerStaffRole" class="text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:700; font-size:0.85rem;">Staff Member</span>
+                <span id="headerClock" class="text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:700; font-size:0.85rem;">
+                  <i class="fa-regular fa-clock me-1"></i> loading...
+                </span>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <a href="./staff-notifications.html" class="btn btn-soft rounded-pill px-3 position-relative" title="Notifications">
+                <i class="fa-solid fa-bell"></i>
+                <span class="ms-2 d-none d-sm-inline">Notifications</span>
+              </a>
+              <div class="dropdown">
+                <button class="btn btn-soft dropdown-toggle rounded-pill px-3" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="fa-solid fa-circle-user me-2"></i>
+                  <span class="d-none d-md-inline" id="headerDropdownLabel">Staff</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="./staff-profile.html"><i class="fa-solid fa-user me-2"></i>My Profile</a></li>
+                  <li><a class="dropdown-item" href="./staff-settings.html"><i class="fa-solid fa-sliders me-2"></i>Settings</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="#" onclick="StaffCommon.logout()" data-staff-logout><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container-fluid">
+        <div class="main-inner">
+          <div class="p-3 p-md-4">
+
+            <!-- ═══ Welcome Card ═══ -->
+            <div class="welcome-card mb-4">
+              <div class="row align-items-center">
+                <div class="col-12 col-md-7">
+                  <div class="welcome-greeting" id="welcomeGreeting">Good Morning ☀️</div>
+                  <div class="welcome-sub mt-2">
+                    <span id="welcomeStaffFullName">Staff Member</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-3 mt-1 flex-wrap">
+                    <span class="badge badge-soft rounded-pill" id="welcomeEmpId"><i class="fa-regular fa-id-card me-1"></i> ID: —</span>
+                    <span class="badge badge-soft rounded-pill" id="welcomeDesignation">—</span>
+                    <span class="badge badge-soft rounded-pill" id="welcomeDept">—</span>
+                    <span class="badge badge-soft rounded-pill" id="welcomeAcademicYear"><i class="fa-regular fa-calendar me-1"></i> AY: —</span>
+                  </div>
+                  <div class="welcome-date-time mt-3">
+                    <i class="fa-regular fa-calendar me-2"></i>
+                    <span id="welcomeDate">Loading date...</span>
+                  </div>
+                  <div class="welcome-time mt-1" id="liveClock">--:--:--</div>
+                </div>
+                <div class="col-12 col-md-5 mt-3 mt-md-0">
+                  <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="profile-photo-wrapper" style="width:80px;height:80px;">
+                      <div id="welcomeProfilePhotoPlaceholder" style="width:100%;height:100%;background:linear-gradient(135deg,rgba(109,94,252,.95),rgba(33,212,253,.75));display:flex;align-items:center;justify-content:center;border-radius:22px;">
+                        <i class="fa-solid fa-user fs-2" style="color:#fff;"></i>
+                      </div>
+                      <img id="welcomeProfilePhoto" src="" alt="Profile" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:22px;" />
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="small fw-bold text-muted mb-1" id="welcomeRoleLabel">Today's Attendance</div>
+                      <div id="todayAttendanceStatus">
+                        <span class="attendance-status-badge not-marked">
+                          <i class="fa-solid fa-circle"></i> Loading...
+                        </span>
+                      </div>
+                      <div class="small text-muted mt-1" id="attendanceTimeInfo" style="font-weight:600;"></div>
+                    </div>
+                  </div>
+                  <div class="d-flex gap-2 justify-content-center">
+                    <a href="./staff-profile.html" class="btn btn-sm btn-soft rounded-pill"><i class="fa-solid fa-user me-1"></i>Profile</a>
+                    <a href="./staff-attendance.html" class="btn btn-sm btn-soft rounded-pill"><i class="fa-solid fa-calendar-check me-1"></i>Mark Attendance</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ═══ 8 Dashboard Stat Cards ═══ -->
+            <div class="row g-3 mb-4">
+              <div class="col-6 col-lg-3">
+                <div class="card-glass-light p-3 stat-card-modern h-100">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="stat-value" id="statAssignedClasses">—</div>
+                      <div class="stat-label">Assigned Classes</div>
+                    </div>
+                    <div class="stat-icon-wrap" style="background:rgba(109,94,252,.12); color:rgba(109,94,252,.95);">
+                      <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="card-glass-light p-3 stat-card-modern h-100">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="stat-value" id="statAssignedSubjects">—</div>
+                      <div class="stat-label">Assigned Subjects</div>
+                    </div>
+                    <div class="stat-icon-wrap" style="background:rgba(33,212,253,.12); color:rgba(33,212,253,.95);">
+                      <i class="fa-solid fa-book"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="card-glass-light p-3 stat-card-modern h-100">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="stat-value" id="statTotalStudents">—</div>
+                      <div class="stat-label">Total Students</div>
+                    </div>
+                    <div class="stat-icon-wrap" style="background:rgba(34,197,94,.12); color:rgba(34,197,94,.95);">
+                      <i class="fa-solid fa-users"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="card-glass-light p-3 stat-card-modern h-100">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="stat-value" id="statTodayLectures">—</div>
+                      <div class="stat-label">Today's Lectures</div>
+                    </div>
+                    <div class="stat-icon-wrap" style="background:rgba(245,158,11,.12); color:rgba(245,158,11,.95);">
+                      <i class="fa-solid fa-table"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="card-glass-light p-3 stat-card-modern h-100">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="stat-value" id="statPendingLeaves">—</div>
+                      <div class="stat-label">Pending Leaves</div>
+                    </div>
+                    <div class="stat-icon-wrap" style="background:rgba(239,68,68,.12); color:rgba(239,68,68,.95);">
+                      <i class="fa-solid fa-file-import"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="card-glass-light p-3 stat-card-modern h-100">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="stat-value" id="statPendingAttendance">—</div>
+                      <div class="stat-label">Pending Attendance</div>
+                    </div>
+                    <div class="stat-icon-wrap" style="background:rgba(245,158,11,.12); color:rgba(245,158,11,.95);">
+                      <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="card-glass-light p-3 stat-card-modern h-100">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="stat-value" id="statDocumentsPending">—</div>
+                      <div class="stat-label">Documents Pending</div>
+                    </div>
+                    <div class="stat-icon-wrap" style="background:rgba(33,212,253,.12); color:rgba(33,212,253,.95);">
+                      <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="card-glass-light p-3 stat-card-modern h-100">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="stat-value" id="statNotifications">—</div>
+                      <div class="stat-label">Notifications</div>
+                    </div>
+                    <div class="stat-icon-wrap" style="background:rgba(109,94,252,.12); color:rgba(109,94,252,.95);">
+                      <i class="fa-solid fa-bell"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ═══ Main Content Grid ═══ -->
+            <div class="row g-3">
+
+              <!-- Left Column: Today's Schedule -->
+              <div class="col-12 col-lg-6">
+                <div class="card-glass p-3 h-100">
+                  <div class="section-header">
+                    <h5><i class="fa-solid fa-table me-2"></i>Today's Schedule</h5>
+                    <a href="./staff-timetable.html" class="btn btn-sm btn-soft rounded-pill">View Full Timetable</a>
+                  </div>
+                  <div id="todayScheduleContainer">
+                    <div class="text-center text-muted py-4" style="font-weight:600;">
+                      <i class="fa-solid fa-spinner fa-spin me-2"></i> Loading schedule...
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Notifications & Quick Actions -->
+              <div class="col-12 col-lg-6">
+                <!-- Recent Notifications -->
+                <div class="card-glass p-3 mb-3">
+                  <div class="section-header">
+                    <h5><i class="fa-solid fa-bell me-2"></i>Recent Notifications</h5>
+                    <div class="d-flex gap-2">
+                      <span class="badge bg-danger rounded-pill" id="notifBadgeHeader" style="display:none;">0</span>
+                      <a href="./staff-notifications.html" class="btn btn-sm btn-soft rounded-pill">View All</a>
+                    </div>
+                  </div>
+                  <div id="notificationsContainer">
+                    <div class="text-center text-muted py-3" style="font-weight:600;">
+                      <i class="fa-solid fa-spinner fa-spin me-2"></i> Loading...
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card-glass-light p-3">
+                  <div class="section-header">
+                    <h5><i class="fa-solid fa-bolt me-2"></i>Quick Actions</h5>
+                    <span class="badge badge-soft rounded-pill">Staff Workflows</span>
+                  </div>
+                  <div class="quick-action-grid">
+                    <a href="./staff-attendance.html" class="quick-action-btn">
+                      <i class="fa-solid fa-calendar-check"></i>
+                      <span>Take Attendance</span>
+                    </a>
+                    <a href="./staff-my-classes.html" class="quick-action-btn">
+                      <i class="fa-solid fa-chalkboard-user"></i>
+                      <span>View Classes</span>
+                    </a>
+                    <a href="./staff-leave-requests.html" class="quick-action-btn">
+                      <i class="fa-solid fa-file-import"></i>
+                      <span>Leave Requests</span>
+                    </a>
+                    <a href="./staff-my-subjects.html" class="quick-action-btn">
+                      <i class="fa-solid fa-book"></i>
+                      <span>View Subjects</span>
+                    </a>
+                    <a href="./staff-student-attendance.html" class="quick-action-btn">
+                      <i class="fa-solid fa-users"></i>
+                      <span>View Students</span>
+                    </a>
+                    <a href="#!" class="quick-action-btn" onclick="StaffCommon.showToast('Upload Notes - Coming Soon','info')">
+                      <i class="fa-solid fa-upload"></i>
+                      <span>Upload Notes</span>
+                    </a>
+                    <a href="./staff-timetable.html" class="quick-action-btn">
+                      <i class="fa-solid fa-table"></i>
+                      <span>Timetable</span>
+                    </a>
+                    <a href="./staff-notifications.html" class="quick-action-btn">
+                      <i class="fa-solid fa-bell"></i>
+                      <span>Notifications</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- ═══ Assigned Classes Table ═══ -->
+            <div class="row g-3 mt-1">
+              <div class="col-12">
+                <div class="card-glass-light p-3">
+                  <div class="section-header">
+                    <h5><i class="fa-solid fa-layer-group me-2"></i>My Assigned Classes</h5>
+                    <a href="./staff-my-classes.html" class="btn btn-sm btn-soft rounded-pill">View All</a>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-modern mb-0">
+                      <thead>
+                        <tr>
+                          <th>Class</th>
+                          <th>Division</th>
+                          <th>Subject</th>
+                          <th>Students</th>
+                          <th>Role</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tblAssignedClasses">
+                        <tr><td colspan="5" class="text-center text-muted">Loading assignments...</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="../script.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      //  DASHBOARD HOME - Loads real data from backend APIs
+      //  Uses StaffAPI, StaffCommon, StaffHeader
+      // ================================================================
+
+      // ── Live Clock in Welcome Card ──────────────────────────────────
+      function startLiveClock() {
+        const el = document.getElementById('liveClock');
+        if (!el) return;
+        function tick() {
+          const now = new Date();
+          el.textContent = now.toLocaleTimeString('en-IN', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: true,
+          });
+        }
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      // ── Initialize Welcome Card ────────────────────────────────────
+      function initWelcome() {
+        const greetingEl = document.getElementById('welcomeGreeting');
+        if (greetingEl) {
+          greetingEl.textContent = StaffCommon.getGreeting();
+        }
+
+        const dateEl = document.getElementById('welcomeDate');
+        if (dateEl) {
+          dateEl.textContent = StaffCommon.getTodayDateString();
+        }
+
+        // Populate sidebar and header from localStorage first
+        const user = StaffAPI.getUser ? StaffAPI.getUser() : null;
+        if (user) {
+          const displayName = user.name || user.fullName || 'Staff';
+          StaffCommon.setText('welcomeStaffFullName', displayName);
+          StaffCommon.setText('sidebarStaffName', displayName);
+          StaffCommon.setText('sidebarStaffRole', user.designation || user.subject || 'Subject Teacher');
+          StaffCommon.setText('sidebarStaffDept', user.department || '');
+          StaffCommon.setText('headerGreetingName', displayName.split(' ')[0]);
+          StaffCommon.setText('headerDropdownLabel', displayName.split(' ')[0]);
+          StaffCommon.setText('headerStaffRole', user.designation || user.subject || 'Staff Member');
+        }
+
+        startLiveClock();
+      }
+
+// ── Load Dashboard Data from API ───────────────────────────────
+      async function loadDashboardData() {
+        try {
+          const data = await StaffAPI.getDashboard();
+          if (!data) return;
+
+          const profile = data.profile || {};
+          const assignments = data.assignments || [];
+          const metrics = data.metrics || {};
+          const todayAttendance = data.staffAttendance || null;
+          const academicYear = data.academicYear || '2024-2025';
+
+          // Update profile info
+          const fullName = profile.fullName || profile.firstName || 'Staff';
+          StaffCommon.setText('welcomeStaffFullName', fullName);
+          StaffCommon.setText('sidebarStaffName', fullName);
+          StaffCommon.setText('sidebarStaffRole', profile.designation || profile.subject || 'Subject Teacher');
+          StaffCommon.setText('sidebarStaffDept', profile.department || '');
+          StaffCommon.setText('headerGreetingName', fullName.split(' ')[0]);
+          StaffCommon.setText('headerDropdownLabel', fullName.split(' ')[0]);
+          StaffCommon.setText('headerStaffRole', profile.designation || profile.subject || 'Staff Member');
+
+          // Update welcome card extended info
+          StaffCommon.setText('welcomeEmpId', '<i class="fa-regular fa-id-card me-1"></i> ID: ' + (profile.employeeId || '—'));
+          StaffCommon.setText('welcomeDesignation', profile.designation || '—');
+          StaffCommon.setText('welcomeDept', profile.department || '—');
+          StaffCommon.setText('welcomeAcademicYear', '<i class="fa-regular fa-calendar me-1"></i> AY: ' + academicYear);
+
+          // Profile photo
+          if (profile.profilePhoto) {
+            const placeholder = document.getElementById('welcomeProfilePhotoPlaceholder');
+            const img = document.getElementById('welcomeProfilePhoto');
+            if (placeholder) placeholder.style.display = 'none';
+            if (img) {
+              img.src = profile.profilePhoto;
+              img.style.display = 'block';
+            }
+          }
+
+          // Update StaffHeader with real data
+          if (window.StaffHeader && StaffHeader.updateFromAPI) {
+            StaffHeader.updateFromAPI(profile);
+          }
+
+          // Update statistics
+          const uniqueClasses = new Set();
+          const uniqueSubjects = new Set();
+          assignments.forEach(a => {
+            if (a.classId?.name) uniqueClasses.add(a.classId.name + (a.sectionId?.name ? ' - ' + a.sectionId.name : ''));
+            if (a.subjectId?.name) uniqueSubjects.add(a.subjectId.name);
+          });
+
+          StaffCommon.setText('statAssignedClasses', uniqueClasses.size || 0);
+          StaffCommon.setText('statAssignedSubjects', uniqueSubjects.size || 0);
+          StaffCommon.setText('statTotalStudents', metrics.totalStudents ?? 0);
+          StaffCommon.setText('statTodayLectures', metrics.todayLectures ?? 0);
+          StaffCommon.setText('statPendingLeaves', metrics.pendingLeaves ?? 0);
+          StaffCommon.setText('statPendingAttendance', metrics.pendingAttendance ?? 0);
+          StaffCommon.setText('statDocumentsPending', metrics.documentsPending ?? 0);
+          StaffCommon.setText('statNotifications', metrics.notificationUnreadCount ?? 0);
+
+          // Today's Attendance Status
+          renderAttendanceStatus(todayAttendance);
+
+          // Assigned Classes Table
+          renderAssignedClassesTable(assignments);
+
+          // Notification badge
+          const unreadCount = metrics.notificationUnreadCount ?? 0;
+          const badge = document.getElementById('notifBadgeHeader');
+          if (badge) {
+            if (unreadCount > 0) {
+              badge.textContent = unreadCount;
+              badge.style.display = 'inline-block';
+            } else {
+              badge.style.display = 'none';
+            }
+          }
+
+        } catch (err) {
+          console.error('[DashboardHome] Failed to load dashboard data:', err);
+          StaffCommon.showToast('Failed to load dashboard data: ' + err.message, 'error');
+          StaffCommon.setText('statAssignedClasses', '—');
+          StaffCommon.setText('statAssignedSubjects', '—');
+          StaffCommon.setText('statTotalStudents', '—');
+          StaffCommon.setText('statTodayLectures', '—');
+          StaffCommon.setText('statPendingLeaves', '—');
+          StaffCommon.setText('statPendingAttendance', '—');
+          StaffCommon.setText('statDocumentsPending', '—');
+          StaffCommon.setText('statNotifications', '—');
+        }
+      }
+
+      // ── Render Attendance Status ───────────────────────────────────
+      function renderAttendanceStatus(todayAttendance) {
+        const container = document.getElementById('todayAttendanceStatus');
+        const infoEl = document.getElementById('attendanceTimeInfo');
+        if (!container) return;
+
+        if (!todayAttendance) {
+          container.innerHTML = `
+            <span class="attendance-status-badge not-marked">
+              <i class="fa-solid fa-circle"></i> Not Marked Yet
+            </span>
+          `;
+          if (infoEl) infoEl.textContent = 'No attendance record for today';
+          return;
+        }
+
+        const status = todayAttendance.status || 'Present';
+        const punchIn = todayAttendance.punchIn || todayAttendance.punchInTime;
+        const punchOut = todayAttendance.punchOut || todayAttendance.punchOutTime;
+        let badgeClass = 'present';
+        if (status === 'Absent') badgeClass = 'absent';
+        else if (status === 'Late') badgeClass = 'late';
+        else if (status === 'Half Day') badgeClass = 'half-day';
+
+        container.innerHTML = `
+          <span class="attendance-status-badge ${badgeClass}">
+            <i class="fa-solid fa-circle"></i> ${StaffCommon.esc(status)}
+          </span>
+        `;
+
+        if (infoEl) {
+          let info = '';
+          if (punchIn) {
+            info += 'Punch In: ' + StaffCommon.formatTime(punchIn);
+          }
+          if (punchOut) {
+            info += (info ? ' | ' : '') + 'Punch Out: ' + StaffCommon.formatTime(punchOut);
+          }
+          infoEl.textContent = info || 'Attendance recorded';
+        }
+      }
+
+      // ── Render Assigned Classes Table ──────────────────────────────
+      function renderAssignedClassesTable(assignments) {
+        const tbody = document.getElementById('tblAssignedClasses');
+        if (!tbody) return;
+
+        if (!assignments || assignments.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No class assignments found</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = assignments.map(a => {
+          const className = a.classId?.name || '—';
+          const sectionName = a.sectionId?.name || '';
+          const subjectName = a.subjectId?.name || '—';
+          const isCT = a.isClassTeacher;
+          const roleBadge = isCT
+            ? '<span class="badge badge-green rounded-pill">Class Teacher</span>'
+            : '<span class="badge badge-soft rounded-pill">Subject Teacher</span>';
+          return `
+            <tr>
+              <td>${StaffCommon.esc(className)}</td>
+              <td>${StaffCommon.esc(sectionName)}</td>
+              <td>${StaffCommon.esc(subjectName)}</td>
+              <td>${roleBadge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // ── Load Today's Schedule ──────────────────────────────────────
+      async function loadTodaySchedule() {
+        const container = document.getElementById('todayScheduleContainer');
+        if (!container) return;
+
+        try {
+          const today = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
+          const data = await StaffAPI.getTimetable();
+
+          if (!data || data.length === 0) {
+            container.innerHTML = `
+              <div class="text-center text-muted py-3" style="font-weight:600;">
+                <i class="fa-regular fa-calendar-xmark me-2"></i> No classes scheduled for today
+              </div>
+            `;
+            return;
+          }
+
+          const periods = [];
+          (data || []).forEach(row => {
+            const day = row.dayOfWeek || row.day || '';
+            if (day === today) {
+              (row.periods || []).forEach(p => {
+                periods.push({
+                  time: (p.startTime || '—') + ' - ' + (p.endTime || '—'),
+                  subject: p.subjectId?.name || '—',
+                  className: (row.classId?.name || '') + ' ' + (row.sectionId?.name || ''),
+                  room: p.roomNumber || '—',
+                });
+              });
+            }
+          });
+
+          if (periods.length === 0) {
+            container.innerHTML = `
+              <div class="text-center text-muted py-3" style="font-weight:600;">
+                <i class="fa-regular fa-calendar-xmark me-2"></i> No classes scheduled for today
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = periods.map(p => `
+            <div class="schedule-item mb-2">
+              <div class="schedule-time">
+                <i class="fa-regular fa-clock me-1"></i>${StaffCommon.esc(p.time)}
+              </div>
+              <div class="schedule-subject">${StaffCommon.esc(p.subject)}</div>
+              <div class="schedule-class">${StaffCommon.esc(p.className)}</div>
+              <div class="schedule-room">${StaffCommon.esc(p.room)}</div>
+            </div>
+          `).join('');
+
+          // Update today's classes stat
+          StaffCommon.setText('statTodayClasses', periods.length);
+
+        } catch (err) {
+          console.error('[DashboardHome] Failed to load schedule:', err);
+          container.innerHTML = `
+            <div class="text-center text-danger py-3" style="font-weight:600;">
+              <i class="fa-solid fa-triangle-exclamation me-2"></i> Could not load schedule
+            </div>
+          `;
+        }
+      }
+
+      // ── Load Notifications ─────────────────────────────────────────
+      async function loadNotifications() {
+        const container = document.getElementById('notificationsContainer');
+        if (!container) return;
+
+        try {
+          const data = await StaffAPI.getNotifications();
+          const notifs = data?.notifications || [];
+          const announcements = data?.announcements || [];
+          const all = [...notifs, ...announcements];
+
+          if (all.length === 0) {
+            container.innerHTML = `
+              <div class="text-center text-muted py-3" style="font-weight:600;">
+                <i class="fa-regular fa-bell-slash me-2"></i> No notifications yet
+              </div>
+            `;
+            return;
+          }
+
+          const top = all.slice(0, 5);
+          container.innerHTML = top.map(n => {
+            const title = n.title || n.message || n.content || 'Notification';
+            const date = n.createdAt ? StaffCommon.formatDateTime(n.createdAt) : '';
+            const icon = n.type === 'announcement' || n.type === 'notice'
+              ? '<div class="notif-icon" style="background:rgba(109,94,252,.12); color:rgba(109,94,252,.95);"><i class="fa-solid fa-bullhorn"></i></div>'
+              : '<div class="notif-icon" style="background:rgba(33,212,253,.12); color:rgba(33,212,253,.95);"><i class="fa-solid fa-bell"></i></div>';
+            return `
+              <div class="notif-item mb-2">
+                ${icon}
+                <div class="notif-text">
+                  <div class="notif-title">${StaffCommon.esc(title)}</div>
+                  <div class="notif-meta">${StaffCommon.esc(date || 'Just now')}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } catch (err) {
+          console.error('[DashboardHome] Failed to load notifications:', err);
+          container.innerHTML = `
+            <div class="text-center text-muted py-3" style="font-weight:600;">
+              <i class="fa-solid fa-triangle-exclamation me-2"></i> Could not load notifications
+            </div>
+          `;
+        }
+      }
+
+      // ── Load Pending Leave Requests Count ──────────────────────────
+      async function loadPendingLeaves() {
+        try {
+          const leaves = await StaffAPI.getLeaveRequests();
+          const pending = (leaves || []).filter(l => 
+            l.status === 'pending' || l.status === 'pending_teacher' || l.status === 'submitted'
+          ).length;
+          StaffCommon.setText('statPendingLeaves', pending || 0);
+        } catch (err) {
+          console.warn('[DashboardHome] Could not load leave requests:', err);
+          // Leave stat as-is
+        }
+      }
+
+      // ── Initialize ─────────────────────────────────────────────────
+      async function init() {
+        initWelcome();
+        await Promise.all([
+          loadDashboardData(),
+          loadTodaySchedule(),
+          loadNotifications(),
+          loadPendingLeaves(),
+        ]);
+        StaffCommon.setActiveNav('dashboard');
+        StaffCommon.hydrateSidebarCollapse();
+      }
+
+      // Auth guard
+      if (typeof DashUI !== 'undefined' && DashUI.ensureRole) {
+        DashUI.ensureRole('staff');
+      }
+
+      // Run
+      init().catch(err => {
+        console.error('[DashboardHome] Init error:', err);
+        StaffCommon.showToast('Failed to initialize dashboard: ' + err.message, 'error');
+      });
+
+    })();
+  </script>
+</body>
+</html>
+

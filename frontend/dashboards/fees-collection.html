@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fees Collection - School ERP</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .glass-title{color:rgba(27,42,74,.95)!important; font-weight:900;}
+    .card-glass-light{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.10); border-radius:18px;}
+    .table-modern td, .table-modern th{border-color:rgba(255,255,255,.08)!important;}
+  </style>
+</head>
+<body>
+  <div class="app-shell d-flex">
+    <!-- Sidebar (KEEP SAME) -->
+    <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">
+      <div class="sidebar-brand">
+        <div class="brand-mark">🏫</div>
+        <div class="brand-text">
+          <strong>School ERP</strong>
+          <span>Admin Console</span>
+        </div>
+      </div>
+
+      <div class="px-2 pb-3">
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-soft rounded-pill" onclick="DashUI.sidebarToggle()" title="Collapse sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="d-none d-md-flex align-items-center ms-auto">
+            <span class="badge rounded-pill bg-transparent border" style="border-color:rgba(255,255,255,.2); color:var(--muted);">Enterprise</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
+        <a class="nav-link" href="#" data-nav="dashboard" onclick="AppViews.render('dashboard')">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-link" href="./students.html" data-nav="students">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span>Students</span>
+        </a>
+
+        <a class="nav-link" href="#" onclick="adminNavigate('admissions')" data-nav="admissions">
+          <i class="fa-solid fa-file-signature"></i>
+          <span>Admissions</span>
+        </a>
+
+        <a class="nav-link" href="./attendance.html" onclick="return true" data-nav="attendance">
+          <i class="fa-solid fa-calendar-check"></i>
+          <span>Attendance</span>
+        </a>
+
+        <a class="nav-link" href="#" onclick="location.href='./classes.html'" data-nav="classes">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>Classes</span>
+        </a>
+
+        <a class="nav-link" href="#" onclick="location.href='./subjects.html'" data-nav="subjects">
+          <i class="fa-solid fa-book"></i>
+          <span>Subjects</span>
+        </a>
+
+        <a class="nav-link" href="#" onclick="location.href='./exams-results.html'" data-nav="exams_results">
+          <i class="fa-solid fa-award"></i>
+          <span>Exams & Results</span>
+        </a>
+
+        <a class="nav-link active" href="#" onclick="location.href='./fees-collection.html'" data-nav="fee_collection">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Fee Collection</span>
+        </a>
+
+        <a class="nav-link" href="#" onclick="adminNavigate('fee_reports')" data-nav="fee_reports">
+          <i class="fa-solid fa-file-lines"></i>
+          <span>Fee Reports</span>
+        </a>
+
+        <a class="nav-link" href="/teachers" data-nav="teachers">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <span>Teachers</span>
+        </a>
+
+        <a class="nav-link" href="#" onclick="adminNavigate('notices')" data-nav="notices">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span>Notices</span>
+        </a>
+
+        <a class="nav-link" href="#" onclick="adminNavigate('messages')" data-nav="messages">
+          <i class="fa-regular fa-message"></i>
+          <span>Messages</span>
+        </a>
+
+        <a class="nav-link" href="#" onclick="adminNavigate('reports')" data-nav="reports">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Reports</span>
+        </a>
+
+        <a class="nav-link" href="#" onclick="adminNavigate('settings')" data-nav="settings">
+          <i class="fa-solid fa-gear"></i>
+          <span>Settings</span>
+        </a>
+
+        <a class="nav-link mt-2" href="#" onclick="DashUI.logout()">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="main flex-fill">
+      <div class="topbar py-3">
+        <div class="container-fluid px-3 px-md-4">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex d-md-none">
+              <button class="btn btn-soft rounded-pill" onclick="DashUI.sidebarToggle()" aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+              </button>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn btn-soft rounded-pill px-3" title="Notifications" onclick="window.dispatchEvent(new CustomEvent('dash:toast', {detail:'Notifications'}))">
+                <i class="fa-solid fa-bell"></i>
+                <span class="ms-2 d-none d-sm-inline">Notifications</span>
+              </button>
+              <button class="btn btn-soft rounded-pill px-3" title="Messages" onclick="window.dispatchEvent(new CustomEvent('dash:toast', {detail:'Messages'}))">
+                <i class="fa-regular fa-message"></i>
+                <span class="ms-2 d-none d-sm-inline">Messages</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container-fluid">
+        <div class="main-inner">
+          <div class="p-3 p-md-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+              <div>
+                <h4 class="m-0 glass-title"><i class="fa-solid fa-receipt me-2"></i>Fee Collection</h4>
+                <div class="text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:700;">Dedicated page (navigation fix). Next: full fee workflow.</div>
+              </div>
+            </div>
+
+            <div id="feesCollectionMount"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../script.js"></script>
+  <script src="./fees-collection.js"></script>
+</body>
+</html>
+
+
+

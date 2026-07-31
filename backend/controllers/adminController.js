@@ -198,10 +198,12 @@ exports.createStaff = async (req, res) => {
     const fullName = buildFullName(req.body);
     const email = cleanString(req.body.official_email || req.body.email);
     const password = cleanString(req.body.password);
+    const confirmPassword = cleanString(req.body.confirm_password);
 
     if (!fullName || !email || !password) {
       return res.status(400).json({ message: 'Full name, official email, and password are required' });
     }
+    if (password.length < 8 || password !== confirmPassword) return res.status(400).json({ message: 'Temporary passwords must match and be at least 8 characters' });
 
     const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) return res.status(400).json({ message: 'A user with this email already exists' });
@@ -213,17 +215,69 @@ exports.createStaff = async (req, res) => {
     const existingStaff = await Staff.findOne({ employeeId });
     if (existingStaff) return res.status(400).json({ message: 'Employee ID already exists' });
 
-    const user = new User({ name: fullName, email, password, role: 'staff' });
+    const user = new User({
+      name: fullName, email, username: cleanString(req.body.username) || undefined, password, role: 'staff',
+      status: cleanString(req.body.account_status || 'Active'),
+      accountActive: cleanString(req.body.account_status || 'Active') === 'Active',
+      firstLogin: true, forcePasswordReset: true, createdBy: req.user?.userId || null
+    });
     await user.save();
-
-    const staff = new Staff(staffPayload(req.body, user._id, employeeId, fullName));
-    await staff.save();
+    let staff;
+    try {
+      staff = new Staff(staffPayload(req.body, user._id, employeeId, fullName));
+      await staff.save();
+      user.staffId = staff._id;
+      await user.save();
+    } catch (error) {
+      await User.findByIdAndDelete(user._id);
+      throw error;
+    }
 
     await staff.populate('userId', 'name email role createdAt');
     res.status(201).json({ message: 'Staff created successfully', staff });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
+};
+
+exports.getUsers = async (req, res) => {
+  try {
+    const search = cleanString(req.query.search);
+    const query = search ? { $or: [
+      { name: new RegExp(search, 'i') }, { email: new RegExp(search, 'i') }, { username: new RegExp(search, 'i') }
+    ] } : {};
+    const users = await User.find(query).select('-password').sort({ createdAt: -1 }).populate('staffId', 'employeeId department designation').populate('studentId', 'rollNo class admissionNumber');
+    res.json(users);
+  } catch (error) { res.status(500).json({ message: 'Server error', error: error.message }); }
+};
+
+exports.updateUserAccount = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    const allowedRoles = ['admin', 'staff', 'principal', 'student'];
+    if (req.body.role && !allowedRoles.includes(req.body.role)) return res.status(400).json({ message: 'Invalid role' });
+    ['role', 'status', 'accountActive', 'forcePasswordReset'].forEach(key => { if (req.body[key] !== undefined) user[key] = req.body[key]; });
+    if (user.status !== 'Active') user.accountActive = false;
+    await user.save();
+    res.json({ success: true, user: { id: user._id, role: user.role, status: user.status, accountActive: user.accountActive, forcePasswordReset: user.forcePasswordReset } });
+  } catch (error) { res.status(500).json({ message: 'Server error', error: error.message }); }
+};
+
+exports.resetUserPassword = async (req, res) => {
+  try {
+    const { temporaryPassword } = req.body;
+    if (!temporaryPassword || temporaryPassword.length < 8) return res.status(400).json({ message: 'Temporary password must be at least 8 characters' });
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    user.password = temporaryPassword;
+    user.firstLogin = true;
+    user.forcePasswordReset = true;
+    user.status = 'Active';
+    user.accountActive = true;
+    await user.save();
+    res.json({ success: true, message: 'Password reset; user must change it on next login' });
+  } catch (error) { res.status(500).json({ message: 'Server error', error: error.message }); }
 };
 
 // Get all students
@@ -233,6 +287,45 @@ exports.getAllStudents = async (req, res) => {
     res.json(students);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// Update student
+exports.updateStudent = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, email, class: studentClass, rollNo, parentName } = req.body;
+    const student = await Student.findById(id);
+    if (!student) return res.status(404).json({ message: 'Student not found' });
+    if (studentClass) student.class = studentClass;
+    if (rollNo) student.rollNo = rollNo;
+    if (parentName) student.parentName = parentName;
+    if (student.userId) {
+      const userUpdates = {};
+      if (name) userUpdates.name = name;
+      if (email) userUpdates.email = email.toLowerCase();
+      if (Object.keys(userUpdates).length) await User.findByIdAndUpdate(student.userId, userUpdates);
+    }
+    await student.save();
+    await student.populate('userId');
+    res.json({ message: 'Student updated successfully', student });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// Delete student
+exports.deleteStudent = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const student = await Student.findById(id);
+    if (!student) return res.status(404).json({ message: 'Student not found' });
+    await Fees.deleteMany({ studentId: student._id });
+    if (student.userId) await User.findByIdAndDelete(student.userId);
+    await Student.findByIdAndDelete(id);
+    res.json({ message: 'Student and associated records deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
 
@@ -369,4 +462,3 @@ exports.getStaffStats = async (req, res) => {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
-

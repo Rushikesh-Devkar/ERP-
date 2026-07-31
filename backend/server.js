@@ -24,11 +24,11 @@ app.use('/api/staff', require('./routes/staff'));
 app.use('/api/principal', require('./routes/principal'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/admin', require('./routes/adminExtended'));
+app.use('/api/admin', require('./routes/resultUploadRoutes'));
 app.use('/api/school', require('./routes/school'));
 app.use('/api/admissions', require('./routes/admissions'));
 app.use('/api', require('./routes/attendanceRoutes'));
-
-
+app.use('/api/announcements', require('./routes/announcements'));
 
 // Home Route
 app.get('/', (req, res) => {

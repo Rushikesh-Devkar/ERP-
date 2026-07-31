@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leave Management - School ERP</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <div class="app-shell d-flex">
+    <main class="main flex-fill">
+      <div class="container-fluid px-3 px-md-4 py-4">
+        <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap mb-3">
+          <div>
+            <h3 class="glass-title m-0"><i class="fa-solid fa-calendar-check me-2"></i>Leave Management</h3>
+            <div class="small text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:800;">Pending leave requests • Admin verification & approval workflow</div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-soft rounded-pill" onclick="LeaveUI.refresh()"><i class="fa-solid fa-rotate me-2"></i>Refresh</button>
+            <button class="btn btn-soft rounded-pill" onclick="LeaveUI.doExport('csv')"><i class="fa-solid fa-file-csv me-2"></i>CSV</button>
+            <button class="btn btn-soft rounded-pill" onclick="LeaveUI.doExport('excel')"><i class="fa-solid fa-file-excel me-2"></i>Excel</button>
+            <button class="btn btn-soft rounded-pill" onclick="LeaveUI.doExport('pdf')"><i class="fa-solid fa-file-pdf me-2"></i>PDF</button>
+          </div>
+        </div>
+
+        <div class="card-glass p-3">
+          <div class="row g-2">
+            <div class="col-12 col-md-4"><input class="form-control" id="lm_search_staff" placeholder="Search Staff" /></div>
+            <div class="col-12 col-md-4"><input class="form-control" id="lm_search_student" placeholder="Search Student" /></div>
+            <div class="col-12 col-md-4"><input class="form-control" id="lm_search_emp_id" placeholder="Search by Employee ID" /></div>
+
+            <div class="col-12 col-md-4"><input class="form-control" id="lm_search_adm_no" placeholder="Search by Admission Number" /></div>
+            <div class="col-12 col-md-4"><input class="form-control" id="lm_search_name" placeholder="Search by Name" /></div>
+            <div class="col-12 col-md-4">
+              <select class="form-select" id="lm_filter_role">
+                <option value="">All Roles</option>
+                <option value="staff">Staff</option>
+                <option value="student">Student</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-4"><input class="form-control" id="lm_filter_department" placeholder="Filter by Department" /></div>
+            <div class="col-12 col-md-4"><input class="form-control" id="lm_filter_class" placeholder="Filter by Class" /></div>
+            <div class="col-12 col-md-4"><input class="form-control" id="lm_filter_section" placeholder="Filter by Section" /></div>
+
+            <div class="col-12 col-md-4">
+              <select class="form-select" id="lm_filter_leave_type">
+                <option value="">All Leave Types</option>
+                <option value="Casual">Casual</option>
+                <option value="Medical">Medical</option>
+                <option value="Sick">Sick</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <select class="form-select" id="lm_filter_leave_status">
+                <option value="">All Status</option>
+                <option value="pending_teacher">Pending (Teacher)</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-2"><input class="form-control" type="date" id="lm_from_date" /></div>
+            <div class="col-12 col-md-2"><input class="form-control" type="date" id="lm_to_date" /></div>
+          </div>
+
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            <button class="btn btn-accent rounded-pill" onclick="LeaveUI.search()"><i class="fa-solid fa-magnifying-glass me-2"></i>Search</button>
+            <button class="btn btn-soft rounded-pill" onclick="LeaveUI.reset()"><i class="fa-solid fa-eraser me-2"></i>Reset</button>
+            <div class="ms-auto small" id="lm_status_text" style="color:rgba(27,42,74,.65)!important; font-weight:800;"></div>
+          </div>
+        </div>
+
+        <div class="card-glass p-3 mt-3">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+            <div>
+              <h5 class="glass-title m-0"><i class="fa-solid fa-list-check me-2"></i>Pending Leave Requests</h5>
+              <div class="small text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:800;">Review, verify documents, approve/reject, request more info, and update leave dates with audit trail.</div>
+            </div>
+            <div class="badge badge-soft rounded-pill" id="lm_count_badge">—</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-modern mb-0" style="color:var(--lightText)">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Employee ID / Admission No</th>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Class</th>
+                  <th>Section</th>
+                  <th>Leave Type</th>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>Total Days</th>
+                  <th>Reason</th>
+                  <th>Attachment</th>
+                  <th>Applied Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="lm_tbl_pending">
+                <tr><td colspan="17" class="text-center text-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../script.js"></script>
+
+  <script>
+    DashUI.ensureRole('admin');
+
+    const LeaveUI = (() => {
+      const apiCall = (endpoint, options = {}) => DashAPI.apiCall(endpoint, options);
+      const $ = (id) => document.getElementById(id);
+
+      const safeText = (v) => (v === null || v === undefined || v === '' ? '—' : String(v));
+
+      function getFilters() {
+        const p = new URLSearchParams();
+        const add = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== '') p.set(k, v); };
+
+        add('staffQuery', $('lm_search_staff')?.value);
+        add('studentQuery', $('lm_search_student')?.value);
+        add('employeeId', $('lm_search_emp_id')?.value);
+        add('admissionNo', $('lm_search_adm_no')?.value);
+        add('name', $('lm_search_name')?.value);
+        add('role', $('lm_filter_role')?.value);
+        add('department', $('lm_filter_department')?.value);
+        add('class', $('lm_filter_class')?.value);
+        add('section', $('lm_filter_section')?.value);
+        add('leaveType', $('lm_filter_leave_type')?.value);
+        add('status', $('lm_filter_leave_status')?.value);
+
+        const from = $('lm_from_date')?.value;
+        const to = $('lm_to_date')?.value;
+        if (from) add('from', from);
+        if (to) add('to', to);
+
+        // Default: pending only (unless user explicitly picks a status)
+        if (!$('lm_filter_leave_status')?.value) add('pendingOnly', 'true');
+        return p;
+      }
+
+      function setStatusText(t) {
+        const el = $('lm_status_text');
+        if (el) el.textContent = t || '';
+      }
+
+      async function load() {
+        try {
+          const params = getFilters();
+          const tbody = $('lm_tbl_pending');
+          $('lm_count_badge').textContent = '—';
+          tbody.innerHTML = '<tr><td colspan="17" class="text-center text-muted">Loading...</td></tr>';
+          setStatusText('Loading pending leave requests...');
+
+          const data = await apiCall('/admin/leave/pending?' + params.toString());
+          const items = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
+
+          $('lm_count_badge').textContent = String(items.length) + ' pending';
+          setStatusText('');
+
+          tbody.innerHTML = (items.length ? items : []).map(row => {
+            const photo = row.photo || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+            const reqId = row._id;
+            const idOrAdm = row.employeeIdOrAdmissionNo;
+            const totalDays = row.totalDays ?? row._days ?? '';
+            const status = row.statusBadge || row.status || 'pending';
+
+            return `
+              <tr>
+                <td>${safeText(reqId)}</td>
+                <td>${safeText(idOrAdm)}</td>
+                <td><img src="${safeText(photo)}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.05);" /></td>
+                <td>${safeText(row.name)}</td>
+                <td>${safeText(row.requestedByRole === 'staff' ? 'Staff' : 'Student')}</td>
+                <td>${safeText(row.department)}</td>
+                <td>${safeText(row.className || row.class)}</td>
+                <td>${safeText(row.sectionName || row.section)}</td>
+                <td>${safeText(row.leaveType)}</td>
+                <td>${row.fromDate ? new Date(row.fromDate).toLocaleDateString() : '—'}</td>
+                <td>${row.toDate ? new Date(row.toDate).toLocaleDateString() : '—'}</td>
+                <td>${safeText(totalDays)}</td>
+                <td>${safeText(row.reason)}</td>
+                <td>${row.attachmentFileName ? safeText(row.attachmentFileName) : '—'}</td>
+                <td>${row.appliedAt ? new Date(row.appliedAt).toLocaleDateString() : (row.createdAt ? new Date(row.createdAt).toLocaleDateString() : '—')}</td>
+                <td>${safeText(status)}</td>
+                <td>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-sm btn-soft rounded-pill" onclick="LeaveUI.view('${reqId}')"><i class="fa-solid fa-eye me-1"></i>View</button>
+                    <button class="btn btn-sm btn-soft rounded-pill" onclick="LeaveUI.verify('${reqId}')"><i class="fa-solid fa-shield me-1"></i>Verify</button>
+                    <button class="btn btn-sm btn-accent rounded-pill" onclick="LeaveUI.approve('${reqId}')"><i class="fa-solid fa-check me-1"></i>Approve</button>
+                    <button class="btn btn-sm btn-soft rounded-pill" onclick="LeaveUI.reject('${reqId}')"><i class="fa-solid fa-xmark me-1"></i>Reject</button>
+                    <button class="btn btn-sm btn-soft rounded-pill" onclick="LeaveUI.moreInfo('${reqId}')"><i class="fa-solid fa-clipboard-question me-1"></i>More Info</button>
+                    <button class="btn btn-sm btn-soft rounded-pill" onclick="LeaveUI.print('${reqId}')"><i class="fa-solid fa-print me-1"></i>Print</button>
+                    <button class="btn btn-sm btn-soft rounded-pill" onclick="LeaveUI.downloadPdf('${reqId}')"><i class="fa-solid fa-file-pdf me-1"></i>PDF</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('') || '<tr><td colspan="17" class="text-center text-muted">No pending leave requests found.</td></tr>';
+        } catch (err) {
+          const tbody = $('lm_tbl_pending');
+          tbody.innerHTML = `<tr><td colspan="17" class="text-danger text-center">Failed to load leaves: ${safeText(err.message)}</td></tr>`;
+          setStatusText('');
+        }
+      }
+
+      async function act(requestId, action, payload = {}) {
+        const remarks = prompt('Add remarks (audit trail):', '');
+        if (remarks === null) return;
+        await apiCall('/admin/leave/action', {
+          method: 'POST',
+          body: JSON.stringify({ requestId, action, remarks, ...payload })
+        });
+        await refresh();
+      }
+
+      const view = async (id) => {
+        const res = await apiCall('/admin/leave/request/' + id);
+        alert(JSON.stringify(res, null, 2));
+      };
+
+      const verify = async (id) => act(id, 'verify', {});
+      const approve = async (id) => act(id, 'approve', {});
+      const reject = async (id) => act(id, 'reject', {});
+
+      const moreInfo = async (id) => {
+        const note = prompt('Message requesting more info/documents (audit trail):', '');
+        if (note === null) return;
+        await act(id, 'request_more_information', { moreInfoNote: note });
+      };
+
+      const refresh = async () => load();
+
+      const reset = () => {
+        [
+          'lm_search_staff','lm_search_student','lm_search_emp_id','lm_search_adm_no','lm_search_name',
+          'lm_filter_department','lm_filter_class','lm_filter_section'
+        ].forEach(id => { const el = $(id); if (el) el.value = ''; });
+        const role = $('lm_filter_role'); if (role) role.value = '';
+        const lt = $('lm_filter_leave_type'); if (lt) lt.value = '';
+        const ls = $('lm_filter_leave_status'); if (ls) ls.value = '';
+        const fd = $('lm_from_date'); if (fd) fd.value = '';
+        const td = $('lm_to_date'); if (td) td.value = '';
+        load();
+      };
+
+      const doExport = async (format) => {
+        alert('Export placeholder. Implement server export at: /admin/leave/export?format=' + format);
+      };
+
+      const print = async (id) => alert('Print placeholder for request: ' + id);
+      const downloadPdf = async (id) => alert('PDF download placeholder for request: ' + id);
+
+      return { load, refresh, search: load, reset, view, verify, approve, reject, moreInfo, doExport, print, downloadPdf };
+    })();
+
+    window.LeaveUI = LeaveUI;
+    LeaveUI.load();
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible') LeaveUI.refresh();
+    }, 15000);
+  </script>
+</body>
+</html>
+

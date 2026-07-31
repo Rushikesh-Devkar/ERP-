@@ -18,7 +18,6 @@ router.get('/admissions', adminExtendedController.listAdmissions);
 router.get('/attendance', adminExtendedController.getAttendance);
 router.post('/attendance', adminExtendedController.markAttendanceAdmin);
 
-
 // Classes/Sections
 router.post('/classes', adminExtendedController.createClass);
 router.get('/classes', adminExtendedController.listClasses);
@@ -57,6 +56,13 @@ router.get('/settings', adminExtendedController.getSettings);
 // Dashboard workflow items
 router.get('/workflow/pending-leaves', adminExtendedController.getPendingLeaveRequests);
 router.get('/workflow/pending-doc-requests', adminExtendedController.getPendingDocumentRequests);
+
+// Leave Management (single module)
+router.get('/leave/pending', adminExtendedController.getLeaveRequestsPending);
+router.get('/leave/request/:id', adminExtendedController.getLeaveRequestById);
+router.post('/leave/action', adminExtendedController.postLeaveAction);
+router.get('/leave/dashboard-stats', adminExtendedController.getLeaveDashboardStats);
+router.get('/leave/staff-on-leave', adminExtendedController.getStaffOnLeave);
 
 module.exports = router;
 

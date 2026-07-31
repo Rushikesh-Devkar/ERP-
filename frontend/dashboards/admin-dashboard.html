@@ -57,20 +57,21 @@
           <span>Admissions</span>
         </a>
 
-        <a class="nav-link" href="#" onclick="adminNavigate('attendance')" data-nav="attendance">
+        <a class="nav-link" href="./attendance.html" onclick="return true" data-nav="attendance">
           <i class="fa-solid fa-calendar-check"></i>
           <span>Attendance</span>
         </a>
 
-        <a class="nav-link" href="#" onclick="adminNavigate('classes')" data-nav="classes">
+        <a class="nav-link" href="#" onclick="location.href='./classes.html'" data-nav="classes">
           <i class="fa-solid fa-layer-group"></i>
           <span>Classes</span>
         </a>
 
-        <a class="nav-link" href="#" onclick="adminNavigate('subjects')" data-nav="subjects">
+        <a class="nav-link" href="#" onclick="location.href='./subjects.html'" data-nav="subjects">
           <i class="fa-solid fa-book"></i>
           <span>Subjects</span>
         </a>
+
 
         <a class="nav-link" href="#" onclick="adminNavigate('exams_results')" data-nav="exams_results">
           <i class="fa-solid fa-award"></i>
@@ -90,6 +91,10 @@
         <a class="nav-link" href="/teachers" data-nav="teachers">
           <i class="fa-solid fa-chalkboard-user"></i>
           <span>Teachers</span>
+        </a>
+        <a class="nav-link" href="./user-management.html" data-nav="users">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>User Management</span>
         </a>
         <a class="nav-link" href="#" onclick="adminNavigate('notices')" data-nav="notices">
           <i class="fa-solid fa-bullhorn"></i>
@@ -178,11 +183,13 @@
                   <button class="btn btn-soft rounded-pill" onclick="location.href='/staff/add'"><i class="fa-solid fa-user-tie me-2"></i>Add Staff</button>
                   <button class="btn btn-soft rounded-pill" onclick="location.href='/staff'"><i class="fa-solid fa-users me-2"></i>Staff Directory</button>
 <button class="btn btn-soft rounded-pill" onclick="location.href='admissions.html'"><i class="fa-solid fa-file-signature me-2"></i>New Admission</button>
-                  <button class="btn btn-soft rounded-pill" onclick="AppViews.render('dashboard')"><i class="fa-solid fa-calendar-check me-2"></i>Mark Attendance</button>
-                  <button class="btn btn-soft rounded-pill" onclick="AppViews.render('dashboard')"><i class="fa-solid fa-upload me-2"></i>Upload Results</button>
-                  <button class="btn btn-soft rounded-pill" onclick="AppViews.render('dashboard')"><i class="fa-solid fa-receipt me-2"></i>Manage Fees</button>
+<button class="btn btn-soft rounded-pill" onclick="window.location.href='./attendance.html'" id="quickMarkAttendanceBtn"><i class="fa-solid fa-calendar-check me-2"></i>Mark Attendance</button>
+
+<button class="btn btn-soft rounded-pill" onclick="window.location.href='./result-upload.html'"><i class="fa-solid fa-upload me-2"></i>Upload Results</button>
+                  <button class="btn btn-soft rounded-pill" onclick="window.location.href='./fees-collection.html'"><i class="fa-solid fa-receipt me-2"></i>Manage Fees</button>
+
                   <button class="btn btn-soft rounded-pill" onclick="AppViews.render('dashboard')"><i class="fa-solid fa-id-card me-2"></i>Generate ID Cards</button>
-                  <button class="btn btn-soft rounded-pill" onclick="AppViews.render('dashboard')"><i class="fa-solid fa-check-double me-2"></i>Approve Leaves</button>
+                  <button class="btn btn-soft rounded-pill" onclick="window.location.href='./leave-management.html'"><i class="fa-solid fa-check-double me-2"></i>Approve Leaves</button>
                   <button class="btn btn-soft rounded-pill" onclick="AppViews.render('dashboard')"><i class="fa-solid fa-chart-pie me-2"></i>View Reports</button>
                 </div>
               </div>
@@ -314,7 +321,7 @@
                   </div>
                 </div>
 
-                <div class="col-6 col-lg-3">
+<div class="col-6 col-lg-3">
                   <div class="card-glass-light p-3 h-100">
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
@@ -323,16 +330,44 @@
                       </div>
                       <i class="fa-solid fa-plane-departure" style="font-size:1.8rem; color:rgba(245,158,11,.95)"></i>
                     </div>
+                    <div class="mt-2">
+                      <a href="./leave-management.html" class="btn btn-sm btn-soft rounded-pill w-100"><i class="fa-solid fa-eye me-1"></i>View Details</a>
+                    </div>
                   </div>
                 </div>
                 <div class="col-6 col-lg-3">
                   <div class="card-glass-light p-3 h-100">
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
-                        <div class="metric" id="w-student-leave-requests">—</div>
-                        <div class="metric-sub">Student Leave Requests</div>
+                        <div class="metric" id="w-pending-leave-requests">—</div>
+                        <div class="metric-sub">Pending Leave Requests</div>
                       </div>
-                      <i class="fa-solid fa-file-import" style="font-size:1.8rem; color:rgba(33,212,253,.9)"></i>
+                      <i class="fa-solid fa-file-import" style="font-size:1.8rem; color:rgba(245,158,11,.95)"></i>
+                    </div>
+                    <div class="mt-2">
+                      <a href="./leave-management.html" class="btn btn-sm btn-soft rounded-pill w-100"><i class="fa-solid fa-check me-1"></i>Review</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                  <div class="card-glass-light p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div>
+                        <div class="metric" id="w-approved-today">—</div>
+                        <div class="metric-sub">Approved Today</div>
+                      </div>
+                      <i class="fa-solid fa-check-circle" style="font-size:1.8rem; color:rgba(34,197,94,.95)"></i>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                  <div class="card-glass-light p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div>
+                        <div class="metric" id="w-rejected-today">—</div>
+                        <div class="metric-sub">Rejected Today</div>
+                      </div>
+                      <i class="fa-solid fa-xmark-circle" style="font-size:1.8rem; color:rgba(239,68,68,.95)"></i>
                     </div>
                   </div>
                 </div>
@@ -566,11 +601,12 @@
       try{ return n.toLocaleString('en-IN'); }catch{ return String(n); }
     }
 
-    function setWidgetDefaults(){
+function setWidgetDefaults(){
       // Reset while async loads.
       const ids = [
         'w-total-admissions','w-active-classes','w-present','w-absent',
-        'w-fees-collected','w-pending-fees','w-staff-on-leave','w-student-leave-requests'
+        'w-fees-collected','w-pending-fees','w-staff-on-leave','w-pending-leave-requests',
+        'w-approved-today','w-rejected-today'
       ];
       ids.forEach(id => {
         const el = document.getElementById(id);
@@ -767,14 +803,26 @@
       // hide workflow center when navigating
       if(wired) wired.classList.add('d-none');
 
-      const root = document.getElementById('widgets')?.closest('main')?.querySelector('.container-fluid .main-inner .p-3.p-md-4');
+      // Find where to mount dynamic content.
+      // The previous selector is very strict; if it fails, mount will never be attached.
+      let root = document.getElementById('widgets')?.closest('main')?.querySelector('.container-fluid .main-inner .p-3.p-md-4');
+      if(!root){
+        // Fallbacks (keep Admin Dashboard UI unchanged)
+        root = document.getElementById('wiredArea') || document.getElementById('mainContent');
+      }
+      if(!root){
+        root = document.querySelector('main .container-fluid .main-inner .p-3.p-md-4') || document.body;
+      }
+
       const mount = document.getElementById('adminMount') || document.createElement('div');
       mount.id = 'adminMount';
-      if(root){
-        mount.innerHTML = ''; 
+      mount.innerHTML = '';
+      // Ensure the mount is attached exactly once.
+      if(root && !root.contains(mount)){
         root.appendChild(mount);
       }
 
+      // Always render into mount (even if strict root lookup failed)
       const renderBlock = (html) => {
         mount.innerHTML = html;
       };
@@ -806,7 +854,8 @@
             showLoading('Attendance');
             {
               const html = `
-              <div class="card-glass p-3">
+
+              <div class="card-glass p-3" style="min-height:280px;">
                 <div class="d-flex align-items-center justify-content-between mb-3 gap-2 flex-wrap">
                   <div>
                     <h5 class="glass-title m-0"><i class="fa-solid fa-calendar-check me-2"></i>Attendance Management</h5>
@@ -816,6 +865,10 @@
                     <button class="btn btn-soft rounded-pill btn-sm" onclick="reloadAttendanceTab()"><i class="fa-solid fa-rotate me-2"></i>Refresh</button>
                     <button class="btn btn-soft rounded-pill btn-sm" onclick="printAttendanceReport()"><i class="fa-solid fa-print me-2"></i>Print</button>
                   </div>
+                </div>
+
+                <div class="alert alert-warning" style="background:rgba(245,158,11,.08); border-color:rgba(245,158,11,.35); color:rgba(245,158,11,.95);">
+                  Attendance page loaded. If table is empty, check backend APIs.
                 </div>
 
                 <ul class="nav nav-tabs" id="attendanceTabs" role="tablist">
@@ -960,29 +1013,15 @@
             }
             break;
           case 'exams_results':
-            showLoading('Exams & Results');
-            {
-              const exams = await apiCall('/admin/exams');
-              renderBlock(`
-                <div class="card-glass p-3">
-                  <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h5 class="glass-title m-0"><i class="fa-solid fa-award me-2"></i>Exams & Results</h5>
-                    <span class="badge badge-soft rounded-pill">${Array.isArray(exams)?exams.length:0} exams</span>
-                  </div>
-                  <div class="small" style="color:rgba(27,42,74,.65)!important; font-weight:800;">To compute results summary, open Fee/Reports area later. (API exists)</div>
-                </div>`);
-            }
+            // Redirect to dedicated Exams & Results management page.
+            window.location.href = './exams-results.html';
             break;
+
           case 'fee_collection':
-            showLoading('Fee Collection');
-            {
-              renderBlock(`
-                <div class="card-glass p-3">
-                  <h5 class="glass-title m-0"><i class="fa-solid fa-receipt me-2"></i>Fee Collection</h5>
-                  <div class="text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:700;">API ready: POST /api/admin/fees/pay and GET /api/admin/fee-records?studentId=...</div>
-                </div>`);
-            }
+            // Redirect to dedicated Fees Collection page (must not render inside dashboard).
+            window.location.href = './fees-collection.html';
             break;
+
           case 'fee_reports':
             showLoading('Fee Reports');
             {
@@ -1048,6 +1087,488 @@
                 </div>`);
             }
             break;
+          case 'upload_results':
+            showLoading('Upload Results');
+            {
+              // Render Upload Results module into mount
+              const mountHtml = `
+                <div class="card-glass p-3">
+                  <div class="d-flex align-items-center justify-content-between mb-3 gap-2 flex-wrap">
+                    <div>
+                      <h5 class="glass-title m-0"><i class="fa-solid fa-upload me-2"></i>Upload Results</h5>
+                      <div class="small text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:800;">Bulk upload • Auto-match by filename • Search • Replace • History</div>
+                    </div>
+                    <button class="btn btn-soft rounded-pill btn-sm" onclick="document.getElementById('uploadResultsMount')?.scrollIntoView({behavior:'smooth'});">Refresh</button>
+                  </div>
+
+                  <div id="uploadResultsMount" class="d-flex flex-column gap-3">
+                    <div class="card-glass-light p-3">
+                      <div class="row g-2">
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Academic Year</label>
+                          <input class="form-control" id="ur_academicYear" placeholder="e.g., 2025-2026" required />
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Exam</label>
+                          <select class="form-select" id="ur_examId" required></select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Class</label>
+                          <select class="form-select" id="ur_classId" required></select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Section</label>
+                          <select class="form-select" id="ur_sectionId" required></select>
+                        </div>
+                      </div>
+
+                      <div class="row g-2 mt-2">
+                        <div class="col-12 col-md-8">
+                          <label class="form-label" style="font-weight:900;">Upload Marksheet PDFs</label>
+                          <input class="form-control" type="file" id="ur_files" accept="application/pdf" multiple required />
+                          <div class="small" style="color:rgba(27,42,74,.65)!important; font-weight:800; margin-top:6px;">
+                            Filename should include Roll No / Admission No / Student ID. Example: 2025012.pdf
+                          </div>
+                        </div>
+                        <div class="col-12 col-md-4 d-flex flex-column justify-content-end">
+                          <button class="btn btn-accent rounded-pill" onclick="window.UploadResultsUI.upload()"><i class="fa-solid fa-paper-plane me-2"></i>Upload</button>
+                          <div id="ur_uploadMsg" class="small mt-2"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="card-glass-light p-3">
+                      <div class="row g-2">
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Search by Student Name</label>
+                          <input class="form-control" id="ur_search_name" placeholder="Student name" />
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Admission No</label>
+                          <input class="form-control" id="ur_search_adm" placeholder="Admission number" />
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Roll No</label>
+                          <input class="form-control" id="ur_search_roll" placeholder="Roll number" />
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Student ID</label>
+                          <input class="form-control" id="ur_search_studentId" placeholder="StudentId" />
+                        </div>
+                      </div>
+
+                      <div class="row g-2 mt-2">
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Class</label>
+                          <select class="form-select" id="ur_search_classId"><option value="">All</option></select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Section</label>
+                          <select class="form-select" id="ur_search_sectionId"><option value="">All</option></select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Exam</label>
+                          <select class="form-select" id="ur_search_examId"><option value="">All</option></select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Academic Year</label>
+                          <input class="form-control" id="ur_search_academicYear" placeholder="Optional" />
+                        </div>
+                      </div>
+
+                      <div class="d-flex gap-2 mt-3 flex-wrap">
+                        <button class="btn btn-accent rounded-pill" onclick="window.UploadResultsUI.searchStudent()"><i class="fa-solid fa-magnifying-glass me-2"></i>Search</button>
+                        <button class="btn btn-soft rounded-pill" onclick="window.UploadResultsUI.resetSearch()"><i class="fa-solid fa-eraser me-2"></i>Reset</button>
+                      </div>
+
+                      <div class="mt-3" id="ur_studentResultsBox"></div>
+                    </div>
+
+                    <div class="card-glass-light p-3">
+                      <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h6 class="m-0" style="font-weight:900;"><i class="fa-solid fa-layer-group me-2"></i>Class Result Summary</h6>
+                      </div>
+                      <div class="row g-2">
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Class</label>
+                          <select class="form-select" id="ur_classSummaryId"></select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Section</label>
+                          <select class="form-select" id="ur_sectionSummaryId"></select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Exam</label>
+                          <select class="form-select" id="ur_examSummaryId"></select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label" style="font-weight:900;">Academic Year</label>
+                          <input class="form-control" id="ur_academicYearSummary" placeholder="e.g., 2025-2026" />
+                        </div>
+                      </div>
+                      <div class="d-flex gap-2 mt-3 flex-wrap">
+                        <button class="btn btn-accent rounded-pill" onclick="window.UploadResultsUI.searchClass()"><i class="fa-solid fa-magnifying-glass me-2"></i>Show Class Results</button>
+                      </div>
+                      <div class="mt-3" id="ur_classResultsBox"></div>
+                    </div>
+
+                    <div class="card-glass-light p-3">
+                      <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h6 class="m-0" style="font-weight:900;"><i class="fa-solid fa-clock-rotate-left me-2"></i>Upload History (Best-effort)</h6>
+                      </div>
+                      <div class="text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:800;">History is recorded on replace actions in UploadHistory collection.</div>
+                      <div class="small" style="color:rgba(27,42,74,.65)!important; font-weight:800; margin-top:10px;">This UI will show recent result documents after searches.</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+              renderBlock(mountHtml);
+
+              window.UploadResultsUI = {
+                async initDropdowns(){
+                  const cls = await apiCall('/admin/classes').catch(()=>[]);
+                  const exam = await apiCall('/admin/exams').catch(()=>[]);
+
+                  const setOptions = (selId, list, valueKey, labelKey, includeAll=false) => {
+                    const el = document.getElementById(selId);
+                    if(!el) return;
+                    const opts = includeAll ? '<option value="">All</option>' : '';
+                    el.innerHTML = opts + (list||[]).map(it => {
+                      const v = it[valueKey];
+                      const label = it[labelKey];
+                      return `<option value="${v}">${label}</option>`;
+                    }).join('');
+                  };
+
+                  // exams (admin listExams may require class/section params; try globally best-effort)
+                  const examList = Array.isArray(exam) ? exam : [];
+
+                  // classes
+                  const classOpts = (cls||[]).map(c=>({id:c._id,name:c.name}));
+                  // class selects
+                  const fillClass = (id, includeBlank=false) => {
+                    const el = document.getElementById(id);
+                    if(!el) return;
+                    el.innerHTML = includeBlank ? '<option value="">Select</option>' : '';
+                    el.innerHTML += (cls||[]).map(c=>`<option value="${c._id}">${safeText(c.name)}</option>`).join('');
+                  };
+
+                  const fillExam = (id, includeBlank=false) => {
+                    const el = document.getElementById(id);
+                    if(!el) return;
+                    el.innerHTML = includeBlank ? '<option value="">Select</option>' : '';
+                    el.innerHTML += (examList||[]).map(e=>`<option value="${e._id}">${safeText(e.name)}</option>`).join('');
+                  };
+
+                  fillClass('ur_classId', false);
+                  fillClass('ur_search_classId', true);
+                  fillClass('ur_classSummaryId', true);
+
+                  fillExam('ur_examId', true);
+                  fillExam('ur_search_examId', true);
+                  fillExam('ur_examSummaryId', true);
+
+                  // sections depend on class
+                  const fillSectionForClass = async (classSelectId, sectionSelectIds) => {
+                    const cSel = document.getElementById(classSelectId);
+                    const update = async () => {
+                      const classIdVal = cSel?.value;
+                      if(!classIdVal){
+                        sectionSelectIds.forEach(sid=>{ const el=document.getElementById(sid); if(el) el.innerHTML='<option value="">All</option>';});
+                        return;
+                      }
+                      const sections = await apiCall('/admin/sections?classId=' + classIdVal).catch(()=>[]);
+                      sectionSelectIds.forEach(sid=>{
+                        const el=document.getElementById(sid);
+                        if(!el) return;
+                        el.innerHTML = (sid==='ur_search_sectionId' || sid==='ur_sectionId' || sid==='ur_sectionSummaryId') ? '<option value="">Select</option>' : '';
+                        el.innerHTML += (sections||[]).map(s=>`<option value="${s._id}">${safeText(s.name)}</option>`).join('');
+                      });
+                    };
+                    if(cSel){
+                      cSel.addEventListener('change', update);
+                    }
+                    await update();
+                  };
+
+                  await fillSectionForClass('ur_classId', ['ur_sectionId']);
+                  await fillSectionForClass('ur_search_classId', ['ur_search_sectionId']);
+                  await fillSectionForClass('ur_classSummaryId', ['ur_sectionSummaryId']);
+                },
+
+                async upload(){
+                  const msgEl = document.getElementById('ur_uploadMsg');
+                  msgEl.textContent = '';
+
+                  const academicYear = document.getElementById('ur_academicYear').value;
+                  const examId = document.getElementById('ur_examId').value;
+                  const classId = document.getElementById('ur_classId').value;
+                  const sectionId = document.getElementById('ur_sectionId').value;
+
+                  const input = document.getElementById('ur_files');
+                  const files = input?.files ? Array.from(input.files) : [];
+                  if(!files.length){ msgEl.textContent='Select PDF files.'; return; }
+
+                  const fd = new FormData();
+                  files.forEach(f=>fd.append('results', f));
+                  fd.append('academicYear', academicYear);
+                  fd.append('examId', examId);
+                  fd.append('classId', classId);
+                  fd.append('sectionId', sectionId);
+
+                  try{
+                    const res = await fetch('/api/admin/upload-result', {
+                      method: 'POST',
+                      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                      body: fd
+                    });
+                    const text = await res.text();
+                    if(!res.ok) throw new Error(text);
+                    msgEl.textContent = 'Upload completed.';
+                    await this.searchStudent();
+                  }catch(e){
+                    msgEl.textContent = 'Upload failed: ' + safeText(e.message);
+                  }
+                },
+
+                resetSearch(){
+                  ['ur_search_name','ur_search_adm','ur_search_roll','ur_search_studentId','ur_search_academicYear'].forEach(id=>{
+                    const el=document.getElementById(id); if(el) el.value='';
+                  });
+                  const setSel=(id)=>{ const el=document.getElementById(id); if(el) el.value=''; };
+                  setSel('ur_search_classId');
+                  setSel('ur_search_sectionId');
+                  setSel('ur_search_examId');
+                  this.searchStudent();
+                },
+
+                async searchStudent(){
+                  const box = document.getElementById('ur_studentResultsBox');
+                  box.innerHTML = 'Loading...';
+
+                  const params = new URLSearchParams();
+                  const add = (k, v) => { if(v) params.set(k, v); };
+
+                  add('studentName', document.getElementById('ur_search_name').value);
+                  add('admissionNo', document.getElementById('ur_search_adm').value);
+                  add('rollNo', document.getElementById('ur_search_roll').value);
+                  add('studentId', document.getElementById('ur_search_studentId').value);
+                  add('classId', document.getElementById('ur_search_classId').value);
+                  add('sectionId', document.getElementById('ur_search_sectionId').value);
+                  add('examId', document.getElementById('ur_search_examId').value);
+                  add('academicYear', document.getElementById('ur_search_academicYear').value);
+
+                  try{
+                    const items = await apiCall('/admin/student-results?' + params.toString()).catch(()=>[]);
+                    const list = Array.isArray(items) ? items : [];
+
+                    if(!list.length){
+                      box.innerHTML = '<div class="text-muted">No results found.</div>';
+                      return;
+                    }
+
+                    box.innerHTML = `
+                      <div class="table-responsive">
+                        <table class="table table-modern mb-0" style="color:var(--lightText)">
+                          <thead>
+                            <tr>
+                              <th>Photo</th>
+                              <th>Student</th>
+                              <th>Class</th>
+                              <th>Section</th>
+                              <th>Exam</th>
+                              <th>Status</th>
+                              <th>%</th>
+                              <th>Grade</th>
+                              <th>Uploaded</th>
+                              <th>Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            ${list.slice(0,50).map(r=>{
+                              const photo = r.photo || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+                              const statusBadge = r.resultStatus === 'pass' ? 'badge-green' : (r.resultStatus==='fail' ? 'badge-red' : 'badge-amber');
+                              return `
+                                <tr>
+                                  <td><img src="${photo}" style="width:34px;height:34px;border-radius:50%;object-fit:cover" /></td>
+                                  <td>
+                                    <div class="fw-bold">${safeText(r.studentName)}</div>
+                                    <div class="small">Adm: ${safeText(r.admissionNumber)} • Roll: ${safeText(r.rollNo)}</div>
+                                  </td>
+                                  <td>${safeText(r.className)}</td>
+                                  <td>${safeText(r.sectionName)}</td>
+                                  <td>${safeText(r.examName)}</td>
+                                  <td><span class="badge ${statusBadge} rounded-pill">${safeText(r.resultStatus)}</span></td>
+                                  <td>${r.percentage ?? '—'}</td>
+                                  <td>${safeText(r.grade)}</td>
+                                  <td>${r.uploadedDate ? new Date(r.uploadedDate).toLocaleString() : '—'}</td>
+                                  <td>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                      <button class="btn btn-sm btn-soft rounded-pill" onclick="window.UploadResultsUI.viewDoc('${r._id}')"><i class="fa-solid fa-eye me-1"></i>View</button>
+                                      <button class="btn btn-sm btn-soft rounded-pill" onclick="window.UploadResultsUI.downloadDoc('${r._id}')"><i class="fa-solid fa-download me-1"></i>Download</button>
+                                      <button class="btn btn-sm btn-soft rounded-pill" onclick="window.UploadResultsUI.promptReplace('${r._id}')"><i class="fa-solid fa-rotate me-1"></i>Replace</button>
+                                      <button class="btn btn-sm btn-soft rounded-pill" onclick="window.UploadResultsUI.deleteDoc('${r._id}')"><i class="fa-solid fa-trash me-1"></i>Delete</button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              `;
+                            }).join('')}
+                          </tbody>
+                        </table>
+                      </div>
+                    `;
+
+                  }catch(e){
+                    box.innerHTML = '<div class="text-danger">Search failed: '+safeText(e.message)+'</div>';
+                  }
+                },
+
+                async loadResultDocForStudentResult(studentResultId){
+                  // call GET /admin/result/:studentId isn't useful; we stored doc under StudentResults.
+                  // We'll re-search exact by _id not supported.
+                  // For now: use current cached from last response; viewDoc uses stored path from document.
+                  // So we need a mapping: easiest is to re-call search with studentResultId isn't possible.
+                  // We'll keep simple: use /admin/student-results with studentId filter if provided.
+                  return null;
+                },
+
+                async viewDoc(studentResultId){
+                  try {
+                    // studentResultId here is actually the StudentResults document _id (r._id)
+                    const params = new URLSearchParams();
+                    params.set('studentResultId', studentResultId);
+                    // We re-query using /result/:studentId is not possible; instead we fetch the single studentResult row.
+                    // Best-effort: call /admin/student-results and find by id client-side.
+                    const all = await apiCall('/admin/student-results').catch(()=>[]);
+                    const row = (Array.isArray(all) ? all : []).find(x => String(x._id) === String(studentResultId));
+                    if (!row?.document?._id) {
+                      alert('Marksheet not found for this result.');
+                      return;
+                    }
+                    const url = `/api/admin/result-document/${row.document._id}`;
+                    window.open(url, '_blank');
+                  } catch (e) {
+                    alert('View failed: ' + safeText(e.message));
+                  }
+                },
+
+                async downloadDoc(studentResultId){
+                  try {
+                    const all = await apiCall('/admin/student-results').catch(()=>[]);
+                    const row = (Array.isArray(all) ? all : []).find(x => String(x._id) === String(studentResultId));
+                    if (!row?.document?._id) {
+                      alert('Marksheet not found for this result.');
+                      return;
+                    }
+                    const url = `/api/admin/result-document/${row.document._id}`;
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = '_blank';
+                    a.download = '';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                  } catch (e) {
+                    alert('Download failed: ' + safeText(e.message));
+                  }
+                },
+
+
+                promptReplace(studentResultId){
+                  const fileInput = document.createElement('input');
+                  fileInput.type = 'file';
+                  fileInput.accept='application/pdf';
+                  fileInput.onchange = async () => {
+                    const file = fileInput.files?.[0];
+                    if(!file) return;
+                    const fd = new FormData();
+                    fd.append('results', file);
+                    fd.append('studentResultId', studentResultId);
+                    try{
+                      const res = await fetch('/api/admin/replace-result', {
+                        method:'PUT',
+                        headers:{ 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                        body: fd
+                      });
+                      const txt = await res.text();
+                      if(!res.ok) throw new Error(txt);
+                      await this.searchStudent();
+                      alert('Replaced successfully');
+                    }catch(e){
+                      alert('Replace failed: ' + safeText(e.message));
+                    }
+                  };
+                  fileInput.click();
+                },
+
+                async deleteDoc(studentResultId){
+                  if(!confirm('Delete this marksheet from current view? (history preserved)')) return;
+                  try{
+                    await fetch('/api/admin/result', {
+                      method:'DELETE',
+                      headers:{
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                        'Content-Type':'application/json',
+                      },
+                      body: JSON.stringify({ studentResultId })
+                    });
+                    await this.searchStudent();
+                  }catch(e){
+                    alert('Delete failed: ' + safeText(e.message));
+                  }
+                },
+
+                async searchClass(){
+                  const classId = document.getElementById('ur_classSummaryId').value;
+                  const sectionId = document.getElementById('ur_sectionSummaryId').value;
+                  const examId = document.getElementById('ur_examSummaryId').value;
+                  const academicYear = document.getElementById('ur_academicYearSummary').value;
+                  const box = document.getElementById('ur_classResultsBox');
+                  box.innerHTML='Loading...';
+
+                  try{
+                    const items = await apiCall(`/admin/class-results?classId=${classId}&sectionId=${sectionId}&examId=${examId}&academicYear=${encodeURIComponent(academicYear)}`);
+                    const pass = items.passCount ?? 0;
+                    const fail = items.failCount ?? 0;
+                    const pending = items.pendingUploads ?? 0;
+                    const published = items.publishedResults ?? 0;
+                    const list = Array.isArray(items.items) ? items.items : [];
+
+                    box.innerHTML = `
+                      <div class="row g-2">
+                        <div class="col-12 col-md-3"><div class="badge badge-green rounded-pill p-2">Pass: ${pass}</div></div>
+                        <div class="col-12 col-md-3"><div class="badge badge-red rounded-pill p-2">Fail: ${fail}</div></div>
+                        <div class="col-12 col-md-3"><div class="badge badge-amber rounded-pill p-2">Pending: ${pending}</div></div>
+                        <div class="col-12 col-md-3"><div class="badge badge-soft rounded-pill p-2">Published: ${published}</div></div>
+                      </div>
+                      <div class="table-responsive mt-3">
+                        <table class="table table-modern mb-0" style="color:var(--lightText)">
+                          <thead><tr><th>Student</th><th>Roll</th><th>Status</th><th>Uploaded</th><th>Actions</th></tr></thead>
+                          <tbody>
+                            ${list.slice(0,200).map(r=>`
+                              <tr>
+                                <td><div class="fw-bold">${safeText(r.studentName)}</div><div class="small">Adm: ${safeText(r.admissionNumber)}</div></td>
+                                <td>${safeText(r.rollNo)}</td>
+                                <td><span class="badge badge-soft rounded-pill">${safeText(r.resultStatus)}</span></td>
+                                <td>${r.uploadedDate ? new Date(r.uploadedDate).toLocaleDateString() : '—'}</td>
+                                <td><button class="btn btn-sm btn-soft rounded-pill" onclick="window.UploadResultsUI.promptReplace('${r._id}')">Replace</button></td>
+                              </tr>
+                            `).join('')}
+                          </tbody>
+                        </table>
+                      </div>
+                    `;
+                  }catch(e){
+                    box.innerHTML='<div class="text-danger">Class search failed: '+safeText(e.message)+'</div>';
+                  }
+                }
+              };
+
+              // init dropdowns after render
+              window.UploadResultsUI.initDropdowns().catch(()=>{});
+            }
+            break;
+
           case 'settings':
             showLoading('Settings');
             {
@@ -1132,7 +1653,7 @@
         if(tbody){
           tbody.innerHTML = (docs||[]).slice(0,8).map(d=>`
             <tr>
-              <td>${safeText(d.userId?.name || d.userId?.email)}</td>
+              <td>${safeText(d.requestedByUserId?.name || d.requestedByUserId?.email)}</td>
               <td>${safeText(d.documentType || d.type)}</td>
               <td>${d.createdAt ? new Date(d.createdAt).toLocaleDateString() : '—'}</td>
               <td><span class="badge badge-soft rounded-pill">${safeText(d.status)}</span></td>
