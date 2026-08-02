@@ -1,22 +1,27 @@
-# Teacher Classroom & Student Attendance Management - Implementation TODO
+# School ERP - Global Text Color Fix (Readability on Dark Cards)
 
-## Backend (Completed ✓)
-- [x] B1: Add snapshot fields to `StudentAttendance` model (teacherClassId, teacherName, className, sectionName, subjectName, academicYear, attendanceDate, attendanceStatus)
-- [x] B2: Extend `AttendanceLog` type enum with classroom log types
-- [x] B3: Fix `staffClassroomController.js` (getClassStudents flattening, getAttendanceForDate id, getMyClasses assigned student count)
+## ✅ Completed
 
-## Frontend - Staff (Completed ✓)
-- [x] F1: Rebuild `staff-my-classes.html` (class cards, create/edit class modals, buttons)
-- [x] F2: Rebuild `staff-student-attendance.html` (attendance history + filters + stats)
-- [x] F3: Create `staff-student-details.html` (student profile teacher view)
-- [x] F1b: Fix `staff-class-details.html` - student rendering with nested `{ studentId, student: {...} }` structure
-- [x] F1c: Fix `staff-take-attendance.html` - markedByStaffId fallback to teacherName
+### Step 1 ✅ - CSS added to `frontend/style.css`
+Added comprehensive scoped CSS rules targeting `.card-glass` children to override text colors to readable light values:
+- Headings/titles → #FFFFFF, weight 700
+- Table headers → #FFFFFF
+- Table content → rgba(255,255,255,0.92)
+- Labels → #FFFFFF
+- Stat values → #FFFFFF
+- Secondary/muted text → #D1D5DB
+- Inline dark color overrides via attribute selector
+- Badges/buttons → preserved (no changes)
+- `card-glass-light` headings → kept dark (#1b2a4a)
 
-## Frontend - Admin (additive)
-- [ ] F4: Append Classroom Monitoring section to `admin-dashboard.html`
+### Step 2 ✅ - CSS added to `frontend/dashboards/staff-dashboard.css`
+Added same staff-specific overrides for `.card-glass` children.
 
-## Housekeeping
-- [x] H1: Bump cache-busting version on modified pages (v2.0 → v2.1)
+### Step 3 ✅ - Verified `fees-collection.html`, `exams-results.html`, `leave-management.html`
+These pages have inline `.glass-title` dark overrides, but the global `.card-glass .glass-title` rule (higher specificity with `!important`) will override them correctly.
 
-## Testing
-- [ ] T1: Start server and run end-to-end verification
+### Step 4 - Verification
+- Principal dashboard uses a completely different theme (not affected)
+- Light cards (`.card-glass-light`) are explicitly kept dark with `.card-glass-light .glass-title { color: #1b2a4a !important; }`
+- Badges and buttons inside dark cards are preserved (no overrides)
+- Hover effects on dark card tables use `rgba(255,255,255,0.06)` for subtle light highlight

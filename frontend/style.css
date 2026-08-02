@@ -132,6 +132,307 @@ body{
   color: #1b2a4a; /* force headings visible on light panels */
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   GLOBAL TEXT COLOR FIX – Dark Card Readability
+   Targets text inside .card-glass (dark blue cards) across all
+   dashboards (Admin, Staff, Student) to ensure readability.
+   Does NOT affect .card-glass-light (light cards) or non-card areas.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Card headings / titles ──────────────────────────────────────── */
+.card-glass h1, .card-glass h2, .card-glass h3,
+.card-glass h4, .card-glass h5, .card-glass h6,
+.card-glass .card-title,
+.card-glass .glass-title,
+.card-glass .section-header h5,
+.card-glass .fw-bold:not(.badge):not(.btn):not(.nav-link):not(.dropdown-item):not(.alert *) {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+/* ── Headings inside card-glass-light should stay dark ────────────── */
+.card-glass-light h1, .card-glass-light h2, .card-glass-light h3,
+.card-glass-light h4, .card-glass-light h5, .card-glass-light h6,
+.card-glass-light .glass-title,
+.card-glass-light .section-header h5 {
+  color: #1b2a4a !important;
+}
+
+/* ── Table headers inside dark cards ──────────────────────────────── */
+.card-glass .table thead th,
+.card-glass .table-modern thead th,
+.card-glass table thead th {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+/* ── Table content inside dark cards ──────────────────────────────── */
+.card-glass .table td,
+.card-glass .table-modern td,
+.card-glass table td,
+.card-glass .table tbody tr,
+.card-glass .table-modern tbody tr {
+  color: rgba(255,255,255,0.92) !important;
+}
+
+/* ── Table hover state inside dark cards ───────────────────────────── */
+.card-glass .table-modern tbody tr:hover td {
+  background: rgba(255,255,255,0.06) !important;
+}
+
+/* ── Labels inside dark cards ─────────────────────────────────────── */
+.card-glass label,
+.card-glass .form-label,
+.card-glass .label {
+  color: #FFFFFF !important;
+}
+
+/* ── Statistics / metric values inside dark cards ──────────────────── */
+.card-glass .metric,
+.card-glass .stat-value,
+.card-glass .stat-number,
+.card-glass .fs-3.fw-extrabold,
+.card-glass .fs-4.fw-extrabold,
+.card-glass .fw-extrabold:not(.badge):not(.btn):not(.nav-link):not(.dropdown-item) {
+  color: #FFFFFF !important;
+}
+
+/* ── Secondary / muted text inside dark cards ─────────────────────── */
+.card-glass .text-muted,
+.card-glass .metric-sub,
+.card-glass .stat-label,
+.card-glass .small.text-muted,
+.card-glass .page-subtitle {
+  color: #D1D5DB !important;
+}
+
+/* ── Links inside dark cards (e.g. "View all") ──────────────────────── */
+.card-glass a:not(.btn):not(.badge):not(.nav-link):not(.dropdown-item) {
+  color: #93c5fd !important; /* light blue that's visible on dark bg */
+}
+
+.card-glass a:not(.btn):not(.badge):not(.nav-link):not(.dropdown-item):hover {
+  color: #bfdbfe !important;
+}
+
+/* ── Icons inside dark cards – convert dark icons to white ──────────── */
+.card-glass i,
+.card-glass .fa-solid,
+.card-glass .fa-regular,
+.card-glass .fa-brands {
+  /* Only force white if the icon color is dark (override inline styles) */
+  /* We use a targeted approach: icons that have inline color set to dark values */
+}
+
+/* ── Notification items inside dark cards ──────────────────────────── */
+.card-glass .notif-item .notif-title,
+.card-glass .notif-item .fw-bold {
+  color: #FFFFFF !important;
+}
+
+.card-glass .notif-item .notif-meta,
+.card-glass .notif-item .text-muted {
+  color: #D1D5DB !important;
+}
+
+/* ── Schedule items inside dark cards ──────────────────────────────── */
+.card-glass .schedule-item .schedule-subject {
+  color: #FFFFFF !important;
+}
+
+.card-glass .schedule-item .schedule-class,
+.card-glass .schedule-item .schedule-room {
+  color: #D1D5DB !important;
+}
+
+/* ── Quick action buttons inside dark cards ──────────────────────────── */
+.card-glass .quick-action-btn {
+  color: #FFFFFF !important;
+  background: rgba(255,255,255,0.08) !important;
+  border-color: rgba(255,255,255,0.15) !important;
+}
+
+.card-glass .quick-action-btn:hover {
+  background: rgba(255,255,255,0.15) !important;
+  color: #FFFFFF !important;
+}
+
+.card-glass .quick-action-btn i {
+  color: #FFFFFF !important;
+}
+
+/* ── Inline style overrides for common dark text colors inside .card-glass ── */
+.card-glass [style*="color:#1b2a4a"],
+.card-glass [style*="color: #1b2a4a"],
+.card-glass [style*="color:rgba(27,42,74"],
+.card-glass [style*="color: rgba(27,42,74"] {
+  color: #FFFFFF !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.65"],
+.card-glass [style*="color: rgba(27,42,74,.65"] {
+  color: #D1D5DB !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.55"],
+.card-glass [style*="color: rgba(27,42,74,.55"] {
+  color: #D1D5DB !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.6"],
+.card-glass [style*="color: rgba(27,42,74,.6"] {
+  color: #D1D5DB !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.62"],
+.card-glass [style*="color: rgba(27,42,74,.62"] {
+  color: #D1D5DB !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.5"],
+.card-glass [style*="color: rgba(27,42,74,.5"] {
+  color: #D1D5DB !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.7"],
+.card-glass [style*="color: rgba(27,42,74,.7"] {
+  color: #FFFFFF !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.82"],
+.card-glass [style*="color: rgba(27,42,74,.82"] {
+  color: #FFFFFF !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.95"],
+.card-glass [style*="color: rgba(27,42,74,.95"] {
+  color: #FFFFFF !important;
+}
+
+/* ── Badges inside dark cards – keep original colors ────────────────── */
+.card-glass .badge,
+.card-glass .badge-soft,
+.card-glass .badge-green,
+.card-glass .badge-red,
+.card-glass .badge-amber {
+  /* inherit existing badge colors, do NOT override */
+}
+
+/* ── Buttons inside dark cards – keep original colors ────────────────── */
+.card-glass .btn,
+.card-glass button {
+  /* inherit existing button colors, do NOT override */
+}
+
+/* ── Section headers in dark cards ──────────────────────────────────── */
+.card-glass .section-header h5 i {
+  color: #FFFFFF !important;
+}
+
+/* ── Attendance status badges inside dark cards ──────────────────────── */
+.card-glass .attendance-status-badge {
+  /* keep existing badge colors */
+}
+
+/* ── Profile detail rows inside dark cards ───────────────────────────── */
+.card-glass .profile-detail-label {
+  color: #D1D5DB !important;
+}
+
+.card-glass .profile-detail-value {
+  color: #FFFFFF !important;
+}
+
+/* ── Class cards, subject cards inside dark cards ────────────────────── */
+.card-glass .class-card .class-name,
+.card-glass .subject-card .subject-name {
+  color: #FFFFFF !important;
+}
+
+.card-glass .class-card .class-section,
+.card-glass .class-card .class-stat-label,
+.card-glass .subject-card .subject-code,
+.card-glass .subject-card .subject-stat-label {
+  color: #D1D5DB !important;
+}
+
+.card-glass .class-card .class-stat,
+.card-glass .subject-card .subject-stat {
+  color: #FFFFFF !important;
+}
+
+/* ── Empty state inside dark cards ───────────────────────────────────── */
+.card-glass .empty-state {
+  color: #D1D5DB !important;
+}
+
+.card-glass .empty-state i {
+  color: rgba(255,255,255,0.3) !important;
+}
+
+/* ── Modal title inside dark cards ───────────────────────────────────── */
+.card-glass .modal-title {
+  color: #FFFFFF !important;
+}
+
+/* ── Document rows inside dark cards ─────────────────────────────────── */
+.card-glass .document-row {
+  color: #FFFFFF !important;
+}
+
+/* ── Profile info grid inside dark cards ──────────────────────────────── */
+.card-glass .profile-info-item .info-label {
+  color: #D1D5DB !important;
+}
+
+.card-glass .profile-info-item .info-value {
+  color: #FFFFFF !important;
+}
+
+/* ── Login history inside dark cards ──────────────────────────────────── */
+.card-glass .login-history-item .login-detail {
+  color: #FFFFFF !important;
+}
+
+.card-glass .login-history-item .login-time {
+  color: #D1D5DB !important;
+}
+
+/* ── Welcome card inside dark cards ───────────────────────────────────── */
+.card-glass .welcome-greeting,
+.card-glass .welcome-sub,
+.card-glass .welcome-date-time,
+.card-glass .welcome-time {
+  color: #FFFFFF !important;
+}
+
+/* ── Staff stat cards inside dark cards ──────────────────────────────── */
+.card-glass .staff-stat-value {
+  color: #FFFFFF !important;
+}
+
+/* ── Profile KV inside dark cards ────────────────────────────────────── */
+.card-glass .profile-key {
+  color: #D1D5DB !important;
+}
+
+.card-glass .profile-value {
+  color: #FFFFFF !important;
+}
+
+/* ── Detail items inside dark cards ──────────────────────────────────── */
+.card-glass .detail-label {
+  color: #D1D5DB !important;
+}
+
+.card-glass .detail-value {
+  color: #FFFFFF !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   END GLOBAL TEXT COLOR FIX
+   ═══════════════════════════════════════════════════════════════════════ */
+
 
 .metric{
   font-size: 1.6rem;
