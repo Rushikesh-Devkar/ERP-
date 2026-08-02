@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Details - School ERP</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="./staff-dashboard.css" />
+<script src="./staff-api.js?v=2.1"></script>
+  <script src="./staff-common.js?v=2.1"></script>
+  <script src="./staff-header.js?v=2.1"></script>
+  <script src="./staff-dashboard.js?v=2.1"></script>
+</head>
+<body>
+  <div class="app-shell d-flex">
+    <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">
+      <div class="sidebar-brand">
+        <div class="brand-mark">🏫</div>
+        <div class="brand-text"><strong>School ERP</strong><span>Staff Portal</span></div>
+      </div>
+      <div class="px-2 pb-3">
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-soft rounded-pill" onclick="StaffCommon.sidebarToggle()" title="Collapse sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div class="d-none d-md-flex align-items-center ms-auto"><span class="badge rounded-pill bg-transparent border" style="border-color:rgba(255,255,255,.2);color:var(--muted);">Staff</span></div>
+        </div>
+      </div>
+      <div class="mx-2 mb-3 staff-profile-card">
+        <div class="d-flex align-items-center gap-3">
+          <div class="avatar"><i class="fa-solid fa-user fs-2" style="color:#fff;"></i></div>
+          <div class="flex-grow-1 min-width-0">
+            <div id="sidebarStaffName" class="fw-bold" style="font-size:1rem;">Staff Name</div>
+            <div id="sidebarStaffRole" class="text-muted" style="color:rgba(234,240,255,.65)!important;font-weight:700;">Subject Teacher</div>
+            <div id="sidebarStaffDept" class="text-muted" style="color:rgba(234,240,255,.65)!important;font-weight:700;font-size:.8rem;">Department</div>
+            <div class="mt-2 d-flex align-items-center gap-2"><span class="badge badge-green rounded-pill staff-status-badge">Active</span><span class="small" style="color:rgba(234,240,255,.65)!important;">Online</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
+        <a class="nav-link" href="./staff-dashboard-home.html" data-staff-nav="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+        <a class="nav-link active" href="./staff-my-classes.html" data-staff-nav="myClasses"><i class="fa-solid fa-chalkboard-user"></i><span>My Classes</span></a>
+        <a class="nav-link" href="./staff-my-subjects.html" data-staff-nav="mySubjects"><i class="fa-solid fa-book"></i><span>My Subjects</span></a>
+<a class="nav-link" href="./staff-take-attendance.html" data-staff-nav="attendance"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span></a>
+        <a class="nav-link" href="./staff-student-attendance.html" data-staff-nav="studentAttendance"><i class="fa-solid fa-users"></i><span>Student Attendance</span></a>
+        <a class="nav-link" href="./staff-leave-requests.html" data-staff-nav="leaveRequests"><i class="fa-solid fa-file-import"></i><span>Leave Requests</span></a>
+        <a class="nav-link" href="./staff-documents.html" data-staff-nav="documents"><i class="fa-solid fa-folder-open"></i><span>Documents</span></a>
+        <a class="nav-link" href="./staff-timetable.html" data-staff-nav="timetable"><i class="fa-solid fa-table"></i><span>Timetable</span></a>
+        <a class="nav-link" href="./staff-notifications.html" data-staff-nav="notifications"><i class="fa-solid fa-bell"></i><span>Notifications</span></a>
+        <a class="nav-link" href="./staff-profile.html" data-staff-nav="profile"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+        <a class="nav-link" href="./staff-settings.html" data-staff-nav="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+        <a class="nav-link mt-2" href="#" onclick="StaffCommon.logout()" data-staff-logout><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+      </div>
+    </nav>
+
+    <main class="main flex-fill">
+      <div class="topbar py-3">
+        <div class="container-fluid px-3 px-md-4">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex d-md-none"><button class="btn btn-soft rounded-pill" onclick="StaffCommon.sidebarToggle()"><i class="fa-solid fa-bars"></i></button></div>
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-2"><div class="fw-bold" style="color:rgba(27,42,74,.82);">Welcome,</div><div id="headerGreetingName" class="fw-extrabold" style="color:rgba(27,42,74,.95);">Staff</div></div>
+              <div class="d-flex align-items-center gap-3 flex-wrap"><span id="headerStaffRole" class="text-muted" style="color:rgba(27,42,74,.65)!important;font-weight:700;font-size:0.85rem;">Staff Member</span><span id="headerClock" class="text-muted" style="color:rgba(27,42,74,.65)!important;font-weight:700;font-size:0.85rem;"><i class="fa-regular fa-clock me-1"></i> loading...</span></div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <a href="./staff-notifications.html" class="btn btn-soft rounded-pill px-3"><i class="fa-solid fa-bell"></i><span class="ms-2 d-none d-sm-inline">Notifications</span></a>
+              <div class="dropdown">
+                <button class="btn btn-soft dropdown-toggle rounded-pill px-3" data-bs-toggle="dropdown"><i class="fa-solid fa-circle-user me-2"></i><span class="d-none d-md-inline" id="headerDropdownLabel">Staff</span></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="./staff-profile.html"><i class="fa-solid fa-user me-2"></i>My Profile</a></li>
+                  <li><a class="dropdown-item" href="./staff-settings.html"><i class="fa-solid fa-sliders me-2"></i>Settings</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="#" onclick="StaffCommon.logout()" data-staff-logout><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container-fluid">
+        <div class="main-inner">
+          <div class="p-3 p-md-4">
+            <!-- Header -->
+            <div class="page-title-area">
+              <div>
+                <h4 id="classDetailTitle"><i class="fa-solid fa-users me-2"></i>Class Details</h4>
+                <div class="page-subtitle" id="classDetailSub">Loading...</div>
+              </div>
+              <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-accent rounded-pill px-3" id="btnTakeAttendance">
+                  <i class="fa-solid fa-clipboard-check me-2"></i>Take Attendance
+                </button>
+                <button class="btn btn-soft rounded-pill px-3" onclick="openAddStudentsModal()">
+                  <i class="fa-solid fa-user-plus me-2"></i>Add Students
+                </button>
+              </div>
+            </div>
+
+            <!-- Class info cards -->
+            <div class="row g-3 mb-3" id="classInfoCards"></div>
+
+            <!-- Search & list -->
+            <div class="card-glass p-3" style="background:rgba(255,255,255,.72);">
+              <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                <h5 class="glass-title m-0"><i class="fa-solid fa-users me-2"></i>Students Roster</h5>
+                <div class="search-bar">
+                  <i class="fa-solid fa-search search-icon"></i>
+                  <input type="text" class="form-control" id="studentSearchInput" placeholder="Search students..." style="padding-left:36px;border-radius:100px;width:220px;" oninput="filterRoster()" />
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-modern align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Photo</th>
+                      <th>Student</th>
+                      <th>Roll</th>
+                      <th>Admission No</th>
+                      <th>Class</th>
+                      <th>Section</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTableBody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading students...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Search & Add Students Modal -->
+  <div class="modal fade staff-modal" id="addStudentsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-user-plus me-2"></i>Search &amp; Add Students</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Search by Name</label>
+              <input type="text" class="form-control" id="searchName" placeholder="Student name..." />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Admission No</label>
+              <input type="text" class="form-control" id="searchAdm" placeholder="e.g. ADM-108" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Roll No</label>
+              <input type="text" class="form-control" id="searchRoll" placeholder="e.g. 10" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Student ERP Email</label>
+              <input type="text" class="form-control" id="searchEmail" placeholder="student@school.edu" />
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <button class="btn btn-accent rounded-pill px-4" onclick="searchStudents()" id="btnSearchStudents">
+                <i class="fa-solid fa-magnifying-glass me-2"></i>Search
+              </button>
+            </div>
+          </div>
+          <div id="searchResultsArea" class="d-none">
+            <div class="fw-bold mb-2"><i class="fa-solid fa-list me-2"></i>Search Results</div>
+            <div class="table-responsive" style="max-height:300px;overflow-y:auto;">
+              <table class="table table-modern table-sm align-middle">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Student</th>
+                    <th>Roll</th>
+                    <th>Admission</th>
+                    <th>Section</th>
+                  </tr>
+                </thead>
+                <tbody id="searchResultsBody"></tbody>
+              </table>
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+              <button class="btn btn-success rounded-pill px-4" onclick="addSelectedStudents()" id="btnAddSelected">
+                <i class="fa-solid fa-check me-2"></i>Add Selected
+              </button>
+            </div>
+          </div>
+          <div id="searchEmptyArea" class="d-none text-center text-muted py-4">
+            <i class="fa-solid fa-user-slash fa-2x mb-2"></i>
+            <p style="font-weight:600;">No students found. Only already admitted ERP students can be added.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../script.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      if (typeof DashUI !== 'undefined' && DashUI.ensureRole) DashUI.ensureRole('staff');
+      StaffCommon.setActiveNav('myClasses');
+      StaffCommon.hydrateSidebarCollapse();
+      StaffHeader.init();
+
+      const params = new URLSearchParams(window.location.search);
+      const classId = params.get('classId');
+      let classDetail = null;
+      let students = [];
+      let searchResults = [];
+      let selectedStudentIds = new Set();
+      let addStudentsModal = null;
+
+      const esc = StaffCommon.esc;
+      const fmt = StaffCommon.formatDate;
+
+      function photoFallbackHtml() {
+        return '<div class="avatar avatar-sm rounded-circle d-inline-flex align-items-center justify-content-center" style="width:38px;height:38px;background:rgba(109,94,252,.12);color:rgba(109,94,252,.9);"><i class="fa-solid fa-user"></i></div>';
+      }
+
+      function photoHtml(photo, name) {
+        if (!photo) return photoFallbackHtml();
+        const src = photo.startsWith('http') ? photo : ('http://localhost:5000' + photo);
+        return '<img src="' + esc(src) + '" alt="' + esc(name) + '" class="rounded-circle" style="width:38px;height:38px;object-fit:cover;border:2px solid rgba(109,94,252,.25);" onerror="this.onerror=null;this.outerHTML=\'' + photoFallbackHtml() + '\';" />';
+      }
+
+      // ── Load class detail + students ───────────────────────────────
+      async function loadClass() {
+        if (!classId) {
+          document.getElementById('classDetailTitle').innerHTML = '<i class="fa-solid fa-triangle-exclamation me-2"></i>No class selected';
+          return;
+        }
+        try {
+          const data = await StaffAPI.getClassroomClassDetail(classId);
+          classDetail = data.teacherClass || data.classInfo || data;
+          renderInfoCards(data);
+          document.getElementById('classDetailTitle').textContent = (classDetail.className || 'Class') + ' - ' + (classDetail.section || '');
+          document.getElementById('classDetailSub').textContent = (classDetail.subject || 'General') + ' • ' + (classDetail.academicYear || '') + ' • ' + (classDetail.teacherName || '');
+          document.getElementById('btnTakeAttendance').onclick = () => {
+            window.location.href = 'staff-take-attendance.html?classId=' + encodeURIComponent(classId);
+          };
+          loadStudents();
+        } catch (e) {
+          const info = document.getElementById('classInfoCards');
+          if (info) info.innerHTML = '<div class="col-12"><div class="error-state"><i class="fa-solid fa-triangle-exclamation"></i><p>' + esc(e.message) + '</p></div></div>';
+          StaffCommon.showToast('Failed to load class', 'error');
+        }
+      }
+
+      function renderInfoCards(data) {
+        const info = document.getElementById('classInfoCards');
+        const c = data.teacherClass || data.classInfo || data;
+        const today = c.todayAttendance;
+        const markedToday = c.todayAttendanceMarked;
+        const cards = [
+          { label: 'Class', value: (c.className || '—') + ' - ' + (c.section || ''), icon: 'fa-chalkboard-user' },
+          { label: 'Subject', value: c.subject || '—', icon: 'fa-book' },
+          { label: 'Academic Year', value: c.academicYear || '—', icon: 'fa-calendar' },
+          { label: 'Teacher', value: c.teacherName || '—', icon: 'fa-user-tie' },
+          { label: 'Room / Period', value: (c.roomNumber || '—') + ' / ' + (c.period || '—'), icon: 'fa-door-open' },
+          { label: 'Total Students', value: students.length, icon: 'fa-users' },
+          { label: 'Attendance %', value: (c.attendancePct || 0) + '%', icon: 'fa-chart-line' },
+          { label: 'Present Today', value: markedToday ? (today ? today.present : 0) : 'Not marked', icon: 'fa-clipboard-check' },
+        ];
+        info.innerHTML = cards.map(k => `
+          <div class="col-6 col-md-3 col-xl-1-5">
+            <div class="p-3" style="background:rgba(255,255,255,.7);border:1px solid rgba(27,42,74,.08);border-radius:14px;height:100%;">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="fa-solid ${k.icon}" style="color:rgba(109,94,252,.9);"></i>
+                <div class="fw-bold" style="color:rgba(27,42,74,.55);font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;">${k.label}</div>
+              </div>
+              <div class="fw-extrabold" style="color:#1b2a4a;font-size:.95rem;">${esc(k.value)}</div>
+            </div>
+          </div>`).join('');
+      }
+
+      // ── Students ───────────────────────────────────────────────────
+      async function loadStudents() {
+        const tbody = document.getElementById('studentsTableBody');
+        try {
+          const data = await StaffAPI.getClassroomClassStudents(classId);
+          students = data.students || [];
+          renderStudents();
+        } catch (e) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-3">Failed: ' + esc(e.message) + '</td></tr>';
+        }
+      }
+
+function flattenStudent(s) {
+        // The backend populateTeacherClass() returns nested { studentId, student: { _id, name, ... } }
+        const st = s.student || s;
+        return {
+          _id: st._id || s._id || s.studentId || '',
+          name: st.name || s.name || s.studentName || st.userId?.name || s.userId?.name || '—',
+          rollNumber: st.rollNumber || st.rollNo || s.rollNumber || s.rollNo || '—',
+          admissionNumber: st.admissionNumber || s.admissionNumber || '—',
+          className: st.class || s.className || s.class || '—',
+          section: st.section || s.sectionName || s.section || '',
+          profilePhoto: st.profilePhoto || s.profilePhoto || st.userId?.profilePhoto || s.userId?.profilePhoto || '',
+        };
+      }
+
+      function renderStudents(list) {
+        const tbody = document.getElementById('studentsTableBody');
+        const arr = list || students;
+        if (!arr.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4"><i class="fa-solid fa-user-slash me-2"></i>No students added yet. Click "Add Students" to search ERP students.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = arr.map(s => {
+          const f = flattenStudent(s);
+          const name = f.name;
+          const roll = f.rollNumber;
+          const adm = f.admissionNumber;
+          const cls = f.className;
+          const sec = f.section;
+          return `
+          <tr>
+            <td>${photoHtml(f.profilePhoto, name)}</td>
+            <td>
+              <div class="fw-bold" style="color:#1b2a4a;">${esc(name)}</div>
+              <div class="small" style="color:rgba(27,42,74,.55);">${esc(adm)}</div>
+            </td>
+            <td>${roll}</td>
+            <td>${adm}</td>
+            <td>${esc(cls)}</td>
+            <td>${esc(sec)}</td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <a href="staff-student-details.html?studentId=${f._id}&classId=${encodeURIComponent(classId)}" class="btn btn-sm btn-soft rounded-pill" title="View Profile"><i class="fa-solid fa-eye"></i></a>
+                <button class="btn btn-sm btn-soft rounded-pill" title="Remove from class" onclick="removeStudent('${f._id}', '${esc(name).replace(/'/g, "\\'")}')"><i class="fa-solid fa-user-minus" style="color:#dc2626;"></i></button>
+                <button class="btn btn-sm btn-soft rounded-pill" title="Move to another class" onclick="openMoveModal('${f._id}', '${esc(name).replace(/'/g, "\\'")}')"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+      window.renderStudents = renderStudents;
+
+      function filterRoster() {
+        const q = (document.getElementById('studentSearchInput')?.value || '').toLowerCase();
+        if (!q) { renderStudents(students); return; }
+        const filtered = students.filter(s => {
+          const sStr = (((s.studentName || s.userId?.name || '') + ' ' + (s.rollNumber || s.rollNo || '') + ' ' + (s.admissionNumber || '')).toLowerCase());
+          return sStr.includes(q);
+        });
+        renderStudents(filtered);
+      }
+      window.filterRoster = filterRoster;
+
+      // ── Add Students ───────────────────────────────────────────────
+      function openAddStudentsModal() {
+        searchResults = [];
+        selectedStudentIds = new Set();
+        document.getElementById('searchResultsArea').classList.add('d-none');
+        document.getElementById('searchEmptyArea').classList.add('d-none');
+        if (addStudentsModal) addStudentsModal.show();
+      }
+      window.openAddStudentsModal = openAddStudentsModal;
+
+      async function searchStudents() {
+        const name = document.getElementById('searchName').value.trim();
+        const adm = document.getElementById('searchAdm').value.trim();
+        const roll = document.getElementById('searchRoll').value.trim();
+        const email = document.getElementById('searchEmail').value.trim();
+        const btn = document.getElementById('btnSearchStudents');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Searching...';
+        try {
+          const data = await StaffAPI.searchClassroomStudents({ name, admissionNumber: adm, rollNo: roll, email });
+          searchResults = data.students || [];
+          // Filter out already-added
+          const addedIds = new Set(students.map(s => String(s._id)));
+          searchResults = searchResults.filter(s => !addedIds.has(String(s._id)));
+          selectedStudentIds = new Set();
+          renderSearchResults();
+        } catch (e) {
+          StaffCommon.showToast('Search failed: ' + e.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-magnifying-glass me-2"></i>Search';
+        }
+      }
+      window.searchStudents = searchStudents;
+
+      function renderSearchResults() {
+        const area = document.getElementById('searchResultsArea');
+        const empty = document.getElementById('searchEmptyArea');
+        if (!searchResults.length) {
+          area.classList.add('d-none');
+          empty.classList.remove('d-none');
+          return;
+        }
+        area.classList.remove('d-none');
+        empty.classList.add('d-none');
+        document.getElementById('searchResultsBody').innerHTML = searchResults.map(s => {
+          const name = s.name || s.studentName || s.userId?.name || '—';
+          const adm = s.admissionNumber || '—';
+          const roll = s.rollNumber || s.rollNo || '—';
+          const sec = s.sectionName || s.section || '';
+          return `
+          <tr>
+            <td>
+              <input type="checkbox" class="form-check-input student-select" value="${s._id}" style="cursor:pointer;" onchange="toggleSelect('${s._id}', this.checked)" ${selectedStudentIds.has(String(s._id)) ? 'checked' : ''} />
+            </td>
+            <td>${photoHtml(s.profilePhoto, name)} ${esc(name)}</td>
+            <td>${roll}</td>
+            <td>${adm}</td>
+            <td>${esc(sec)}</td>
+          </tr>`;
+        }).join('');
+      }
+      window.renderSearchResults = renderSearchResults;
+
+      function toggleSelect(id, checked) {
+        if (checked) selectedStudentIds.add(String(id));
+        else selectedStudentIds.delete(String(id));
+      }
+      window.toggleSelect = toggleSelect;
+
+      async function addSelectedStudents() {
+        if (!selectedStudentIds.size) { StaffCommon.showToast('Select at least one student', 'warning'); return; }
+        const btn = document.getElementById('btnAddSelected');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Adding...';
+        try {
+          const res = await StaffAPI.addClassroomStudents(classId, [...selectedStudentIds]);
+          StaffCommon.showToast(res.message || 'Students added successfully', 'success');
+          if (addStudentsModal) addStudentsModal.hide();
+          loadClass();
+        } catch (e) {
+          StaffCommon.showToast('Failed: ' + e.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-check me-2"></i>Add Selected';
+        }
+      }
+      window.addSelectedStudents = addSelectedStudents;
+
+      // ── Remove / Move student ──────────────────────────────────────
+      async function removeStudent(studentId, name) {
+        if (!confirm('Remove ' + name + ' from this class?')) return;
+        try {
+          const res = await StaffAPI.removeClassroomStudent(classId, studentId);
+          StaffCommon.showToast(res.message || 'Student removed', 'success');
+          loadClass();
+        } catch (e) {
+          StaffCommon.showToast(e.message, 'error');
+        }
+      }
+      window.removeStudent = removeStudent;
+
+      // ── Move Student Modal ─────────────────────────────────────────
+      let movingStudentId = null;
+      function openMoveModal(studentId, name) {
+        movingStudentId = studentId;
+        const classes = (window.teachingClassesCache || []).filter(c => String(c._id) !== String(classId));
+        const opts = classes.length
+          ? classes.map(c => '<option value="' + c._id + '">' + esc(c.className + ' - ' + c.section + ' (' + (c.subject || 'General') + ')') + '</option>').join('')
+          : '<option value="">No other classes found</option>';
+        const html = '<div class="modal fade staff-modal" id="moveModal" tabindex="-1">' +
+          '<div class="modal-dialog modal-dialog-centered"><div class="modal-content">' +
+          '<div class="modal-header"><h5 class="modal-title"><i class="fa-solid fa-arrow-right-arrow-left me-2"></i>Move Student</h5>' +
+          '<button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>' +
+          '<div class="modal-body">' +
+          '<p class="mb-2">Move <strong>' + esc(name) + '</strong> to another class you teach:</p>' +
+          '<select class="form-select" id="moveTargetClass">' + opts + '</select>' +
+          '</div>' +
+          '<div class="modal-footer"><button type="button" class="btn btn-soft rounded-pill" data-bs-dismiss="modal">Cancel</button>' +
+          '<button type="button" class="btn btn-accent rounded-pill" onclick="doMoveStudent()"><i class="fa-solid fa-arrow-right me-1"></i>Move Student</button></div>' +
+          '</div></div></div>';
+        document.body.insertAdjacentHTML('beforeend', html);
+        const m = new bootstrap.Modal(document.getElementById('moveModal'));
+        m.show();
+        document.getElementById('moveModal').addEventListener('hidden.bs.modal', () => document.getElementById('moveModal').remove());
+      }
+      window.openMoveModal = openMoveModal;
+
+      async function doMoveStudent() {
+        const target = document.getElementById('moveTargetClass').value;
+        if (!target) { StaffCommon.showToast('Select a target class', 'warning'); return; }
+        try {
+          const res = await StaffAPI.moveClassroomStudent(classId, movingStudentId, target);
+          StaffCommon.showToast(res.message || 'Student moved', 'success');
+          bootstrap.Modal.getInstance(document.getElementById('moveModal'))?.hide();
+          loadClass();
+        } catch (e) {
+          StaffCommon.showToast(e.message, 'error');
+        }
+      }
+      window.doMoveStudent = doMoveStudent;
+
+      // ── Init ───────────────────────────────────────────────────────
+      document.addEventListener('DOMContentLoaded', async () => {
+        addStudentsModal = new bootstrap.Modal(document.getElementById('addStudentsModal'));
+        // Also cache all teaching classes for the move dropdown
+        try {
+          const data = await StaffAPI.getClassroomClasses();
+          window.teachingClassesCache = data.teachingClasses || [];
+        } catch (e) { /* ignore */ }
+        loadClass();
+      });
+    })();
+  </script>
+</body>
+</html>
+

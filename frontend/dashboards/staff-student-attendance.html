@@ -3,41 +3,346 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Attendance - School ERP</title>
+  <title>Attendance History - School ERP</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
   <link rel="stylesheet" href="./staff-dashboard.css" />
-  <script src="./staff-api.js?v=1.0"></script>
-  <script src="./staff-common.js?v=1.0"></script>
-  <script src="./staff-header.js?v=1.0"></script>
-  <script src="./staff-dashboard.js?v=1.0"></script>
+  <script src="./staff-api.js?v=2.1"></script>
+  <script src="./staff-common.js?v=2.1"></script>
+  <script src="./staff-header.js?v=2.1"></script>
+  <script src="./staff-dashboard.js?v=2.1"></script>
 </head>
 <body>
   <div class="app-shell d-flex">
-    <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">[sidebar]</nav>
-    <main class="main flex-fill">
-      <div class="topbar py-3">[header]</div>
-      <div class="container-fluid"><div class="main-inner"><div class="p-3 p-md-4">
-        <div class="page-title-area"><div><h4><i class="fa-solid fa-users me-2"></i>Student Attendance</h4><div class="page-subtitle">Mark and manage student attendance</div></div></div>
-        <div class="card-glass p-5 text-center">
-          <i class="fa-solid fa-users" style="font-size:3rem;color:rgba(255,255,255,.25);"></i>
-          <h5 class="glass-title mt-3">Student Attendance Module</h5>
-          <p class="text-muted mt-2" style="color:rgba(234,240,255,.65)!important;font-weight:600;">This module will be implemented in a future phase.</p>
-          <a href="./staff-dashboard-home.html" class="btn btn-accent rounded-pill mt-3"><i class="fa-solid fa-arrow-left me-2"></i>Back to Dashboard</a>
+    <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">
+      <div class="sidebar-brand">
+        <div class="brand-mark">🏫</div>
+        <div class="brand-text"><strong>School ERP</strong><span>Staff Portal</span></div>
+      </div>
+      <div class="px-2 pb-3">
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-soft rounded-pill" onclick="StaffCommon.sidebarToggle()" title="Collapse sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div class="d-none d-md-flex align-items-center ms-auto"><span class="badge rounded-pill bg-transparent border" style="border-color:rgba(255,255,255,.2);color:var(--muted);">Staff</span></div>
         </div>
-      </div></div></div>
+      </div>
+      <div class="mx-2 mb-3 staff-profile-card">
+        <div class="d-flex align-items-center gap-3">
+          <div class="avatar"><i class="fa-solid fa-user fs-2" style="color:#fff;"></i></div>
+          <div class="flex-grow-1 min-width-0">
+            <div id="sidebarStaffName" class="fw-bold" style="font-size:1rem;">Staff Name</div>
+            <div id="sidebarStaffRole" class="text-muted" style="color:rgba(234,240,255,.65)!important;font-weight:700;">Subject Teacher</div>
+            <div id="sidebarStaffDept" class="text-muted" style="color:rgba(234,240,255,.65)!important;font-weight:700;font-size:.8rem;">Department</div>
+            <div class="mt-2 d-flex align-items-center gap-2"><span class="badge badge-green rounded-pill staff-status-badge">Active</span><span class="small" style="color:rgba(234,240,255,.65)!important;">Online</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
+        <a class="nav-link" href="./staff-dashboard-home.html" data-staff-nav="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+        <a class="nav-link active" href="./staff-my-classes.html" data-staff-nav="myClasses"><i class="fa-solid fa-chalkboard-user"></i><span>My Classes</span></a>
+        <a class="nav-link" href="./staff-my-subjects.html" data-staff-nav="mySubjects"><i class="fa-solid fa-book"></i><span>My Subjects</span></a>
+<a class="nav-link" href="./staff-take-attendance.html" data-staff-nav="attendance"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span></a>
+        <a class="nav-link" href="./staff-student-attendance.html" data-staff-nav="studentAttendance"><i class="fa-solid fa-users"></i><span>Student Attendance</span></a>
+        <a class="nav-link" href="./staff-leave-requests.html" data-staff-nav="leaveRequests"><i class="fa-solid fa-file-import"></i><span>Leave Requests</span></a>
+        <a class="nav-link" href="./staff-documents.html" data-staff-nav="documents"><i class="fa-solid fa-folder-open"></i><span>Documents</span></a>
+        <a class="nav-link" href="./staff-timetable.html" data-staff-nav="timetable"><i class="fa-solid fa-table"></i><span>Timetable</span></a>
+        <a class="nav-link" href="./staff-notifications.html" data-staff-nav="notifications"><i class="fa-solid fa-bell"></i><span>Notifications</span></a>
+        <a class="nav-link" href="./staff-profile.html" data-staff-nav="profile"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+        <a class="nav-link" href="./staff-settings.html" data-staff-nav="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+        <a class="nav-link mt-2" href="#" onclick="StaffCommon.logout()" data-staff-logout><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+      </div>
+    </nav>
+
+    <main class="main flex-fill">
+      <div class="topbar py-3">
+        <div class="container-fluid px-3 px-md-4">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex d-md-none"><button class="btn btn-soft rounded-pill" onclick="StaffCommon.sidebarToggle()"><i class="fa-solid fa-bars"></i></button></div>
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-2"><div class="fw-bold" style="color:rgba(27,42,74,.82);">Welcome,</div><div id="headerGreetingName" class="fw-extrabold" style="color:rgba(27,42,74,.95);">Staff</div></div>
+              <div class="d-flex align-items-center gap-3 flex-wrap"><span id="headerStaffRole" class="text-muted" style="color:rgba(27,42,74,.65)!important;font-weight:700;font-size:0.85rem;">Staff Member</span><span id="headerClock" class="text-muted" style="color:rgba(27,42,74,.65)!important;font-weight:700;font-size:0.85rem;"><i class="fa-regular fa-clock me-1"></i> loading...</span></div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <a href="./staff-notifications.html" class="btn btn-soft rounded-pill px-3"><i class="fa-solid fa-bell"></i><span class="ms-2 d-none d-sm-inline">Notifications</span></a>
+              <div class="dropdown">
+                <button class="btn btn-soft dropdown-toggle rounded-pill px-3" data-bs-toggle="dropdown"><i class="fa-solid fa-circle-user me-2"></i><span class="d-none d-md-inline" id="headerDropdownLabel">Staff</span></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="./staff-profile.html"><i class="fa-solid fa-user me-2"></i>My Profile</a></li>
+                  <li><a class="dropdown-item" href="./staff-settings.html"><i class="fa-solid fa-sliders me-2"></i>Settings</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="#" onclick="StaffCommon.logout()" data-staff-logout><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container-fluid">
+        <div class="main-inner">
+          <div class="p-3 p-md-4">
+            <div class="page-title-area">
+              <div>
+                <h4><i class="fa-solid fa-clock-rotate-left me-2"></i>Attendance History</h4>
+                <div class="page-subtitle">View and search attendance records for your teaching classes</div>
+              </div>
+              <div class="d-flex gap-2 flex-wrap">
+                <a href="staff-my-classes.html" class="btn btn-soft rounded-pill px-3"><i class="fa-solid fa-arrow-left me-2"></i>Back to Classes</a>
+                <button class="btn btn-accent rounded-pill px-3" onclick="loadData()"><i class="fa-solid fa-rotate me-2"></i>Refresh</button>
+              </div>
+            </div>
+
+            <!-- Statistics Summary -->
+            <div class="row g-3 mb-3" id="historyStats">
+              <div class="col-6 col-md-3">
+                <div class="p-3" style="background:rgba(255,255,255,.7);border:1px solid rgba(27,42,74,.08);border-radius:14px;height:100%;">
+                  <div class="fw-bold" style="color:rgba(27,42,74,.55);font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;">Total Marked Days</div>
+                  <div class="fw-extrabold fs-4" style="color:#1b2a4a;" id="statTotalMarked">—</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="p-3" style="background:rgba(255,255,255,.7);border:1px solid rgba(27,42,74,.08);border-radius:14px;height:100%;">
+                  <div class="fw-bold" style="color:rgba(27,42,74,.55);font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;">Total Entries</div>
+                  <div class="fw-extrabold fs-4" style="color:#1b2a4a;" id="statTotalEntries">—</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="p-3" style="background:rgba(255,255,255,.7);border:1px solid rgba(27,42,74,.08);border-radius:14px;height:100%;">
+                  <div class="fw-bold" style="color:rgba(27,42,74,.55);font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;">Total Present</div>
+                  <div class="fw-extrabold fs-4" id="statTotalPresent" style="color:#16a34a;">—</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="p-3" style="background:rgba(255,255,255,.7);border:1px solid rgba(27,42,74,.08);border-radius:14px;height:100%;">
+                  <div class="fw-bold" style="color:rgba(27,42,74,.55);font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;">Overall Attendance %</div>
+                  <div class="fw-extrabold fs-4" id="statOverallPct" style="color:#6d5efc;">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card-glass p-3 mb-3" style="background:rgba(255,255,255,.72);">
+              <div class="row g-2 align-items-end">
+                <div class="col-md-2">
+                  <label class="form-label fw-bold small">Class</label>
+                  <select class="form-select filter-select" id="filterClass">
+                    <option value="">All Classes</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-bold small">Date</label>
+                  <input type="date" class="form-control filter-select" id="filterDate" />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-bold small">From</label>
+                  <input type="date" class="form-control filter-select" id="filterFrom" />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-bold small">To</label>
+                  <input type="date" class="form-control filter-select" id="filterTo" />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-bold small">Subject</label>
+                  <input type="text" class="form-control filter-select" id="filterSubject" placeholder="e.g. Mathematics" />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-bold small">Student</label>
+                  <input type="text" class="form-control filter-select" id="filterStudent" placeholder="Name or Roll No" />
+                </div>
+                <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+                  <button class="btn btn-sm btn-soft rounded-pill" onclick="clearFilters()"><i class="fa-solid fa-rotate-left me-1"></i>Clear Filters</button>
+                  <button class="btn btn-sm btn-accent rounded-pill" onclick="loadData(1)"><i class="fa-solid fa-search me-1"></i>Search</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Records Table -->
+            <div class="card-glass p-3" style="background:rgba(255,255,255,.72);">
+              <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                <h5 class="glass-title m-0"><i class="fa-solid fa-list me-2"></i>Attendance Records</h5>
+                <span class="badge badge-soft rounded-pill" id="totalRecordsBadge">0 records</span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-modern align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Class</th>
+                      <th>Section</th>
+                      <th>Subject</th>
+                      <th>Teacher</th>
+                      <th>Total</th>
+                      <th>Present</th>
+                      <th>Absent</th>
+                      <th>Late</th>
+                      <th>Leave</th>
+                      <th>Half Day</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTableBody">
+                    <tr><td colspan="12" class="text-center text-muted py-4"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading attendance history...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Pagination -->
+              <div class="d-flex align-items-center justify-content-between mt-3 flex-wrap gap-2">
+                <div class="small text-muted fw-bold" id="paginationInfo">Page 1 of 1</div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-sm btn-soft rounded-pill" id="prevPageBtn" onclick="goToPage(currentPage - 1)" disabled><i class="fa-solid fa-chevron-left me-1"></i>Previous</button>
+                  <button class="btn btn-sm btn-soft rounded-pill" id="nextPageBtn" onclick="goToPage(currentPage + 1)" disabled>Next<i class="fa-solid fa-chevron-right ms-1"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../script.js"></script>
   <script>
     (function() {
+      'use strict';
+      if (typeof DashUI !== 'undefined' && DashUI.ensureRole) DashUI.ensureRole('staff');
       StaffCommon.setActiveNav('studentAttendance');
       StaffCommon.hydrateSidebarCollapse();
       StaffHeader.init();
+
+      const esc = StaffCommon.esc;
+      const fmtDate = StaffCommon.formatDate;
+      let currentPage = 1;
+      let totalPages = 1;
+      let teachingClasses = [];
+
+// ── Load teaching classes for filter dropdown ────────────────
+      async function loadClassFilter() {
+        try {
+          const data = await StaffAPI.getClassroomClasses();
+          teachingClasses = data.teachingClasses || [];
+          const sel = document.getElementById('filterClass');
+          sel.innerHTML = '<option value="">All Classes</option>' +
+            teachingClasses.map(c => '<option value="' + c._id + '">' + esc(c.className + ' - ' + c.section + ' (' + (c.subject || 'General') + ')') + '</option>').join('');
+
+          // Pre-select class if classId is in URL
+          const urlParams = new URLSearchParams(window.location.search);
+          const classId = urlParams.get('classId');
+          if (classId && sel) {
+            sel.value = classId;
+          }
+        } catch (e) {
+          console.warn('Failed to load classes for filter:', e);
+        }
+      }
+
+      // ── Load attendance history ──────────────────────────────────
+      async function loadData(page) {
+        currentPage = page || 1;
+        const tbody = document.getElementById('historyTableBody');
+        tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-4"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</td></tr>';
+
+        const params = { page: currentPage, limit: 20 };
+        const teacherClassId = document.getElementById('filterClass').value;
+        const date = document.getElementById('filterDate').value;
+        const from = document.getElementById('filterFrom').value;
+        const to = document.getElementById('filterTo').value;
+        const subject = document.getElementById('filterSubject').value.trim();
+        const student = document.getElementById('filterStudent').value.trim();
+
+        if (teacherClassId) params.teacherClassId = teacherClassId;
+        if (date) params.date = date;
+        if (from) params.from = from;
+        if (to) params.to = to;
+        if (subject) params.subject = subject;
+        if (student) params.student = student;
+
+        try {
+          const data = await StaffAPI.getClassroomAttendanceHistory(params);
+          totalPages = data.totalPages || 1;
+          document.getElementById('totalRecordsBadge').textContent = (data.total || 0) + ' records';
+          document.getElementById('paginationInfo').textContent = 'Page ' + (data.page || 1) + ' of ' + (totalPages || 1);
+
+          // Stats
+          const stats = data.stats || {};
+          document.getElementById('statTotalMarked').textContent = stats.totalMarked || 0;
+          document.getElementById('statTotalEntries').textContent = stats.totalEntries || 0;
+          document.getElementById('statTotalPresent').textContent = stats.totalPresent || 0;
+          document.getElementById('statOverallPct').textContent = (stats.overallPct || 0) + '%';
+
+          // Pagination buttons
+          document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+          document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
+
+          const items = data.items || [];
+          if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-4"><i class="fa-solid fa-clock-rotate-left me-2"></i>No attendance records found</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = items.map(r => {
+            const d = r.date ? fmtDate(r.date) : '—';
+            const cls = esc(r.class || '—');
+            const sec = esc(r.section || '—');
+            const sub = esc(r.subject || '—');
+            const teacher = esc(r.teacherName || '—');
+            return '<tr>' +
+              '<td class="fw-bold" style="color:#1b2a4a;">' + d + '</td>' +
+              '<td>' + cls + '</td>' +
+              '<td>' + sec + '</td>' +
+              '<td>' + sub + '</td>' +
+              '<td class="text-muted">' + teacher + '</td>' +
+              '<td class="fw-bold">' + (r.totalStudents || 0) + '</td>' +
+              '<td style="color:#16a34a;font-weight:700;">' + (r.present || 0) + '</td>' +
+              '<td style="color:#dc2626;font-weight:700;">' + (r.absent || 0) + '</td>' +
+              '<td style="color:#b45309;font-weight:700;">' + (r.late || 0) + '</td>' +
+              '<td style="color:#6d5efc;font-weight:700;">' + (r.leave || 0) + '</td>' +
+              '<td style="color:#0e9fd8;font-weight:700;">' + (r.halfDay || 0) + '</td>' +
+              '<td>' +
+              '<div class="d-flex gap-1">' +
+              '<button class="btn btn-sm btn-soft rounded-pill" title="View Details" onclick="viewDetails(\'' + r._id + '\')"><i class="fa-solid fa-eye"></i></button>' +
+              '</div>' +
+              '</td>' +
+              '</tr>';
+          }).join('');
+        } catch (e) {
+          tbody.innerHTML = '<tr><td colspan="12" class="text-center text-danger py-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>' + esc(e.message) + '</td></tr>';
+        }
+      }
+      window.loadData = loadData;
+
+      function goToPage(page) {
+        if (page < 1 || page > totalPages) return;
+        loadData(page);
+      }
+      window.goToPage = goToPage;
+
+      function clearFilters() {
+        document.getElementById('filterClass').value = '';
+        document.getElementById('filterDate').value = '';
+        document.getElementById('filterFrom').value = '';
+        document.getElementById('filterTo').value = '';
+        document.getElementById('filterSubject').value = '';
+        document.getElementById('filterStudent').value = '';
+        loadData(1);
+      }
+      window.clearFilters = clearFilters;
+
+      // ── View Details (show student list for that attendance record) ──
+      function viewDetails(attendanceId) {
+        const items = document.querySelectorAll('#historyTableBody tr');
+        // We'll show a modal with the student list
+        // For now, navigate to a class's attendance page
+        StaffCommon.showToast('Attendance ID: ' + attendanceId, 'info');
+      }
+      window.viewDetails = viewDetails;
+
+      // ── Init ─────────────────────────────────────────────────────
+      document.addEventListener('DOMContentLoaded', async () => {
+        await loadClassFilter();
+        loadData(1);
+      });
     })();
   </script>
 </body>
 </html>
-

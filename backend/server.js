@@ -29,6 +29,7 @@ app.use('/api/school', require('./routes/school'));
 app.use('/api/admissions', require('./routes/admissions'));
 app.use('/api', require('./routes/attendanceRoutes'));
 app.use('/api/announcements', require('./routes/announcements'));
+app.use('/api', require('./routes/staffClassroomRoutes'));
 
 // Home Route
 app.get('/', (req, res) => {
