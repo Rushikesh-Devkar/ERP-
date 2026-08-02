@@ -281,6 +281,194 @@
     });
   }
 
+  // ═══════════════════════════════════════════════════════════════════
+  // TEACHER CLASSROOM & STUDENT ATTENDANCE MODULE
+  // All endpoints below are backed by backend/routes/staffClassroomRoutes.js
+  // ═══════════════════════════════════════════════════════════════════
+
+  /**
+   * Fetch My Classes (assigned + teaching classes)
+   * GET /staff/classroom/my-classes
+   */
+  async function getClassroomClasses() {
+    return apiCall('/staff/classroom/my-classes');
+  }
+
+  /**
+   * Create a teaching class
+   * POST /staff/classroom/classes
+   */
+  async function createClassroomClass(data) {
+    return apiCall('/staff/classroom/classes', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  /**
+   * Update a teaching class
+   * PUT /staff/classroom/classes/:id
+   */
+  async function updateClassroomClass(id, data) {
+    return apiCall(`/staff/classroom/classes/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  /**
+   * Archive a teaching class
+   * DELETE /staff/classroom/classes/:id
+   */
+  async function archiveClassroomClass(id) {
+    return apiCall(`/staff/classroom/classes/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  /**
+   * Get class detail + recent attendance
+   * GET /staff/classroom/classes/:id
+   */
+  async function getClassroomClassDetail(id) {
+    return apiCall(`/staff/classroom/classes/${id}`);
+  }
+
+  /**
+   * Get students of a teaching class
+   * GET /staff/classroom/classes/:id/students
+   */
+  async function getClassroomClassStudents(id) {
+    return apiCall(`/staff/classroom/classes/${id}/students`);
+  }
+
+  /**
+   * Search ERP students (already admitted by admin)
+   * GET /staff/classroom/search-students?q=&admissionNumber=&rollNo=&email=&name=
+   */
+  async function searchClassroomStudents(params) {
+    const q = new URLSearchParams(params || {}).toString();
+    return apiCall(`/staff/classroom/search-students${q ? '?' + q : ''}`);
+  }
+
+  /**
+   * Add students to a teaching class
+   * POST /staff/classroom/classes/:id/students
+   */
+  async function addClassroomStudents(id, studentIds) {
+    return apiCall(`/staff/classroom/classes/${id}/students`, {
+      method: 'POST',
+      body: JSON.stringify({ studentIds }),
+    });
+  }
+
+  /**
+   * Remove a student from a teaching class
+   * DELETE /staff/classroom/classes/:id/students/:studentId
+   */
+  async function removeClassroomStudent(id, studentId) {
+    return apiCall(`/staff/classroom/classes/${id}/students/${studentId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  /**
+   * Move a student to another teaching class (same teacher)
+   * POST /staff/classroom/classes/:id/students/:studentId/move
+   */
+  async function moveClassroomStudent(id, studentId, targetClassId) {
+    return apiCall(`/staff/classroom/classes/${id}/students/${studentId}/move`, {
+      method: 'POST',
+      body: JSON.stringify({ targetClassId }),
+    });
+  }
+
+  /**
+   * Get existing attendance for a date (or check if marked)
+   * GET /staff/classroom/classes/:id/attendance?date=YYYY-MM-DD
+   */
+  async function getClassroomAttendanceForDate(id, params) {
+    const q = new URLSearchParams(params || {}).toString();
+    return apiCall(`/staff/classroom/classes/${id}/attendance${q ? '?' + q : ''}`);
+  }
+
+  /**
+   * Save / Update attendance
+   * POST /staff/classroom/classes/:id/attendance
+   */
+  async function saveClassroomAttendance(id, data) {
+    return apiCall(`/staff/classroom/classes/${id}/attendance`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  /**
+   * Attendance history (teacher scope)
+   * GET /staff/classroom/attendance/history
+   */
+  async function getClassroomAttendanceHistory(params) {
+    const q = new URLSearchParams(params || {}).toString();
+    return apiCall(`/staff/classroom/attendance/history${q ? '?' + q : ''}`);
+  }
+
+  /**
+   * Attendance statistics / monthly summary
+   * GET /staff/classroom/attendance/stats
+   */
+  async function getClassroomAttendanceStats(params) {
+    const q = new URLSearchParams(params || {}).toString();
+    return apiCall(`/staff/classroom/attendance/stats${q ? '?' + q : ''}`);
+  }
+
+  /**
+   * Get full student profile for teacher view
+   * GET /staff/classroom/students/:studentId
+   */
+  async function getClassroomStudentProfile(studentId) {
+    return apiCall(`/staff/classroom/students/${studentId}`);
+  }
+
+  // ── Admin monitoring endpoints ────────────────────────────────────
+  /**
+   * GET /admin/classroom/overview
+   */
+  async function getAdminClassroomOverview() {
+    return apiCall('/admin/classroom/overview');
+  }
+
+  /**
+   * GET /admin/classroom/classes
+   */
+  async function getAdminClassroomClasses(params) {
+    const q = new URLSearchParams(params || {}).toString();
+    return apiCall(`/admin/classroom/classes${q ? '?' + q : ''}`);
+  }
+
+  /**
+   * GET /admin/classroom/attendance
+   */
+  async function getAdminClassroomAttendance(params) {
+    const q = new URLSearchParams(params || {}).toString();
+    return apiCall(`/admin/classroom/attendance${q ? '?' + q : ''}`);
+  }
+
+  /**
+   * GET /admin/classroom/attendance/export (CSV)
+   */
+  async function exportAdminClassroomAttendance(params) {
+    const q = new URLSearchParams(params || {}).toString();
+    const token = getToken();
+    const res = await fetch(`${API_BASE}/admin/classroom/attendance/export${q ? '?' + q : ''}`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => 'Export failed');
+      throw new Error(text);
+    }
+    return res.text();
+  }
+
   // Expose globally
   window.StaffAPI = {
     apiCall,
@@ -303,6 +491,27 @@
     getSchoolInfo,
     markNotificationRead,
     markAllNotificationsRead,
+    // Classroom & attendance module
+    getClassroomClasses,
+    createClassroomClass,
+    updateClassroomClass,
+    archiveClassroomClass,
+    getClassroomClassDetail,
+    getClassroomClassStudents,
+    searchClassroomStudents,
+    addClassroomStudents,
+    removeClassroomStudent,
+    moveClassroomStudent,
+    getClassroomAttendanceForDate,
+    saveClassroomAttendance,
+    getClassroomAttendanceHistory,
+    getClassroomAttendanceStats,
+    getClassroomStudentProfile,
+    getAdminClassroomOverview,
+    getAdminClassroomClasses,
+    getAdminClassroomAttendance,
+    exportAdminClassroomAttendance,
+    // Core
     getToken,
     getUser,
     logout: forceLogout,

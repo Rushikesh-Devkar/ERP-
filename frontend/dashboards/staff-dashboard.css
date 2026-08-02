@@ -1366,3 +1366,104 @@
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   TEXT COLOR FIX – Staff Dashboard Dark Card Readability
+   Targets text inside .card-glass (dark blue cards) on staff pages.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Card headings / titles ──────────────────────────────────────── */
+.card-glass h1, .card-glass h2, .card-glass h3,
+.card-glass h4, .card-glass h5, .card-glass h6,
+.card-glass .card-title,
+.card-glass .glass-title,
+.card-glass .section-header h5 {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+/* ── Table headers inside dark cards ──────────────────────────────── */
+.card-glass .table thead th,
+.card-glass .table-modern thead th {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+/* ── Table content inside dark cards ──────────────────────────────── */
+.card-glass .table td,
+.card-glass .table-modern td {
+  color: rgba(255,255,255,0.92) !important;
+}
+
+/* ── Statistics / metric values inside dark cards ──────────────────── */
+.card-glass .stat-value,
+.card-glass .stat-number,
+.card-glass .fw-extrabold:not(.badge):not(.btn):not(.nav-link):not(.dropdown-item) {
+  color: #FFFFFF !important;
+}
+
+/* ── Secondary / muted text inside dark cards ─────────────────────── */
+.card-glass .text-muted,
+.card-glass .stat-label,
+.card-glass .small.text-muted {
+  color: #D1D5DB !important;
+}
+
+/* ── Labels inside dark cards ─────────────────────────────────────── */
+.card-glass label,
+.card-glass .form-label {
+  color: #FFFFFF !important;
+}
+
+/* ── Inline style overrides for common dark text colors ──────────────── */
+.card-glass [style*="color:#1b2a4a"],
+.card-glass [style*="color: #1b2a4a"],
+.card-glass [style*="color:rgba(27,42,74"],
+.card-glass [style*="color: rgba(27,42,74"] {
+  color: #FFFFFF !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.65"],
+.card-glass [style*="color: rgba(27,42,74,.65"] {
+  color: #D1D5DB !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.55"],
+.card-glass [style*="color: rgba(27,42,74,.55"] {
+  color: #D1D5DB !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.6"],
+.card-glass [style*="color: rgba(27,42,74,.6"] {
+  color: #D1D5DB !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.7"],
+.card-glass [style*="color: rgba(27,42,74,.7"] {
+  color: #FFFFFF !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.82"],
+.card-glass [style*="color: rgba(27,42,74,.82"] {
+  color: #FFFFFF !important;
+}
+
+.card-glass [style*="color:rgba(27,42,74,.95"],
+.card-glass [style*="color: rgba(27,42,74,.95"] {
+  color: #FFFFFF !important;
+}
+
+/* ── Badges inside dark cards – keep original colors ────────────────── */
+.card-glass .badge,
+.card-glass .badge-soft,
+.card-glass .badge-green,
+.card-glass .badge-red,
+.card-glass .badge-amber {
+  /* inherit existing badge colors */
+}
+
+/* ── Buttons inside dark cards – keep original colors ────────────────── */
+.card-glass .btn,
+.card-glass button {
+  /* inherit existing button colors */
+}
+
