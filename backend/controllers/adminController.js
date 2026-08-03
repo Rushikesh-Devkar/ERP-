@@ -1,8 +1,33 @@
 // Admin Controller - Admin dashboard features
+const path = require('path');
+const fs = require('fs');
+const mongoose = require('mongoose');
+
 const User = require('../models/User');
 const Student = require('../models/Student');
 const Staff = require('../models/Staff');
 const Fees = require('../models/Fees');
+const FeeRecord = require('../models/FeeRecord');
+const Payment = require('../models/Payment');
+const Attendance = require('../models/Attendance');
+const StudentAttendance = require('../models/StudentAttendance');
+const AttendanceLog = require('../models/AttendanceLog');
+const AttendanceCorrection = require('../models/AttendanceCorrection');
+const LeaveRequest = require('../models/LeaveRequest');
+const LeaveHistory = require('../models/LeaveHistory');
+const LeaveApprovals = require('../models/LeaveApprovals');
+const StudentLeaveRecords = require('../models/StudentLeaveRecords');
+const StudentResults = require('../models/StudentResults');
+const ResultDocuments = require('../models/ResultDocuments');
+const ResultUploads = require('../models/ResultUploads');
+const UploadHistory = require('../models/UploadHistory');
+const DocumentRequest = require('../models/DocumentRequest');
+const Notification = require('../models/Notification');
+const StudentRemark = require('../models/StudentRemark');
+const TeacherClass = require('../models/TeacherClass');
+const Marks = require('../models/Marks');
+const AdmissionApplication = require('../models/AdmissionApplication');
+const AuditLog = require('../models/AuditLog');
 
 const TEACHER_CATEGORIES = [
   'teacher',
@@ -314,17 +339,165 @@ exports.updateStudent = async (req, res) => {
   }
 };
 
-// Delete student
+// Delete student - permanently removes the student and every related record
+// NOTE: Uses sequential (non-transactional) operations because the deployed
+// MongoDB instance is a standalone server. Transactions require a replica set.
 exports.deleteStudent = async (req, res) => {
+  const { id } = req.params;
+  const reason = cleanString(req.body && req.body.reason);
+
+  // Validate that the id is a valid ObjectId before querying.
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: 'Invalid student ID' });
+  }
+
   try {
-    const { id } = req.params;
-    const student = await Student.findById(id);
+    const student = await Student.findById(id).populate('userId', 'name email');
+
     if (!student) return res.status(404).json({ message: 'Student not found' });
-    await Fees.deleteMany({ studentId: student._id });
-    if (student.userId) await User.findByIdAndDelete(student.userId);
-    await Student.findByIdAndDelete(id);
-    res.json({ message: 'Student and associated records deleted successfully' });
+
+    const studentId = student._id;
+    const studentName = student.userId?.name || '';
+    const admissionNumber = student.admissionNumber || student.rollNo || '';
+    const className = student.class || '';
+    const sectionName = student.section || student.sectionId?.name || '';
+
+    // Resolve who is performing the deletion (admin).
+    const adminUserId = req.user?.userId || req.user?._id || null;
+    let adminName = req.user?.name || '';
+    let adminEmail = '';
+    if (adminUserId) {
+      const adminUser = await User.findById(adminUserId).select('name email').lean();
+      if (adminUser) {
+        adminName = adminUser.name || adminName;
+        adminEmail = adminUser.email || '';
+      }
+    }
+
+    // ── 1. Create an audit log entry BEFORE deletion ──────────────────────
+    await AuditLog.create({
+      action: 'delete_student',
+      studentId,
+      studentName,
+      admissionNumber,
+      rollNo: student.rollNo || '',
+      className,
+      sectionName,
+      deletedByUserId: adminUserId,
+      deletedByName: adminName,
+      deletedByEmail: adminEmail,
+      reason,
+      deletedAt: new Date(),
+    });
+
+    // ── 2. Delete all related records ─────────────────────────────────────
+    // Fees & fee records & payments
+    const feeRecords = await FeeRecord.find({ studentId }).select('_id').lean();
+    const feeRecordIds = feeRecords.map((r) => r._id);
+    const fees = await Fees.findOne({ studentId }).select('_id').lean();
+    if (fees) feeRecordIds.push(fees._id);
+
+    await Payment.deleteMany({ feeRecordId: { $in: feeRecordIds } });
+    await FeeRecord.deleteMany({ studentId });
+    await Fees.deleteMany({ studentId });
+
+    // Attendance (entries arrays) - remove studentId from entries
+    await Attendance.updateMany(
+      { 'entries.studentId': studentId },
+      { $pull: { entries: { studentId } } }
+    );
+    await StudentAttendance.updateMany(
+      { 'entries.studentId': studentId },
+      { $pull: { entries: { studentId } } }
+    );
+
+    // Attendance logs & corrections
+    await AttendanceLog.deleteMany({ studentId });
+    await AttendanceCorrection.deleteMany({ entryStudentId: studentId });
+
+    // Leave requests, history, approvals, and leave records
+    const leaveRequests = await LeaveRequest.find({ studentId }).select('_id').lean();
+    const leaveRequestIds = leaveRequests.map((l) => l._id);
+    await LeaveHistory.deleteMany({ leaveRequestId: { $in: leaveRequestIds } });
+    await LeaveApprovals.deleteMany({ leaveRequestId: { $in: leaveRequestIds } });
+    await LeaveRequest.deleteMany({ studentId });
+    await StudentLeaveRecords.deleteMany({ studentId });
+
+    // Result records & documents
+    const studentResults = await StudentResults.find({ studentId }).select('_id').lean();
+    const studentResultIds = studentResults.map((r) => r._id);
+    await ResultDocuments.deleteMany({ studentId });
+    await ResultDocuments.deleteMany({ studentResultId: { $in: studentResultIds } });
+    await UploadHistory.deleteMany({ studentResultId: { $in: studentResultIds } });
+    await StudentResults.deleteMany({ studentId });
+
+    // Result uploads - remove studentId from parsedFiles arrays
+    await ResultUploads.updateMany(
+      { 'parsedFiles.studentId': studentId },
+      { $pull: { parsedFiles: { studentId } } }
+    );
+
+    // Document requests
+    await DocumentRequest.deleteMany({ studentId });
+
+    // Marks - remove studentId from entries arrays
+    await Marks.updateMany(
+      { 'entries.studentId': studentId },
+      { $pull: { entries: { studentId } } }
+    );
+
+    // Student remarks
+    await StudentRemark.deleteMany({ studentId });
+
+    // Notifications (for the student's user account)
+    if (student.userId) {
+      await Notification.deleteMany({ userId: student.userId._id });
+    }
+
+    // Teacher class roster - remove student from all teacher classes
+    await TeacherClass.updateMany(
+      { 'students.studentId': studentId },
+      { $pull: { students: { studentId } } }
+    );
+
+    // Admission applications linked to this student
+    const admissionDocs = await AdmissionApplication.find({ studentId }).select('application_no').lean();
+    await AdmissionApplication.deleteMany({ studentId });
+
+    // ── 3. Delete the ERP login account (User) ────────────────────────────
+    if (student.userId) {
+      await User.findByIdAndDelete(student.userId._id);
+    }
+
+    // ── 4. Delete the Student profile ─────────────────────────────────────
+    await Student.findByIdAndDelete(studentId);
+
+    // ── 5. Remove locally stored files (best-effort, after DB deletes) ────
+    // Admission documents are stored under uploads/admissions/ADM-<app_no>/
+    const removedDirs = [];
+    for (const ad of admissionDocs) {
+      if (ad && ad.application_no) {
+        const dir = path.join(__dirname, '../../uploads/admissions', ad.application_no);
+        try {
+          if (fs.existsSync(dir)) {
+            fs.rmSync(dir, { recursive: true, force: true });
+            removedDirs.push(ad.application_no);
+          }
+        } catch (e) {
+          console.warn(`[deleteStudent] Could not remove upload dir ${dir}:`, e.message);
+        }
+      }
+    }
+
+    res.json({
+      message: 'Student deleted successfully',
+      studentId: studentId.toString(),
+      name: studentName,
+      admissionNumber,
+      removedFiles: removedDirs,
+    });
   } catch (error) {
+    console.error('[deleteStudent] Error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };

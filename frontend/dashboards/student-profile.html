@@ -89,6 +89,144 @@
     </main>
   </div>
 
+<!-- Edit Student Modal -->
+  <div class="modal fade" id="editStudentModal" tabindex="-1" aria-labelledby="editStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius:16px;border:none;overflow:hidden">
+        <div class="modal-header" style="background:linear-gradient(135deg,rgba(109,94,252,.10),rgba(33,212,253,.08));border-bottom:1px solid rgba(27,42,74,.1)">
+          <h5 class="modal-title fw-bold" id="editStudentModalLabel" style="color:rgba(27,42,74,.9)">
+            <i class="fa-solid fa-pen-to-square me-2"></i>Edit Student
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="editStudentForm" class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-bold small mb-1" style="color:rgba(27,42,74,.65)">Full Name</label>
+              <input type="text" class="form-control" id="editName" style="border-radius:10px" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-bold small mb-1" style="color:rgba(27,42,74,.65)">Email</label>
+              <input type="email" class="form-control" id="editEmail" style="border-radius:10px" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-bold small mb-1" style="color:rgba(27,42,74,.65)">Class</label>
+              <input type="text" class="form-control" id="editClass" style="border-radius:10px" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-bold small mb-1" style="color:rgba(27,42,74,.65)">Roll Number</label>
+              <input type="text" class="form-control" id="editRollNo" style="border-radius:10px" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-bold small mb-1" style="color:rgba(27,42,74,.65)">Parent Name</label>
+              <input type="text" class="form-control" id="editParentName" style="border-radius:10px" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-bold small mb-1" style="color:rgba(27,42,74,.65)">Section</label>
+              <input type="text" class="form-control" id="editSection" style="border-radius:10px" />
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2 mt-2">
+              <button type="button" class="btn btn-soft rounded-pill" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-2"></i>Cancel</button>
+              <button type="submit" class="btn btn-accent rounded-pill px-4" id="saveEditBtn"><i class="fa-solid fa-check me-2"></i>Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Success Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1080">
+    <div id="editSuccessToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-bold"><i class="fa-solid fa-circle-check me-2"></i>Student updated successfully.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Student Confirmation Modal -->
+  <div class="modal fade" id="deleteStudentModal" tabindex="-1" aria-labelledby="deleteStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius:16px;border:none;overflow:hidden">
+        <div class="modal-header" style="background:linear-gradient(135deg,rgba(220,38,38,.10),rgba(239,68,68,.06));border-bottom:1px solid rgba(220,38,38,.2)">
+          <h5 class="modal-title fw-bold" id="deleteStudentModalLabel" style="color:#b91c1c">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Student
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="p-4">
+            <p class="mb-3" style="color:rgba(27,42,74,.75);font-weight:600">
+              Are you sure you want to <strong style="color:#dc2626">permanently delete</strong> this student?
+            </p>
+
+            <div class="rounded-3 p-3 mb-3" style="background:rgba(27,42,74,.04);border:1px solid rgba(27,42,74,.08)">
+              <div class="row g-2">
+                <div class="col-12 col-md-6">
+                  <div class="small fw-bold" style="color:rgba(27,42,74,.55)">Student Name</div>
+                  <div class="fw-bold" id="delStudentName" style="color:rgba(27,42,74,.95)">—</div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <div class="small fw-bold" style="color:rgba(27,42,74,.55)">Admission Number</div>
+                  <div class="fw-bold" style="font-family:monospace" id="delStudentAdm">—</div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <div class="small fw-bold" style="color:rgba(27,42,74,.55)">Class</div>
+                  <div class="fw-bold" id="delStudentClass">—</div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <div class="small fw-bold" style="color:rgba(27,42,74,.55)">Section</div>
+                  <div class="fw-bold" id="delStudentSection">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-3 p-3 mb-3" style="background:rgba(220,38,38,.06);border:1px solid rgba(220,38,38,.28)">
+              <div class="d-flex align-items-start gap-2">
+                <i class="fa-solid fa-circle-exclamation mt-1" style="color:#dc2626"></i>
+                <div>
+                  <div class="fw-bold" style="color:#b91c1c">WARNING</div>
+                  <div class="small" style="color:rgba(185,28,28,.85);font-weight:600">
+                    This action cannot be undone. Deleting this student will also remove all related ERP records —
+                    attendance, fees, leave requests, results, documents, notifications, and the login account.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-1">
+              <label class="form-label fw-bold small mb-1" style="color:rgba(27,42,74,.65)">Reason (optional)</label>
+              <input type="text" class="form-control" id="deleteReason" placeholder="e.g., Student transferred to another school" style="border-radius:10px" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid rgba(27,42,74,.08);padding:14px 20px">
+          <button type="button" class="btn btn-soft rounded-pill" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-2"></i>Cancel</button>
+          <button type="button" class="btn rounded-pill px-4" id="confirmDeleteBtn" style="background:#dc2626;color:#fff;font-weight:800" onclick="confirmDeleteStudent()">
+            <i class="fa-solid fa-trash-can me-2"></i>Delete Permanently
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1080">
+    <div id="successToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-bold"><i class="fa-solid fa-circle-check me-2"></i>Student deleted successfully.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+    <div id="errorToast" class="toast align-items-center text-bg-danger border-0 mt-2" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-bold" id="errorToastMsg"><i class="fa-solid fa-circle-xmark me-2"></i>Failed to delete student.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
   <script src="../script.js"></script>
   <script>
     DashUI.ensureRole('admin');
@@ -97,6 +235,9 @@
     const params = new URLSearchParams(window.location.search);
     const studentId = params.get('id');
     const studentType = params.get('type') || 'registered';
+
+    // Metadata for the delete confirmation modal (populated during renderProfile)
+    let studentMeta = { id: studentId, name: '', admissionNo: '', className: '', sectionName: '', deleteType: 'student', deleteTargetId: '' };
 
     function esc(v){ return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
     function display(v){ const t=String(v??'').trim(); return t?esc(t):'&mdash;'; }
@@ -114,11 +255,130 @@
       return `<div class="${colClass}"><div class="info-card"><div class="info-card-header"><i class="fa-solid ${icon}"></i>${esc(title)}</div><div class="info-card-body">${rows.join('')}</div></div></div>`;
     }
 
-    function goBackToList(){
+function goBackToList(){
       // Navigate back to students page which will restore filters from sessionStorage
       window.location.href = 'students.html';
       return false;
     }
+
+    // ── Delete Student functionality ──────────────────────────────────────
+    function openDeleteModal(){
+      document.getElementById('delStudentName').textContent = studentMeta.name || '—';
+      document.getElementById('delStudentAdm').textContent = studentMeta.admissionNo || '—';
+      document.getElementById('delStudentClass').textContent = studentMeta.className || '—';
+      document.getElementById('delStudentSection').textContent = studentMeta.sectionName || '—';
+      document.getElementById('deleteReason').value = '';
+      showToast('errorToast', false);
+      const modalEl = document.getElementById('deleteStudentModal');
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    function showToast(id, show){
+      const el = document.getElementById(id);
+      if(!el) return;
+      const toast = bootstrap.Toast.getOrCreateInstance(el, { delay: 4000 });
+      if(show) toast.show(); else toast.hide();
+    }
+
+async function confirmDeleteStudent(){
+      const btn = document.getElementById('confirmDeleteBtn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Deleting...';
+
+      try{
+        const reason = document.getElementById('deleteReason').value.trim();
+
+        // Automatically detect whether this is a Registered Student or a Pending Admission
+        // and call the correct backend API.
+        let endpoint;
+        if(studentMeta.deleteType === 'admission'){
+          // Pending Admission → DELETE /api/admissions/:id
+          endpoint = `/admissions/${encodeURIComponent(studentMeta.deleteTargetId)}`;
+        } else {
+          // Registered Student → DELETE /api/admin/students/:id
+          endpoint = `/admin/students/${encodeURIComponent(studentMeta.deleteTargetId)}`;
+        }
+
+        await apiCall(endpoint, {
+          method: 'DELETE',
+          body: JSON.stringify({ reason })
+        });
+
+        // Close modal and show success toast
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteStudentModal')).hide();
+        showToast('successToast', true);
+
+        // Navigate back to the students list after a short delay
+        setTimeout(() => { window.location.href = 'students.html'; }, 1200);
+      }catch(err){
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        document.getElementById('errorToastMsg').innerHTML = `<i class="fa-solid fa-circle-xmark me-2"></i>${esc(err.message || 'Failed to delete student')}`;
+        showToast('errorToast', true);
+      }
+    }
+
+// ── Edit Student functionality ────────────────────────────────────────
+    // Store the current student record for editing
+    let currentStudent = null;
+
+    function openEditModal(){
+      // Only allow editing registered students (which have a real Student record).
+      if(studentType !== 'registered' || !currentStudent){
+        showToast('errorToast', true);
+        document.getElementById('errorToastMsg').innerHTML = '<i class="fa-solid fa-circle-xmark me-2"></i>This student record is not editable here. Use the Admissions module to manage it.';
+        return;
+      }
+
+      document.getElementById('editName').value = currentStudent.userId?.name || '';
+      document.getElementById('editEmail').value = currentStudent.userId?.email || '';
+      document.getElementById('editClass').value = currentStudent.class || '';
+      document.getElementById('editRollNo').value = currentStudent.rollNo || '';
+      document.getElementById('editParentName').value = currentStudent.parentName || '';
+      document.getElementById('editSection').value = currentStudent.section || currentStudent.sectionId?.name || '';
+
+      const saveBtn = document.getElementById('saveEditBtn');
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '<i class="fa-solid fa-check me-2"></i>Save Changes';
+
+      const modalEl = document.getElementById('editStudentModal');
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    document.getElementById('editStudentForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveEditBtn');
+      const originalHtml = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+      try{
+        const payload = {
+          name: document.getElementById('editName').value.trim(),
+          email: document.getElementById('editEmail').value.trim(),
+          class: document.getElementById('editClass').value.trim(),
+          rollNo: document.getElementById('editRollNo').value.trim(),
+          parentName: document.getElementById('editParentName').value.trim()
+        };
+
+        await apiCall(`/admin/students/${encodeURIComponent(currentStudent._id)}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('editStudentModal')).hide();
+        showToast('editSuccessToast', true);
+
+        // Reload profile to show updated data
+        setTimeout(() => { window.location.reload(); }, 1200);
+      }catch(err){
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalHtml;
+        document.getElementById('errorToastMsg').innerHTML = `<i class="fa-solid fa-circle-xmark me-2"></i>${esc(err.message || 'Failed to update student')}`;
+        showToast('errorToast', true);
+      }
+    });
 
     async function loadProfile(){
       const content = document.getElementById('profileContent');
@@ -172,12 +432,15 @@
           }
         }catch(e){}
 
-        // Load marks/exam results
+// Load marks/exam results
         try{
           // We can't query marks by studentId directly from the available APIs easily,
           // but the marks API might have data. We'll show what we can.
           // For now, marks data is best-effort
         }catch(e){}
+
+        // Store the student record for the edit modal
+        currentStudent = studentRaw || null;
 
         renderProfile(studentRaw, admissionRaw, feesData, attendanceData);
       }catch(err){
@@ -187,8 +450,27 @@
       }
     }
 
-    function renderProfile(student, admission, feesRecords, attendanceRecords){
+function renderProfile(student, admission, feesRecords, attendanceRecords){
       const content = document.getElementById('profileContent');
+
+// Populate metadata used by the delete confirmation modal.
+      if(student || admission){
+        studentMeta.name = student?.userId?.name || (admission ? [admission.student_first_name, admission.student_middle_name, admission.student_last_name].filter(Boolean).join(' ') : '') || '';
+        studentMeta.admissionNo = admission?.application_no || student?.admissionNumber || student?.rollNo || '';
+        studentMeta.className = student?.class || admission?.class_applying_for || '';
+        studentMeta.sectionName = student?.section || student?.sectionId?.name || admission?.section_preference || '';
+
+        // Determine the delete target (auto-detection):
+        //  - If a real Student record exists → delete via /admin/students/:studentId
+        //  - Otherwise (pending admission) → delete via /admissions/:admissionId
+        if(student?._id){
+          studentMeta.deleteType = 'student';
+          studentMeta.deleteTargetId = student._id;
+        } else if(admission?._id || admission?.id){
+          studentMeta.deleteType = 'admission';
+          studentMeta.deleteTargetId = admission._id || admission.id;
+        }
+      }
 
       // Derive the best available data
       const name = student?.userId?.name ||
@@ -268,10 +550,11 @@
                 <span class="badge-status ${status==='active'||status==='approved'?'badge-active':'badge-pending'}">${esc(status)}</span>
               </div>
             </div>
-            <div class="d-flex flex-wrap gap-2">
-              <a class="action-btn" href="#" onclick="alert('Edit student functionality coming soon');return false"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+<div class="d-flex flex-wrap gap-2">
+              <button class="action-btn" onclick="openEditModal()"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
               <a class="action-btn" href="#" onclick="window.print();return false"><i class="fa-solid fa-print"></i> Print</a>
               <a class="action-btn" href="#" onclick="alert('Download ID Card coming soon');return false"><i class="fa-solid fa-id-card"></i> ID Card</a>
+              <button class="action-btn" style="color:#dc2626;border-color:rgba(220,38,38,.35);background:rgba(220,38,38,.06)" onclick="openDeleteModal()"><i class="fa-solid fa-trash-can"></i> Delete Student</button>
             </div>
           </div>
         </div>
