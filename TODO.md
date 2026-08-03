@@ -1,27 +1,21 @@
-# School ERP - Global Text Color Fix (Readability on Dark Cards)
+# Delete Student Functionality - Implementation Plan
 
-## ✅ Completed
+## Backend (Already Complete - No changes needed)
+- [x] `DELETE /api/admin/students/:id` route exists (admin-only)
+- [x] `adminController.deleteStudent` cascade deletes all related records
+- [x] Audit log created before deletion (AuditLog model)
+- [x] Locally stored files removed (`uploads/admissions/`)
+- [x] Error handling (404 not found, 500 DB error, 400 invalid ID)
 
-### Step 1 ✅ - CSS added to `frontend/style.css`
-Added comprehensive scoped CSS rules targeting `.card-glass` children to override text colors to readable light values:
-- Headings/titles → #FFFFFF, weight 700
-- Table headers → #FFFFFF
-- Table content → rgba(255,255,255,0.92)
-- Labels → #FFFFFF
-- Stat values → #FFFFFF
-- Secondary/muted text → #D1D5DB
-- Inline dark color overrides via attribute selector
-- Badges/buttons → preserved (no changes)
-- `card-glass-light` headings → kept dark (#1b2a4a)
+## Frontend (student-profile.html)
+- [x] Add real "Delete Student" button in profile header actions
+- [x] Add professional Bootstrap confirmation modal (name, admission no, class, section, warning)
+- [x] Add optional "Reason" textarea in modal
+- [x] Wire "Delete Permanently" button to call `DELETE /api/admin/students/:id`
+- [x] Show Bootstrap success toast on success
+- [x] Redirect back to students list after deletion
+- [x] Handle errors (student not found / DB error / permission denied)
 
-### Step 2 ✅ - CSS added to `frontend/dashboards/staff-dashboard.css`
-Added same staff-specific overrides for `.card-glass` children.
-
-### Step 3 ✅ - Verified `fees-collection.html`, `exams-results.html`, `leave-management.html`
-These pages have inline `.glass-title` dark overrides, but the global `.card-glass .glass-title` rule (higher specificity with `!important`) will override them correctly.
-
-### Step 4 - Verification
-- Principal dashboard uses a completely different theme (not affected)
-- Light cards (`.card-glass-light`) are explicitly kept dark with `.card-glass-light .glass-title { color: #1b2a4a !important; }`
-- Badges and buttons inside dark cards are preserved (no overrides)
-- Hover effects on dark card tables use `rgba(255,255,255,0.06)` for subtle light highlight
+## Testing
+- [x] Verify server boots without syntax errors
+- [x] Confirm delete flow works end-to-end

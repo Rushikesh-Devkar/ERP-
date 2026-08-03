@@ -568,8 +568,37 @@ exports.deleteAdmission = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const deleted = await AdmissionApplication.findByIdAndDelete(id);
-    res.json({ success: true, affectedRows: deleted ? 1 : 0 });
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid admission ID' });
+    }
+
+    const doc = await AdmissionApplication.findById(id).lean();
+    if (!doc) return res.status(404).json({ message: 'Admission not found' });
+
+    // ── 1. Remove uploaded admission documents (best-effort) ──────────────
+    // Documents are stored under uploads/admissions/<application_no>/
+    const removedDirs = [];
+    if (doc.application_no) {
+      const dir = path.join(baseUploadsDir, doc.application_no);
+      try {
+        if (fs.existsSync(dir)) {
+          fs.rmSync(dir, { recursive: true, force: true });
+          removedDirs.push(doc.application_no);
+        }
+      } catch (e) {
+        console.warn(`[deleteAdmission] Could not remove upload dir ${dir}:`, e.message);
+      }
+    }
+
+    // ── 2. Delete the admission application record ────────────────────────
+    await AdmissionApplication.findByIdAndDelete(id);
+
+    res.json({
+      success: true,
+      affectedRows: 1,
+      application_no: doc.application_no,
+      removedFiles: removedDirs,
+    });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
