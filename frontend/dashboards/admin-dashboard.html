@@ -52,10 +52,10 @@
           <i class="fa-solid fa-user-graduate"></i>
           <span>Students</span>
         </a>
-        <a class="nav-link" href="#" onclick="adminNavigate('admissions')" data-nav="admissions">
-          <i class="fa-solid fa-file-signature"></i>
-          <span>Admissions</span>
-        </a>
+       <a class="nav-link" href="admissions.html" data-nav="admissions">
+  <i class="fa-solid fa-file-signature"></i>
+  <span>Admissions</span>
+</a>
 
         <a class="nav-link" href="./attendance.html" onclick="return true" data-nav="attendance">
           <i class="fa-solid fa-calendar-check"></i>
@@ -67,10 +67,7 @@
           <span>Classes</span>
         </a>
 
-        <a class="nav-link" href="#" onclick="location.href='./subjects.html'" data-nav="subjects">
-          <i class="fa-solid fa-book"></i>
-          <span>Subjects</span>
-        </a>
+       
 
 
         <a class="nav-link" href="#" onclick="adminNavigate('exams_results')" data-nav="exams_results">
@@ -188,7 +185,13 @@
 <button class="btn btn-soft rounded-pill" onclick="window.location.href='./result-upload.html'"><i class="fa-solid fa-upload me-2"></i>Upload Results</button>
                   <button class="btn btn-soft rounded-pill" onclick="window.location.href='./fees-collection.html'"><i class="fa-solid fa-receipt me-2"></i>Manage Fees</button>
 
-                  <button class="btn btn-soft rounded-pill" onclick="AppViews.render('dashboard')"><i class="fa-solid fa-id-card me-2"></i>Generate ID Cards</button>
+             <a
+    href="./generate-id-card.html"
+    class="btn btn-soft rounded-pill"
+>
+    <i class="fa-solid fa-id-card me-2"></i>
+    Generate ID Card
+</a>
                   <button class="btn btn-soft rounded-pill" onclick="window.location.href='./leave-management.html'"><i class="fa-solid fa-check-double me-2"></i>Approve Leaves</button>
                   <button class="btn btn-soft rounded-pill" onclick="AppViews.render('dashboard')"><i class="fa-solid fa-chart-pie me-2"></i>View Reports</button>
                 </div>
@@ -203,8 +206,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-total-students">—</div>
-                        <div class="metric-sub">Total Students</div>
-                      </div>
+<div class="metric-sub" style="color: #000000 !important;">Total Students</div>                      </div>
                       <i class="fa-solid fa-graduation-cap" style="font-size:1.8rem; color:rgba(109,94,252,.9)"></i>
                     </div>
                   </div>
@@ -214,7 +216,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-total-staff">—</div>
-                        <div class="metric-sub">Total Staff</div>
+                        <div class="metric-sub" style="color: #000000;">Total Staff</div>
                       </div>
                       <i class="fa-solid fa-user-tie" style="font-size:1.8rem; color:rgba(33,212,253,.9)"></i>
                     </div>
@@ -225,7 +227,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-total-admissions">—</div>
-                        <div class="metric-sub">Total Teachers</div>
+                        <div class="metric-sub" style="color: #000000;">Total Teachers</div>
                       </div>
                       <i class="fa-solid fa-chalkboard-user" style="font-size:1.8rem; color:rgba(109,94,252,.9)"></i>
                     </div>
@@ -236,7 +238,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-active-staff">—</div>
-                        <div class="metric-sub">Active Staff</div>
+                        <div class="metric-sub" style="color: #000000;">Active Staff</div>
                       </div>
                       <span class="badge badge-green rounded-pill px-3 py-2">Active</span>
                     </div>
@@ -247,7 +249,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-new-joiners">—</div>
-                        <div class="metric-sub">New Joiners</div>
+                        <div class="metric-sub" style="color: #000000;">New Joiners</div>
                       </div>
                       <i class="fa-solid fa-user-check" style="font-size:1.8rem; color:rgba(34,197,94,.95)"></i>
                     </div>
@@ -258,7 +260,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-total-teachers">—</div>
-                        <div class="metric-sub">Total Admissions</div>
+                        <div class="metric-sub" style="color: #000;">Total Admissions</div>
                       </div>
                       <i class="fa-solid fa-file-signature" style="font-size:1.8rem; color:rgba(245,158,11,.95)"></i>
                     </div>
@@ -269,7 +271,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-active-classes">—</div>
-                        <div class="metric-sub">Active Classes</div>
+                        <div class="metric-sub" style="color: #000;">Active Classes</div>
                       </div>
                       <i class="fa-solid fa-layer-group" style="font-size:1.8rem; color:rgba(34,197,94,.95)"></i>
                     </div>
@@ -280,30 +282,8 @@
                   <div class="card-glass-light p-3 h-100">
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
-                        <div class="metric" id="w-present">—</div>
-                        <div class="metric-sub">Present Students</div>
-                      </div>
-                      <span class="badge badge-green rounded-pill px-3 py-2">Live</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                  <div class="card-glass-light p-3 h-100">
-                    <div class="d-flex align-items-center justify-content-between">
-                      <div>
-                        <div class="metric" id="w-absent">—</div>
-                        <div class="metric-sub">Absent Students</div>
-                      </div>
-                      <i class="fa-solid fa-circle-xmark" style="font-size:1.8rem; color:rgba(239,68,68,.95)"></i>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                  <div class="card-glass-light p-3 h-100">
-                    <div class="d-flex align-items-center justify-content-between">
-                      <div>
                         <div class="metric" id="w-fees-collected">—</div>
-                        <div class="metric-sub">Fees Collected</div>
+                        <div class="metric-sub" style="color: #000000;">Fees Collected</div>
                       </div>
                       <i class="fa-solid fa-receipt" style="font-size:1.8rem; color:rgba(109,94,252,.9)"></i>
                     </div>
@@ -314,7 +294,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-pending-fees">—</div>
-                        <div class="metric-sub">Pending Fees</div>
+                        <div class="metric-sub" style="color: #000000;">Pending Fees</div>
                       </div>
                       <span class="badge badge-amber rounded-pill px-3 py-2">Due</span>
                     </div>
@@ -326,7 +306,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-staff-on-leave">—</div>
-                        <div class="metric-sub">Staff on Leave</div>
+                        <div class="metric-sub" style="color: #000;">Staff on Leave</div>
                       </div>
                       <i class="fa-solid fa-plane-departure" style="font-size:1.8rem; color:rgba(245,158,11,.95)"></i>
                     </div>
@@ -340,7 +320,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-pending-leave-requests">—</div>
-                        <div class="metric-sub">Pending Leave Requests</div>
+                        <div class="metric-sub" style="color: #000000;">Pending Leave Requests</div>
                       </div>
                       <i class="fa-solid fa-file-import" style="font-size:1.8rem; color:rgba(245,158,11,.95)"></i>
                     </div>
@@ -354,20 +334,9 @@
                     <div class="d-flex align-items-center justify-content-between">
                       <div>
                         <div class="metric" id="w-approved-today">—</div>
-                        <div class="metric-sub">Approved Today</div>
+                        <div class="metric-sub" style="color: #000000;">Approved Today</div>
                       </div>
                       <i class="fa-solid fa-check-circle" style="font-size:1.8rem; color:rgba(34,197,94,.95)"></i>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                  <div class="card-glass-light p-3 h-100">
-                    <div class="d-flex align-items-center justify-content-between">
-                      <div>
-                        <div class="metric" id="w-rejected-today">—</div>
-                        <div class="metric-sub">Rejected Today</div>
-                      </div>
-                      <i class="fa-solid fa-xmark-circle" style="font-size:1.8rem; color:rgba(239,68,68,.95)"></i>
                     </div>
                   </div>
                 </div>
@@ -530,7 +499,7 @@
                 <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                   <div>
                     <h5 class="glass-title m-0"><i class="fa-solid fa-chalkboard-user me-2"></i>Teacher Classroom Monitor</h5>
-                    <div class="small text-muted" style="color:rgba(27,42,74,.65)!important; font-weight:800;">Monitors all teacher-managed classes and their attendance across the school</div>
+                    <div class="small text-muted" style="color:rgba(255, 255, 255, 1)!important; font-weight:800;">Monitors all teacher-managed classes and their attendance across the school</div>
                   </div>
                   <div class="d-flex gap-2 flex-wrap">
                     <button class="btn btn-sm btn-accent rounded-pill" onclick="loadClassroomOverview()"><i class="fa-solid fa-rotate me-2"></i>Refresh</button>

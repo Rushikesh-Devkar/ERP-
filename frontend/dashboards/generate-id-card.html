@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Generate Student ID Card - School ERP</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+        body {
+            background: #1b2a4a;
+        }
+
+        .id-page {
+            padding: 30px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: rgba(255,255,255,.7);
+        }
+
+        .generator-panel {
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(12px);
+        }
+
+        .generator-panel h5 {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .form-label {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .student-search {
+            position: relative;
+        }
+
+        #studentResults {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 100%;
+            z-index: 1000;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0,0,0,.25);
+        }
+
+        .student-result {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+        .student-result:hover {
+            background: #f3f6fa;
+        }
+
+        .student-result-name {
+            font-weight: 700;
+            color: #1b2a4a;
+        }
+
+        .student-result-meta {
+            font-size: 13px;
+            color: #667085;
+        }
+
+        .preview-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 600px;
+        }
+
+        /* =========================
+           ID CARD
+           ========================= */
+
+        .id-card {
+            width: 350px;
+            height: 520px;
+            background: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,.35);
+            position: relative;
+            color: #172033;
+        }
+
+        .id-card-header {
+            height: 105px;
+            background: linear-gradient(135deg,#123b7a,#1d65b3);
+            color: #fff;
+            text-align: center;
+            padding: 15px 12px;
+            position: relative;
+        }
+
+        .school-logo {
+            width: 46px;
+            height: 46px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 5px;
+            color: #123b7a;
+            font-size: 20px;
+            overflow: hidden;
+        }
+
+        .school-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+        .school-name {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: .4px;
+        }
+
+        .school-address {
+            font-size: 9px;
+            opacity: .9;
+        }
+
+        .id-card-body {
+            padding: 22px 20px;
+            text-align: center;
+        }
+
+        .student-photo {
+            width: 110px;
+            height: 125px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 4px solid #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,.18);
+            background: #e9edf3;
+        }
+
+        .student-card-name {
+            margin-top: 12px;
+            font-size: 21px;
+            font-weight: 800;
+            color: #123b7a;
+        }
+
+        .student-role {
+            font-size: 11px;
+            color: #667085;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .student-details {
+            margin-top: 18px;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 12px;
+        }
+
+        .detail-label {
+            color: #667085;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            color: #172033;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .id-card-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 58px;
+            background: #f4f7fb;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .validity {
+            font-size: 9px;
+            color: #667085;
+        }
+
+        .signature {
+            font-size: 9px;
+            color: #172033;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .signature-line {
+            width: 80px;
+            border-top: 1px solid #172033;
+            margin-bottom: 3px;
+        }
+
+        .empty-preview {
+            color: rgba(255,255,255,.6);
+            text-align: center;
+        }
+
+        .empty-preview i {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 991px) {
+            .preview-area {
+                margin-top: 30px;
+            }
+        }
+
+        @media print {
+
+            body * {
+                visibility: hidden !important;
+            }
+
+            #idCard,
+            #idCard * {
+                visibility: visible !important;
+            }
+
+            #idCard {
+                position: absolute;
+                left: 0;
+                top: 0;
+                box-shadow: none;
+                width: 350px;
+                height: 520px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            @page {
+                size: 350px 520px;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="id-page">
+
+    <!-- HEADER -->
+    <div class="page-header">
+
+        <div>
+            <div class="page-title">
+                <i class="fa-solid fa-id-card me-2"></i>
+                Generate Student ID Card
+            </div>
+
+            <div class="page-subtitle">
+                Search a student, verify details and generate a professional ID card.
+            </div>
+        </div>
+
+        <button class="btn btn-light rounded-pill" onclick="window.history.back()">
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            Back
+        </button>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- LEFT -->
+        <div class="col-lg-5">
+
+            <div class="generator-panel">
+
+                <h5 class="mb-4">
+                    <i class="fa-solid fa-user-graduate me-2"></i>
+                    Student Information
+                </h5>
+
+
+                <!-- SEARCH -->
+                <div class="mb-4 student-search">
+
+                    <label class="form-label">
+                        Search Student
+                    </label>
+
+                    <input
+                        type="text"
+                        id="studentSearch"
+                        class="form-control"
+                        placeholder="Enter student name, admission no or roll no..."
+                        autocomplete="off"
+                    >
+
+                    <div id="studentResults"></div>
+
+                </div>
+
+
+                <!-- SELECTED STUDENT -->
+                <div id="studentForm" style="display:none;">
+
+                    <div class="alert alert-success">
+                        <i class="fa-solid fa-circle-check me-2"></i>
+                        Student selected successfully.
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            <input id="fullName" class="form-control">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Admission No.</label>
+                            <input id="admissionNo" class="form-control">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Roll No.</label>
+                            <input id="rollNo" class="form-control">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Class</label>
+                            <input id="studentClass" class="form-control">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Section</label>
+                            <input id="section" class="form-control">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Academic Year</label>
+                            <input id="academicYear" class="form-control">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">DOB</label>
+                            <input id="dob" class="form-control">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Blood Group</label>
+                            <input id="bloodGroup" class="form-control">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Parent / Guardian</label>
+                            <input id="guardian" class="form-control">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Contact Number</label>
+                            <input id="phone" class="form-control">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Student Photo</label>
+                            <input
+                                type="file"
+                                id="photoInput"
+                                class="form-control"
+                                accept="image/*"
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="d-flex gap-2 mt-4">
+
+                        <button
+                            class="btn btn-primary flex-fill"
+                            onclick="updateCard()"
+                        >
+                            <i class="fa-solid fa-arrows-rotate me-2"></i>
+                            Update Preview
+                        </button>
+
+                        <button
+                            class="btn btn-success flex-fill"
+                            onclick="printCard()"
+                        >
+                            <i class="fa-solid fa-print me-2"></i>
+                            Print ID Card
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT -->
+        <div class="col-lg-7">
+
+            <div class="generator-panel h-100">
+
+                <h5 class="mb-4 text-center">
+                    <i class="fa-solid fa-eye me-2"></i>
+                    Live ID Card Preview
+                </h5>
+
+                <div class="preview-area">
+
+                    <div id="emptyPreview" class="empty-preview">
+
+                        <i class="fa-regular fa-id-card d-block"></i>
+
+                        <h5>Select a student</h5>
+
+                        <p>
+                            Search and select an existing student
+                            to generate their ID card.
+                        </p>
+
+                    </div>
+
+
+                    <!-- ID CARD -->
+                    <div
+                        id="idCard"
+                        class="id-card"
+                        style="display:none;"
+                    >
+
+                        <div class="id-card-header">
+
+                            <div id="schoolLogo" class="school-logo">
+                                <i class="fa-solid fa-school"></i>
+                            </div>
+
+                            <div id="schoolName" class="school-name">
+                                SCHOOL ERP
+                            </div>
+
+                            <div id="schoolAddress" class="school-address">
+                                Student Identification Card
+                            </div>
+
+                        </div>
+
+
+                        <div class="id-card-body">
+
+                            <img
+                                id="cardPhoto"
+                                class="student-photo"
+                                src=""
+                                alt="Student Photo"
+                            >
+
+                            <div
+                                id="cardName"
+                                class="student-card-name"
+                            >
+                                Student Name
+                            </div>
+
+                            <div class="student-role">
+                                STUDENT
+                            </div>
+
+
+                            <div class="student-details">
+
+                                <div class="detail-row">
+                                    <span class="detail-label">
+                                        Admission No.
+                                    </span>
+
+                                    <span
+                                        id="cardAdmissionNo"
+                                        class="detail-value"
+                                    >
+                                        —
+                                    </span>
+                                </div>
+
+
+                                <div class="detail-row">
+                                    <span class="detail-label">
+                                        Roll No.
+                                    </span>
+
+                                    <span
+                                        id="cardRollNo"
+                                        class="detail-value"
+                                    >
+                                        —
+                                    </span>
+                                </div>
+
+
+                                <div class="detail-row">
+                                    <span class="detail-label">
+                                        Class
+                                    </span>
+
+                                    <span
+                                        id="cardClass"
+                                        class="detail-value"
+                                    >
+                                        —
+                                    </span>
+                                </div>
+
+
+                                <div class="detail-row">
+                                    <span class="detail-label">
+                                        Section
+                                    </span>
+
+                                    <span
+                                        id="cardSection"
+                                        class="detail-value"
+                                    >
+                                        —
+                                    </span>
+                                </div>
+
+
+                                <div class="detail-row">
+                                    <span class="detail-label">
+                                        Blood Group
+                                    </span>
+
+                                    <span
+                                        id="cardBlood"
+                                        class="detail-value"
+                                    >
+                                        —
+                                    </span>
+                                </div>
+
+
+                                <div class="detail-row">
+                                    <span class="detail-label">
+                                        Contact
+                                    </span>
+
+                                    <span
+                                        id="cardPhone"
+                                        class="detail-value"
+                                    >
+                                        —
+                                    </span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="id-card-footer">
+
+                            <div class="validity">
+                                Academic Year<br>
+                                <strong id="cardYear">—</strong>
+                            </div>
+
+                            <div class="signature">
+
+                                <div class="signature-line"></div>
+
+                                Principal
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_BASE = `${window.location.origin}/api`;
+
+let students = [];
+let selectedStudent = null;
+
+
+/* ============================
+   API
+============================ */
+
+async function api(endpoint, options = {}) {
+
+    const token = localStorage.getItem('token');
+
+    const response = await fetch(
+        API_BASE + endpoint,
+        {
+            ...options,
+            headers: {
+                ...(options.headers || {}),
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        }
+    );
+
+    const text = await response.text();
+
+    let data;
+
+    try {
+        data = JSON.parse(text);
+    } catch {
+        data = { message: text };
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || 'Request failed'
+        );
+    }
+
+    return data;
+}
+
+
+/* ============================
+   LOAD STUDENTS
+============================ */
+
+async function loadStudents() {
+
+    try {
+
+        /*
+         * Existing ERP admin student API.
+         */
+
+        const data = await api('/admin/students');
+
+        students =
+            data.students ||
+            data.items ||
+            data.data ||
+            [];
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            'Unable to load students. Please check the backend.'
+        );
+
+    }
+
+}
+
+
+/* ============================
+   SEARCH
+============================ */
+
+const searchInput =
+    document.getElementById('studentSearch');
+
+const resultsBox =
+    document.getElementById('studentResults');
+
+let idCardSearchTimer;
+
+// Capture this event before the legacy in-browser filter below. Results come
+// from the protected ID-card API, so no full student directory is downloaded.
+searchInput.addEventListener('input', function (event) {
+    event.stopImmediatePropagation();
+    clearTimeout(idCardSearchTimer);
+    const query = this.value.trim();
+    if (!query) { resultsBox.innerHTML = ''; return; }
+    idCardSearchTimer = setTimeout(() => searchIdCardStudents(query), 250);
+}, true);
+
+async function searchIdCardStudents(query) {
+    resultsBox.innerHTML = '<div class="student-result">Searching…</div>';
+    try {
+        const data = await api(`/admin/id-cards/students?search=${encodeURIComponent(query)}`);
+        if (searchInput.value.trim() !== query) return;
+        const matches = data.students || [];
+        if (!matches.length) {
+            resultsBox.innerHTML = '<div class="student-result">No matching students found.</div>';
+            return;
+        }
+        resultsBox.innerHTML = '';
+        matches.forEach(student => {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'student-result w-100 text-start border-0';
+            row.innerHTML = `<div class="student-result-name">${escapeHtml(student.fullName || 'Unnamed student')}</div><div class="student-result-meta">Admission: ${escapeHtml(student.admissionNo || '—')} &nbsp;|&nbsp; Roll: ${escapeHtml(student.rollNo || '—')} &nbsp;|&nbsp; Class: ${escapeHtml(student.class || '—')}</div>`;
+            row.addEventListener('click', () => loadIdCardStudent(student.id));
+            resultsBox.appendChild(row);
+        });
+    } catch (error) {
+        resultsBox.innerHTML = `<div class="student-result">${escapeHtml(apiErrorMessage(error))}</div>`;
+    }
+}
+
+async function loadIdCardStudent(id) {
+    try {
+        const data = await api(`/admin/id-cards/students/${encodeURIComponent(id)}`);
+        selectStudent(data.student);
+    } catch (error) {
+        alert(apiErrorMessage(error));
+    }
+}
+
+function apiErrorMessage(error) {
+    return /token|session|authorization/i.test(error.message)
+        ? 'Your session has expired. Please log in again.'
+        : (error.message || 'Unable to complete this request. Please try again.');
+}
+
+
+// Retained only as reference for the old client-side implementation; it is
+// deliberately not registered because the API search above is authoritative.
+false && searchInput.addEventListener(
+    'input',
+    function () {
+
+        const query =
+            this.value.trim().toLowerCase();
+
+        if (!query) {
+
+            resultsBox.innerHTML = '';
+
+            return;
+
+        }
+
+
+        const matches =
+            students.filter(student => {
+
+                const name =
+                    getStudentName(student)
+                        .toLowerCase();
+
+                const admission =
+                    String(
+                        student.admissionNo ||
+                        student.admissionNumber ||
+                        student.admission_no ||
+                        ''
+                    ).toLowerCase();
+
+                const roll =
+                    String(
+                        student.rollNo ||
+                        student.rollNumber ||
+                        student.roll_no ||
+                        ''
+                    ).toLowerCase();
+
+
+                return (
+                    name.includes(query) ||
+                    admission.includes(query) ||
+                    roll.includes(query)
+                );
+
+            }).slice(0, 10);
+
+
+        if (!matches.length) {
+
+            resultsBox.innerHTML = `
+                <div class="student-result">
+                    No student found.
+                </div>
+            `;
+
+            return;
+
+        }
+
+
+        resultsBox.innerHTML =
+            matches.map(student => {
+
+                const name =
+                    getStudentName(student);
+
+                const admission =
+                    student.admissionNo ||
+                    student.admissionNumber ||
+                    student.admission_no ||
+                    '—';
+
+                const roll =
+                    student.rollNo ||
+                    student.rollNumber ||
+                    student.roll_no ||
+                    '—';
+
+                const cls =
+                    student.class ||
+                    student.className ||
+                    student.class_applying_for ||
+                    '—';
+
+
+                return `
+                    <div
+                        class="student-result"
+                        onclick='selectStudent(${JSON.stringify(student).replace(/'/g, "&#39;")})'
+                    >
+
+                        <div class="student-result-name">
+                            ${escapeHtml(name)}
+                        </div>
+
+                        <div class="student-result-meta">
+                            Admission: ${escapeHtml(admission)}
+                            &nbsp; | &nbsp;
+                            Roll: ${escapeHtml(roll)}
+                            &nbsp; | &nbsp;
+                            Class: ${escapeHtml(cls)}
+                        </div>
+
+                    </div>
+                `;
+
+            }).join('');
+
+    }
+);
+
+
+/* ============================
+   SELECT STUDENT
+============================ */
+
+function selectStudent(student) {
+
+    selectedStudent = student;
+
+    resultsBox.innerHTML = '';
+
+    searchInput.value =
+        getStudentName(student);
+
+
+    const get =
+        (...keys) => {
+
+            for (const key of keys) {
+
+                if (
+                    student[key] !== undefined &&
+                    student[key] !== null &&
+                    student[key] !== ''
+                ) {
+
+                    return student[key];
+
+                }
+
+            }
+
+            return '';
+
+        };
+
+
+    document.getElementById('fullName').value =
+        getStudentName(student);
+
+    document.getElementById('admissionNo').value =
+        get(
+            'admissionNo',
+            'admissionNumber',
+            'admission_no'
+        );
+
+    document.getElementById('rollNo').value =
+        get(
+            'rollNo',
+            'rollNumber',
+            'roll_no'
+        );
+
+    document.getElementById('studentClass').value =
+        get(
+            'class',
+            'className',
+            'class_applying_for'
+        );
+
+    document.getElementById('section').value =
+        get(
+            'section',
+            'sectionName',
+            'section_preference'
+        );
+
+    document.getElementById('academicYear').value =
+        get(
+            'academicYear',
+            'academic_year'
+        );
+
+    document.getElementById('dob').value =
+        get('dob');
+
+    document.getElementById('bloodGroup').value =
+        get(
+            'bloodGroup',
+            'blood_group'
+        );
+
+    document.getElementById('guardian').value =
+        get(
+            'fatherName',
+            'father_name',
+            'guardianName',
+            'guardian_name'
+        );
+
+    document.getElementById('phone').value =
+        get(
+            'studentMobile',
+            'student_mobile',
+            'mobile',
+            'phone',
+            'fatherMobile',
+            'father_mobile'
+        );
+
+
+    document.getElementById('studentForm')
+        .style.display = 'block';
+
+
+    document.getElementById('emptyPreview')
+        .style.display = 'none';
+
+
+    document.getElementById('idCard')
+        .style.display = 'block';
+
+
+    updateCard();
+
+
+    /*
+     * Existing photo URL.
+     */
+
+    const photo =
+        student.photo ||
+        student.profilePhoto ||
+        student.profile_photo ||
+        student.studentPhoto ||
+        student.student_photo ||
+        student.student_photo_path;
+
+
+    if (photo) {
+
+        document.getElementById('cardPhoto').src =
+            makePhotoUrl(photo);
+
+    } else {
+
+        document.getElementById('cardPhoto').src =
+            'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="110" height="125"%3E%3Crect width="100%25" height="100%25" fill="%23e9edf3"/%3E%3Ctext x="50%25" y="65" text-anchor="middle" fill="%23667085" font-size="12"%3ENo photo%3C/text%3E%3C/svg%3E';
+
+    }
+
+}
+
+
+/* ============================
+   UPDATE CARD
+============================ */
+
+function updateCard() {
+
+    document.getElementById('cardName')
+        .textContent =
+        document.getElementById('fullName').value ||
+        'Student Name';
+
+
+    document.getElementById('cardAdmissionNo')
+        .textContent =
+        document.getElementById('admissionNo').value ||
+        '—';
+
+
+    document.getElementById('cardRollNo')
+        .textContent =
+        document.getElementById('rollNo').value ||
+        '—';
+
+
+    document.getElementById('cardClass')
+        .textContent =
+        document.getElementById('studentClass').value ||
+        '—';
+
+
+    document.getElementById('cardSection')
+        .textContent =
+        document.getElementById('section').value ||
+        '—';
+
+
+    document.getElementById('cardBlood')
+        .textContent =
+        document.getElementById('bloodGroup').value ||
+        '—';
+
+
+    document.getElementById('cardPhone')
+        .textContent =
+        document.getElementById('phone').value ||
+        '—';
+
+
+    document.getElementById('cardYear')
+        .textContent =
+        document.getElementById('academicYear').value ||
+        '—';
+
+}
+
+
+/* ============================
+   PHOTO CHANGE
+============================ */
+
+document.getElementById('photoInput')
+    .addEventListener(
+        'change',
+        function () {
+
+            const file =
+                this.files?.[0];
+
+            if (!file) return;
+
+            const reader =
+                new FileReader();
+
+            reader.onload =
+                function (event) {
+
+                    document.getElementById(
+                        'cardPhoto'
+                    ).src =
+                        event.target.result;
+
+                };
+
+            reader.readAsDataURL(file);
+
+        }
+    );
+
+
+/* ============================
+   PRINT
+============================ */
+
+function printCard() {
+
+    if (!selectedStudent) {
+
+        alert('Please select a student first.');
+
+        return;
+
+    }
+
+    updateCard();
+
+    window.print();
+
+}
+
+
+/* ============================
+   HELPERS
+============================ */
+
+function getStudentName(student) {
+
+    if (student.fullName)
+        return student.fullName;
+
+    if (student.name)
+        return student.name;
+
+    return [
+        student.firstName ||
+        student.student_first_name ||
+        '',
+
+        student.middleName ||
+        student.student_middle_name ||
+        '',
+
+        student.lastName ||
+        student.student_last_name ||
+        ''
+
+    ]
+    .filter(Boolean)
+    .join(' ')
+    .trim() || 'Unknown Student';
+
+}
+
+
+function escapeHtml(value) {
+
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+
+}
+
+
+function makePhotoUrl(path) {
+
+    if (!path)
+        return '';
+
+    if (
+        path.startsWith('http://') ||
+        path.startsWith('https://')
+    )
+        return path;
+
+    if (path.startsWith('/'))
+        return window.location.origin + path;
+
+    return window.location.origin + '/' + path;
+
+}
+
+
+/* ============================
+   INIT
+============================ */
+
+// The ID-card page needs only on-demand search results, not every student.
+// Keep the old function unused for backwards-compatible helpers above.
+async function loadSchoolInfo() {
+    try {
+        const data = await api('/admin/id-cards/school');
+        const school = data.school || {};
+        document.getElementById('schoolName').textContent = school.name || 'SCHOOL ERP';
+        document.getElementById('schoolAddress').textContent = [school.address, school.phone, school.email].filter(Boolean).join(' • ') || 'Student Identification Card';
+        if (school.logo) {
+            const logo = document.getElementById('schoolLogo');
+            logo.innerHTML = `<img src="${escapeHtml(makePhotoUrl(school.logo))}" alt="School logo">`;
+        }
+    } catch (error) {
+        console.warn('School information unavailable:', error);
+    }
+}
+
+document.querySelectorAll('#studentForm input:not([type="file"])').forEach(input => input.addEventListener('input', updateCard));
+loadSchoolInfo();
+
+</script>
+
+</body>
+</html>

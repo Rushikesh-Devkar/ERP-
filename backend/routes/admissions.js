@@ -18,8 +18,9 @@ router.get('/', admissionController.listAdmissions);
 // Get admission by id
 router.get('/:id', admissionController.getAdmissionById);
 
-// Update status
+// PUT is retained for existing callers; PATCH is also supported.
 router.put('/:id/status', admissionController.updateAdmissionStatus);
+router.patch('/:id/status', admissionController.updateAdmissionStatus);
 
 // Soft delete (or delete)
 router.delete('/:id', admissionController.deleteAdmission);

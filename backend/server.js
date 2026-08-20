@@ -10,70 +10,180 @@ dotenv.config();
 
 const app = express();
 
-// Middleware
-app.use(express.json());
+// ============================================================
+// MIDDLEWARE
+// ============================================================
+
 app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Serve frontend static files
+// ============================================================
+// SERVE FRONTEND STATIC FILES
+// ============================================================
+
 app.use(express.static(path.join(__dirname, '../frontend')));
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// API Routes
+// ============================================================
+// API ROUTES
+// ============================================================
+
 app.use('/api/auth', require('./routes/auth'));
+
 app.use('/api/students', require('./routes/students'));
+
 app.use('/api/staff', require('./routes/staff'));
+
 app.use('/api/principal', require('./routes/principal'));
+
 app.use('/api/admin', require('./routes/admin'));
+
 app.use('/api/admin', require('./routes/adminExtended'));
+
 app.use('/api/admin', require('./routes/resultUploadRoutes'));
+
 app.use('/api/school', require('./routes/school'));
+
 app.use('/api/admissions', require('./routes/admissions'));
+
 app.use('/api', require('./routes/attendanceRoutes'));
+
 app.use('/api/announcements', require('./routes/announcements'));
+
 app.use('/api', require('./routes/staffClassroomRoutes'));
 
-// Home Route
+// ============================================================
+// ID CARD ROUTES
+// ============================================================
+
+const idCardRoutes = require('./routes/idCardRoutes');
+
+app.use('/api/admin/id-cards', idCardRoutes);
+
+// ============================================================
+// HOME ROUTE
+// ============================================================
+
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/index.html'));
+  res.sendFile(
+    path.join(__dirname, '../frontend/index.html')
+  );
 });
 
+// ============================================================
+// STAFF ROUTES
+// ============================================================
+
 app.get('/staff', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/dashboards/staff-directory.html'));
+  res.sendFile(
+    path.join(
+      __dirname,
+      '../frontend/dashboards/staff-directory.html'
+    )
+  );
 });
 
 app.get('/staff/add', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/dashboards/add-staff.html'));
+  res.sendFile(
+    path.join(
+      __dirname,
+      '../frontend/dashboards/add-staff.html'
+    )
+  );
 });
 
 app.get('/staff/:id', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/dashboards/staff-profile.html'));
+  res.sendFile(
+    path.join(
+      __dirname,
+      '../frontend/dashboards/staff-profile.html'
+    )
+  );
 });
 
+// ============================================================
+// TEACHER ROUTES
+// ============================================================
+
 app.get('/teachers', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/dashboards/teachers.html'));
+  res.sendFile(
+    path.join(
+      __dirname,
+      '../frontend/dashboards/teachers.html'
+    )
+  );
 });
 
 app.get('/teachers/:id', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/dashboards/teacher-profile.html'));
+  res.sendFile(
+    path.join(
+      __dirname,
+      '../frontend/dashboards/teacher-profile.html'
+    )
+  );
 });
 
-// Handle all frontend routes
+// ============================================================
+// FRONTEND FALLBACK
+// ============================================================
+
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/index.html'));
+  res.sendFile(
+    path.join(__dirname, '../frontend/index.html')
+  );
 });
 
-// MongoDB Connection
-mongoose.connect(
-  process.env.MONGODB_URI || 'mongodb://localhost:27017/school-erp'
-)
-.then(() => console.log('✅ MongoDB Connected'))
-.catch(err => console.log('❌ MongoDB Connection Error:', err));
+// ============================================================
+// MONGODB CONNECTION
+// ============================================================
 
-// Start Server
+const MONGODB_URI =
+  process.env.MONGODB_URI ||
+  'mongodb://localhost:27017/school-erp';
+
+mongoose
+  .connect(MONGODB_URI)
+  .then(() => {
+    console.log('✅ MongoDB Connected');
+  })
+  .catch((err) => {
+    console.error(
+      '❌ MongoDB Connection Error:',
+      err.message
+    );
+  });
+
+// ============================================================
+// ERROR HANDLER
+// ============================================================
+
+app.use((err, req, res, next) => {
+  console.error('❌ Server Error:', err);
+
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || 'Internal Server Error'
+  });
+});
+
+// ============================================================
+// START SERVER
+// ============================================================
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📱 Frontend running at http://localhost:${PORT}`);
+  console.log('==========================================');
+  console.log('🚀 School ERP Server Started');
+  console.log(`📱 Frontend: http://localhost:${PORT}`);
+  console.log(`🔗 API:      http://localhost:${PORT}/api`);
+  console.log(`🪪 ID Cards: http://localhost:${PORT}/api/admin/id-cards`);
+  console.log('==========================================');
 });
+
+// ============================================================
+// EXPORT APP
+// ============================================================
 
 module.exports = app;

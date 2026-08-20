@@ -165,15 +165,20 @@ async function getNextApplicationNo(academic_year) {
   const year = String(academic_year).split('-')[0];
   const prefix = `ADM-${year}-`;
 
-  // Use a deterministic sequence using documents count for the prefix.
-  // Note: Not perfect under heavy concurrency, but consistent with prior MySQL COUNT approach.
-  const cnt = await AdmissionApplication.countDocuments({
-    academic_year,
-    application_no: { $regex: `^${prefix}` },
-  });
-
-  const seq = String(cnt + 1).padStart(4, '0');
-  return `${prefix}${seq}`;
+  // Robust, collision-proof generation. The application_no doubles as the
+  // Student rollNo, so we must ensure it is not already used by EITHER an
+  // AdmissionApplication OR a Student (including orphaned rows left by a
+  // previously failed submit). Loop forward until a free number is found.
+  let seq = 0;
+  for (;;) {
+    seq += 1;
+    const appNo = `${prefix}${String(seq).padStart(4, '0')}`;
+    const [inAdm, inStudent] = await Promise.all([
+      AdmissionApplication.exists({ application_no: appNo }),
+      Student.exists({ rollNo: appNo }),
+    ]);
+    if (!inAdm && !inStudent) return appNo;
+  }
 }
 
 function moveTempToFinal(application_no) {
@@ -431,14 +436,21 @@ exports.createAdmission = [
         }
       }
 
-      const admissionDoc = await AdmissionApplication.create(row);
+const admissionDoc = await AdmissionApplication.create(row);
 
-      // Create corresponding Student + User + Fees (existing workflow expectations)
-      const { student } = await createUserAndStudentFromAdmission(req, admissionDoc);
+      try {
+        // Create corresponding Student + User + Fees (existing workflow expectations)
+        const { student } = await createUserAndStudentFromAdmission(req, admissionDoc);
 
-      // Link back
-      admissionDoc.studentId = student._id;
-      await admissionDoc.save();
+        // Link back
+        admissionDoc.studentId = student._id;
+        await admissionDoc.save();
+      } catch (innerErr) {
+        // Clean up the admission document if the linked Student/User/Fees
+        // creation fails, so we don't leave an orphaned application behind.
+        await AdmissionApplication.findByIdAndDelete(admissionDoc._id).catch(() => {});
+        throw innerErr;
+      }
 
       res.status(201).json({
         success: true,
@@ -446,7 +458,9 @@ exports.createAdmission = [
         id: admissionDoc._id,
       });
     } catch (err) {
-      res.status(500).json({ message: 'Server error', error: err.message });
+      // Log the full error server-side so the real cause is never lost.
+      console.error('[createAdmission] Error:', err);
+      res.status(500).json({ message: err?.message || 'Server error' });
     }
   },
 ];
@@ -540,8 +554,26 @@ exports.updateAdmissionStatus = async (req, res) => {
     const { id } = req.params;
     const { status, rejection_reason } = req.body;
 
-    const allowed = ['pending', 'under_review', 'approved', 'rejected', 'waitlisted'];
-    if (!allowed.includes(status)) return res.status(400).json({ message: 'Invalid status' });
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid admission ID' });
+    }
+
+    // Preserve the existing canonical database values while also accepting
+    // the labels displayed to administrators by the API.
+    const statusValues = {
+      pending: 'pending',
+      under_review: 'under_review',
+      approved: 'approved',
+      rejected: 'rejected',
+      waitlisted: 'waitlisted',
+      Pending: 'pending',
+      'Under Review': 'under_review',
+      Approved: 'approved',
+      Rejected: 'rejected',
+      Waitlisted: 'waitlisted',
+    };
+    const normalizedStatus = statusValues[status];
+    if (!normalizedStatus) return res.status(400).json({ message: 'Invalid status' });
 
     const reviewedBy = req.user?.userId || req.user?._id || null;
 
@@ -549,7 +581,7 @@ exports.updateAdmissionStatus = async (req, res) => {
       id,
       {
         $set: {
-          status,
+          status: normalizedStatus,
           rejection_reason: rejection_reason || null,
           reviewed_by: reviewedBy,
           reviewed_date: new Date(),
@@ -558,7 +590,14 @@ exports.updateAdmissionStatus = async (req, res) => {
       { new: true }
     );
 
-    res.json({ success: true, affectedRows: updated ? 1 : 0 });
+    if (!updated) return res.status(404).json({ message: 'Admission not found' });
+
+    res.json({
+      success: true,
+      message: 'Admission status updated successfully',
+      affectedRows: 1,
+      admission: { _id: updated._id, id: updated._id, status: updated.status },
+    });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }

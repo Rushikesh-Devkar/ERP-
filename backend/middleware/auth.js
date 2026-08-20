@@ -14,11 +14,21 @@ const authMiddleware = (req, res, next) => {
       return res.status(500).json({ message: 'Server misconfiguration: JWT_SECRET is not set' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
     next();
   } catch (error) {
-    res.status(401).json({ message: error?.message || 'Token is not valid' });
+    let message = 'Token is not valid';
+    if (error?.name === 'JsonWebTokenError') {
+      message = 'Invalid token. Please log in again.';
+    } else if (error?.name === 'TokenExpiredError') {
+      message = 'Your session has expired. Please log in again.';
+    } else if (error?.name === 'NotBeforeError') {
+      message = 'Token is not active yet. Please log in again.';
+    } else if (error?.message) {
+      message = error.message;
+    }
+    res.status(401).json({ message });
   }
 };
 

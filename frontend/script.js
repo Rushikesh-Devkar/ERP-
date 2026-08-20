@@ -7,9 +7,19 @@
     try{ return JSON.parse(localStorage.getItem('user')); }catch{ return null; }
   }
 
+function cleanToken(t){
+    if(!t) return '';
+    // Strip surrounding whitespace and quotes that may have been stored accidentally.
+    return String(t).replace(/^[\s"']+|[\s"']+$/g, '').trim();
+  }
+
   window.DashAPI = {
     apiCall: async function(endpoint, options = {}){
-      const token = getToken();
+      const token = cleanToken(getToken());
+      if(!token){
+        window.DashUI.logout();
+        throw new Error('No token found. Please log in again.');
+      }
       const config = {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -17,11 +27,24 @@
         },
         ...options,
       };
+      // If body is FormData, let the browser set the multipart Content-Type
+      // (with the proper boundary) instead of forcing application/json.
+      if(options.body instanceof FormData){
+        delete config.headers['Content-Type'];
+      }
       const res = await fetch(`${API_BASE}${endpoint}`, config);
       if(!res.ok){
-        if(res.status === 401) window.DashUI.logout();
-        const text = await res.text();
-        throw new Error(text || `Request failed (${res.status})`);
+        const text = await res.text().catch(() => '');
+        let message = text || `Request failed (${res.status})`;
+        try{
+          const parsed = JSON.parse(text);
+          if(parsed && parsed.message) message = parsed.message;
+        }catch{}
+        if(res.status === 401){
+          window.DashUI.logout();
+          throw new Error(message || 'Your session has expired. Please log in again.');
+        }
+        throw new Error(message);
       }
       // Some endpoints may return empty body; attempt json
       const contentType = res.headers.get('content-type') || '';
