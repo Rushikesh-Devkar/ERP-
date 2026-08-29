@@ -205,7 +205,63 @@ exports.listSections = async (req, res) => {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 };
+const ClassTeacher = require('../models/ClassTeacher');   // top pe require add kar
 
+// POST /api/admin/class-teacher
+// Ek staff ko ek class-section ka Class Teacher assign karta hai
+exports.assignClassTeacher = async (req, res) => {
+  try {
+    const { staffId, classId, sectionId } = req.body;
+    if (!staffId || !classId || !sectionId) {
+      return res.status(400).json({ message: 'staffId, classId and sectionId are required' });
+    }
+
+    // Ek class-section ka sirf EK hi class teacher ho sakta hai — purana assignment hatao
+    await ClassTeacher.deleteMany({ classId, sectionId });
+
+    const doc = await ClassTeacher.create({ staffId, classId, sectionId });
+    const populated = await doc.populate([
+      { path: 'staffId', select: 'fullName employeeId' },
+      { path: 'classId', select: 'name' },
+      { path: 'sectionId', select: 'name' },
+    ]);
+
+    res.status(201).json({ success: true, message: 'Class Teacher assigned successfully.', classTeacher: populated });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+// GET /api/admin/class-teacher?classId=&sectionId=
+// Current assignment dekhne ke liye
+exports.getClassTeacher = async (req, res) => {
+  try {
+    const { classId, sectionId } = req.query;
+    const query = {};
+    if (classId) query.classId = classId;
+    if (sectionId) query.sectionId = sectionId;
+
+    const rows = await ClassTeacher.find(query)
+      .populate('staffId', 'fullName employeeId')
+      .populate('classId', 'name')
+      .populate('sectionId', 'name');
+
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+// DELETE /api/admin/class-teacher/:id
+// Assignment hatane ke liye
+exports.removeClassTeacher = async (req, res) => {
+  try {
+    await ClassTeacher.findByIdAndDelete(req.params.id);
+    res.json({ success: true, message: 'Class Teacher assignment removed.' });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
 // ----------------------------
 // Subjects
 // ----------------------------

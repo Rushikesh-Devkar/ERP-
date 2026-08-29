@@ -169,7 +169,13 @@
             <div class="row g-2">
               <div class="col-md-6 mb-3">
                 <label class="form-label">Subject</label>
-                <input type="text" class="form-control" id="cf_subject" placeholder="e.g. Mathematics" />
+                <input
+  type="text"
+  class="form-control"
+  id="cf_subject"
+  placeholder="e.g. Mathematics"
+  required
+/>
               </div>
               <div class="col-md-6 mb-3">
                 <label class="form-label">Room Number</label>
@@ -411,15 +417,22 @@
         document.getElementById('classForm').addEventListener('submit', async (e) => {
           e.preventDefault();
           const id = document.getElementById('cf_classId').value;
-          const payload = {
-            academicYear: document.getElementById('cf_academicYear').value,
-            className: document.getElementById('cf_className').value.trim(),
-            section: document.getElementById('cf_section').value.trim(),
-            subject: document.getElementById('cf_subject').value.trim(),
-            roomNumber: document.getElementById('cf_roomNumber').value.trim(),
-            period: document.getElementById('cf_period').value.trim(),
-            remarks: document.getElementById('cf_remarks').value.trim(),
-          };
+          const subject = document.getElementById('cf_subject').value.trim();
+
+if (!subject) {
+  StaffCommon.showToast('Subject is required', 'error');
+  return;
+}
+
+const payload = {
+  academicYear: document.getElementById('cf_academicYear').value,
+  className: document.getElementById('cf_className').value.trim(),
+  section: document.getElementById('cf_section').value.trim(),
+  subject: subject,
+  roomNumber: document.getElementById('cf_roomNumber').value.trim(),
+  period: document.getElementById('cf_period').value.trim(),
+  remarks: document.getElementById('cf_remarks').value.trim(),
+};
           const btn = document.getElementById('classSaveBtn');
           btn.disabled = true;
           btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>Saving...';

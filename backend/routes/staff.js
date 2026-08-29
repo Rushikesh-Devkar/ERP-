@@ -6,8 +6,27 @@ const authMiddleware = require('../middleware/auth');
 const { requireRole } = require('../middleware/roleAccess');
 
 router.use(authMiddleware);
-router.use(requireRole(['staff']));
+router.use(requireRole(['staff', 'teacher']));
 
+const resultWorkflowController = require('../controllers/resultWorkflowController');
+const classResultController = require('../controllers/classResultController');
+
+router.get('/class-results/my-classes', classResultController.getMyClasses);
+router.get('/class-results/subjects', classResultController.getClassSubjects);
+router.get(
+  '/class-results/:classId/:sectionId',
+  classResultController.getClassResult
+);
+
+router.post(
+  '/class-results',
+  classResultController.saveClassResult
+);
+
+router.post(
+  '/class-results/:id/submit',
+  classResultController.submitClassResult
+);
 router.get('/profile', staffController.getMyProfile);
 router.get('/dashboard', staffController.getDashboard);
 router.get('/assignments', staffController.getAssignments);
@@ -16,6 +35,13 @@ router.post('/attendance', staffController.markAttendance);
 router.get('/attendance/review', staffController.getAttendanceForReview);
 router.patch('/attendance/:id/review', staffController.reviewAttendance);
 router.post('/marks', staffController.uploadMarks);
+router.get('/results/assignments', resultWorkflowController.getTeacherAssignments);
+router.get('/results/students', resultWorkflowController.getStudents);
+router.get('/results', resultWorkflowController.listTeacher);
+router.get('/results/:id', resultWorkflowController.getTeacherResult);
+router.post('/results', resultWorkflowController.createOrUpdate);
+router.put('/results/:id', resultWorkflowController.createOrUpdate);
+router.post('/results/:id/submit', resultWorkflowController.submit);
 router.post('/leaves', staffController.applyLeave);
 router.get('/leaves', staffController.getLeaveRequests);
 router.get('/leaves/stats', staffController.getLeaveStats);

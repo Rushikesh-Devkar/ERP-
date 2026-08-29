@@ -34,7 +34,7 @@ const Marks = require('../models/Marks');
 const LeaveRequest = require('../models/LeaveRequest');
 const Exam = require('../models/Exam');
 const AdmissionApplication = require('../models/AdmissionApplication');
-
+const Notification = require('../models/Notification');
 // ── Helpers ───────────────────────────────────────────────────────────────
 const escaped = (v) => String(v || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -80,7 +80,12 @@ const currentStaff = (userId) => Staff.findOne({ userId });
 const validStatuses = ['Present', 'Absent', 'Late', 'Leave', 'Half Day', 'Medical Leave', 'Approved Leave', 'Holiday'];
 
 async function isTeacherOwn(staffId, teacherClassId) {
-  return TeacherClass.exists({ _id: teacherClassId, teacherId: staffId });
+  return TeacherClass.exists({
+    _id: teacherClassId,
+    teacherId: staffId,
+    status: 'Active',
+    approvalStatus: 'APPROVED',
+  });
 }
 
 async function populateTeacherClass(doc) {
@@ -284,10 +289,21 @@ exports.createClass = async (req, res) => {
     const staff = await currentStaff(req.user.userId);
     if (!staff) return res.status(404).json({ message: 'Staff profile not found' });
 
-    const { academicYear, className, section, subject, roomNumber, period, remarks } = req.body;
-    if (!className || !section) {
-      return res.status(400).json({ message: 'Class Name and Section are required' });
-    }
+   const {
+  academicYear,
+  className,
+  section,
+  subject,
+  roomNumber,
+  period,
+  remarks
+} = req.body;
+
+if (!className || !section || !subject) {
+  return res.status(400).json({
+    message: 'Class Name, Section and Subject are required'
+  });
+}
 
     // find-or-create master data for Class/Section/Subject
     let classDoc = await Class.findOne({ name: className });
@@ -310,7 +326,7 @@ exports.createClass = async (req, res) => {
       academicYear: academicYear || '',
       className: className.trim(),
       section: section.trim(),
-      subject: subject.trim() || '',
+      subject: subject.trim(),
       roomNumber: roomNumber || '',
       period: period || '',
       remarks: remarks || '',
@@ -319,6 +335,8 @@ exports.createClass = async (req, res) => {
       subjectId: subjectDoc?._id || null,
       teacherName: staff.fullName || staff.firstName || '',
       students: [],
+        status: 'Pending',
+  approvalStatus: 'PENDING',
     };
 
     const teacherClass = new TeacherClass(payload);
@@ -343,9 +361,76 @@ exports.createClass = async (req, res) => {
       payload: { teacherClassId: teacherClass._id, className, section, subject, academicYear },
       audit: { teacherClassId: teacherClass._id },
     });
+    // ------------------------------------------------------------
+// Notify all admins about the new class request
+// ------------------------------------------------------------
+
+try {
+  const admins = await User.find({
+    role: 'admin',
+    status: 'Active',
+    accountActive: true,
+  }).select('_id');
+
+  if (admins.length) {
+    await Notification.insertMany(
+      admins.map((admin) => ({
+        userId: admin._id,
+        senderId: req.user.userId,
+
+        type: 'class_request_submitted',
+
+        entityRef: {
+          type: 'TeacherClass',
+          id: teacherClass._id,
+        },
+
+        message:
+          `New class request from ${
+            staff.fullName ||
+            staff.firstName ||
+            'Staff'
+          }: ${className.trim()} - ${section.trim()}${
+            subject?.trim()
+              ? ` (${subject.trim()})`
+              : ''
+          }.`,
+
+        status: 'unread',
+        priority: 'High',
+
+        link: '/admin-class-requests.html',
+
+        metadata: {
+          teacherClassId: teacherClass._id,
+          staffId: staff._id,
+          classId: classDoc._id,
+          sectionId: sectionDoc?._id || null,
+          subjectId: subjectDoc?._id || null,
+
+          className: className.trim(),
+          section: section.trim(),
+          subject: subject?.trim() || '',
+          academicYear: academicYear || '',
+
+          requestStatus: 'PENDING',
+        },
+      }))
+    );
+  }
+} catch (notificationError) {
+  // Notification failure should not make class creation fail.
+  console.warn(
+    'Class request notification error:',
+    notificationError.message
+  );
+}
 
     const populated = await populateTeacherClass(teacherClass);
-    res.status(201).json({ message: 'Teaching class created successfully', teacherClass: populated });
+   res.status(201).json({
+  message: 'Class request submitted successfully. Waiting for admin approval.',
+  teacherClass: populated
+});
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
   }

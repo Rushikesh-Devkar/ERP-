@@ -1,5 +1,6 @@
 // Simple School ERP System - Main Server File
-
+const dns = require('dns');
+dns.setServers(['1.1.1.1', '8.8.8.8']);
 const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
@@ -41,7 +42,7 @@ app.use('/api/admin', require('./routes/admin'));
 
 app.use('/api/admin', require('./routes/adminExtended'));
 
-app.use('/api/admin', require('./routes/resultUploadRoutes'));
+
 
 app.use('/api/school', require('./routes/school'));
 

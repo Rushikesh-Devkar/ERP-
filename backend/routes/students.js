@@ -4,6 +4,7 @@ const router = express.Router();
 const studentController = require('../controllers/studentController');
 const authMiddleware = require('../middleware/auth');
 const { requireRole } = require('../middleware/roleAccess');
+const resultWorkflowController = require('../controllers/resultWorkflowController');
 
 // All student routes require auth + student role
 router.use(authMiddleware);
@@ -34,8 +35,10 @@ router.get('/document-requests', studentController.getDocumentRequests);
 // Timetable
 router.get('/timetable', studentController.getTimetable);
 
-// Marks
+// Marks & Results
 router.get('/marks', studentController.getMarks);
+router.get('/results', resultWorkflowController.getStudentResults);
+router.get('/results/:id/marksheet', resultWorkflowController.getStudentMarksheet);
 
 // Exams
 router.get('/exams', studentController.getExams);
@@ -47,5 +50,3 @@ router.get('/payment-history', studentController.getPaymentHistory);
 router.get('/download-id-card', studentController.downloadIdCard);
 
 module.exports = router;
-
-

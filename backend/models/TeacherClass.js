@@ -49,7 +49,47 @@ const teacherClassSchema = new mongoose.Schema(
     // Teacher's own snapshot at creation (for display/search without joins)
     teacherName: { type: String, trim: true, default: '' },
 
-    status: { type: String, enum: ['Active', 'Archived'], default: 'Active' },
+    status: {
+  type: String,
+  enum: ['Pending', 'Active', 'Rejected', 'Archived'],
+  default: 'Pending',
+  index: true,
+},
+
+approvalStatus: {
+  type: String,
+  enum: ['PENDING', 'APPROVED', 'REJECTED'],
+  default: 'PENDING',
+  index: true,
+},
+
+approvedBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'User',
+  default: null,
+},
+
+approvedAt: {
+  type: Date,
+  default: null,
+},
+
+rejectedBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'User',
+  default: null,
+},
+
+rejectedAt: {
+  type: Date,
+  default: null,
+},
+
+rejectionReason: {
+  type: String,
+  trim: true,
+  default: '',
+},
   },
   { timestamps: true }
 );

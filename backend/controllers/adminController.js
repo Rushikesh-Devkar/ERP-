@@ -16,11 +16,7 @@ const AttendanceCorrection = require('../models/AttendanceCorrection');
 const LeaveRequest = require('../models/LeaveRequest');
 const LeaveHistory = require('../models/LeaveHistory');
 const LeaveApprovals = require('../models/LeaveApprovals');
-const StudentLeaveRecords = require('../models/StudentLeaveRecords');
-const StudentResults = require('../models/StudentResults');
-const ResultDocuments = require('../models/ResultDocuments');
-const ResultUploads = require('../models/ResultUploads');
-const UploadHistory = require('../models/UploadHistory');
+
 const DocumentRequest = require('../models/DocumentRequest');
 const Notification = require('../models/Notification');
 const StudentRemark = require('../models/StudentRemark');
@@ -427,18 +423,11 @@ exports.deleteStudent = async (req, res) => {
     const studentResults = await StudentResults.find({ studentId }).select('_id').lean();
     const studentResultIds = studentResults.map((r) => r._id);
     await ResultDocuments.deleteMany({ studentId });
-    await ResultDocuments.deleteMany({ studentResultId: { $in: studentResultIds } });
-    await UploadHistory.deleteMany({ studentResultId: { $in: studentResultIds } });
-    await StudentResults.deleteMany({ studentId });
-
-    // Result uploads - remove studentId from parsedFiles arrays
-    await ResultUploads.updateMany(
-      { 'parsedFiles.studentId': studentId },
-      { $pull: { parsedFiles: { studentId } } }
-    );
-
-    // Document requests
-    await DocumentRequest.deleteMany({ studentId });
+   const ResultSubmission = require('../models/ResultSubmission');
+await ResultSubmission.updateMany(
+  { 'entries.studentId': studentId },
+  { $pull: { entries: { studentId } } }
+);
 
     // Marks - remove studentId from entries arrays
     await Marks.updateMany(
