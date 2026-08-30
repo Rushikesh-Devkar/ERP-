@@ -15,6 +15,7 @@ const API_BASE_URL = '/api';
 
 let currentResult = null;
 let currentClass = null;
+let currentSection = null;
 let resultModal = null;
 
 
@@ -30,7 +31,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadStaffProfile();
 
-    loadMyClasses();
+    // Remember the last-used Academic Year / Examination so the
+    // teacher doesn't have to retype it every time they open this
+    // page -- and auto-load classes immediately if we have both.
+    try {
+        const savedYear = localStorage.getItem('staffResults_academicYear');
+        const savedExam = localStorage.getItem('staffResults_examName');
+
+        if (savedYear) {
+            document.getElementById('academicYear').value = savedYear;
+        }
+        if (savedExam) {
+            document.getElementById('examName').value = savedExam;
+        }
+    } catch (e) {
+        // localStorage unavailable - ignore, fall back to manual entry
+    }
+
+    const hasSavedExam =
+        document.getElementById('examName').value.trim();
+
+    if (hasSavedExam) {
+        loadMyClasses();
+    }
 
 });
 
@@ -106,6 +129,15 @@ async function loadMyClasses() {
         );
 
         return;
+    }
+
+    // Remember this choice so the page can auto-fill and
+    // auto-load next time (see the DOMContentLoaded handler above).
+    try {
+        localStorage.setItem('staffResults_academicYear', academicYear);
+        localStorage.setItem('staffResults_examName', examName);
+    } catch (e) {
+        // localStorage unavailable - ignore
     }
 
 
@@ -261,6 +293,11 @@ function createClassCard(classroom) {
         classroom.id ||
         classroom.classId;
 
+    const sectionId =
+        classroom.sectionId ||
+        classroom.section?._id ||
+        '';
+
 
     const className =
         classroom.className ||
@@ -368,7 +405,7 @@ function createClassCard(classroom) {
 
             <button
                 class="btn btn-primary w-100"
-                onclick="openClassResult('${id}')">
+                onclick="openClassResult('${id}', '${sectionId}')">
 
                 <i class="fa-solid fa-pen-to-square"></i>
 
@@ -387,9 +424,10 @@ function createClassCard(classroom) {
 // OPEN CLASS RESULT
 // ============================================================
 
-async function openClassResult(classId) {
+async function openClassResult(classId, sectionId) {
 
     currentClass = classId;
+    currentSection = sectionId;
 
 
     const academicYear =
@@ -413,6 +451,16 @@ async function openClassResult(classId) {
         return;
     }
 
+    if (!sectionId) {
+
+        showMessage(
+            'Section information missing for this class. Please reload the page and try again.',
+            'danger'
+        );
+
+        return;
+    }
+
 
     try {
 
@@ -420,13 +468,17 @@ async function openClassResult(classId) {
 
 
         /*
-         * Try to find existing result.
+         * GET /staff/class-results/:classId/:sectionId returns a
+         * flat DRAFT-shaped object (resultId, class, section, subjects,
+         * students...) EVEN when no ClassResult document exists yet
+         * (backend auto-builds a draft view from the class roster).
+         * We build a displayResult()-compatible object from it directly
+         * -- no separate "create" round trip needed just to open a class.
          */
 
         const url =
-            `/staff/class-results?` +
-            `classId=${encodeURIComponent(classId)}` +
-            `&academicYear=${encodeURIComponent(academicYear)}` +
+            `/staff/class-results/${encodeURIComponent(classId)}/${encodeURIComponent(sectionId)}` +
+            `?academicYear=${encodeURIComponent(academicYear)}` +
             `&examName=${encodeURIComponent(examName)}`;
 
 
@@ -434,51 +486,36 @@ async function openClassResult(classId) {
             await apiFetch(url);
 
 
-        if (
-            response.ok &&
-            response.data
-        ) {
+        if (!response.ok || !response.data) {
 
-            const results =
-                response.data.results ||
-                response.data.data ||
-                [];
-
-
-            if (Array.isArray(results) && results.length) {
-
-                await displayResult(
-                    results[0]
-                );
-
-                return;
-            }
-
-
-            if (
-                response.data.result
-            ) {
-
-                await displayResult(
-                    response.data.result
-                );
-
-                return;
-            }
-
+            throw new Error(
+                response.data?.message ||
+                'Unable to load class result'
+            );
         }
 
 
-        /*
-         * No existing result.
-         * Create a new draft.
-         */
+        const data = response.data;
 
-        await createNewResult(
-            classId,
-            academicYear,
-            examName
-        );
+        const builtResult = {
+            _id: data.resultId,
+            academicYear: data.academicYear || academicYear,
+            examName: data.examName || examName,
+            classId: data.class
+                ? { _id: data.class.id, name: data.class.name }
+                : null,
+            sectionId: data.section
+                ? { _id: data.section.id, name: data.section.name }
+                : null,
+            status: data.status || 'DRAFT',
+            subjects: data.subjects || [],
+            students: data.students || [],
+            submittedAt: data.submittedAt || null,
+            declaredAt: data.declaredAt || null,
+            sendBackReason: data.sendBackReason || ''
+        };
+
+        await displayResult(builtResult);
 
     } catch (error) {
 
@@ -505,6 +542,7 @@ async function openClassResult(classId) {
 
 async function createNewResult(
     classId,
+    sectionId,
     academicYear,
     examName
 ) {
@@ -520,6 +558,8 @@ async function createNewResult(
                     body: JSON.stringify({
 
                         classId,
+
+                        sectionId,
 
                         academicYear,
 
@@ -1271,14 +1311,47 @@ async function saveResult() {
 
     try {
 
+        /*
+         * There is no PUT /class-results/:id route -- saveClassResult
+         * (POST /class-results) is an upsert: it finds the existing
+         * ClassResult by teacher+class+section+exam+year and updates
+         * it, or creates it if it doesn't exist yet. So "Save Record"
+         * uses the SAME endpoint as first-time creation, just with the
+         * current subjects + freshly collected marks attached.
+         */
+
+        const classIdValue =
+            currentResult.classId?._id ||
+            currentResult.classId;
+
+        const sectionIdValue =
+            currentResult.sectionId?._id ||
+            currentResult.sectionId;
+
+        const subjectsPayload =
+            (currentResult.subjects || []).map(
+                (subject) => ({
+                    subjectId:
+                        subject.subjectId ||
+                        subject._id,
+                    maxMarks:
+                        subject.maxMarks || 100
+                })
+            );
+
         const response =
             await apiFetch(
-                `/staff/class-results/${resultId}`,
+                '/staff/class-results',
                 {
-                    method: 'PUT',
+                    method: 'POST',
 
                     body: JSON.stringify({
 
+                        academicYear: currentResult.academicYear,
+                        examName: currentResult.examName,
+                        classId: classIdValue,
+                        sectionId: sectionIdValue,
+                        subjects: subjectsPayload,
                         students
 
                     })
@@ -1583,17 +1656,41 @@ async function submitResult() {
     try {
 
         /*
-         * First save latest marks.
+         * First save latest marks (upsert via POST, same as saveResult()).
          */
+
+        const classIdValue =
+            currentResult.classId?._id ||
+            currentResult.classId;
+
+        const sectionIdValue =
+            currentResult.sectionId?._id ||
+            currentResult.sectionId;
+
+        const subjectsPayload =
+            (currentResult.subjects || []).map(
+                (subject) => ({
+                    subjectId:
+                        subject.subjectId ||
+                        subject._id,
+                    maxMarks:
+                        subject.maxMarks || 100
+                })
+            );
 
         const saveResponse =
             await apiFetch(
-                `/staff/class-results/${resultId}`,
+                '/staff/class-results',
                 {
-                    method: 'PUT',
+                    method: 'POST',
 
                     body: JSON.stringify({
 
+                        academicYear: currentResult.academicYear,
+                        examName: currentResult.examName,
+                        classId: classIdValue,
+                        sectionId: sectionIdValue,
+                        subjects: subjectsPayload,
                         students
 
                     })
@@ -1610,6 +1707,18 @@ async function submitResult() {
 
         }
 
+        // The upsert response carries the authoritative resultId,
+        // important the very first time this class result is created.
+        const savedResult =
+            saveResponse.data.result ||
+            saveResponse.data.data ||
+            saveResponse.data;
+
+        const finalResultId =
+            savedResult._id ||
+            savedResult.id ||
+            resultId;
+
 
         /*
          * Then submit.
@@ -1617,7 +1726,7 @@ async function submitResult() {
 
         const submitResponse =
             await apiFetch(
-                `/staff/class-results/${resultId}/submit`,
+                `/staff/class-results/${finalResultId}/submit`,
                 {
                     method: 'POST'
                 }

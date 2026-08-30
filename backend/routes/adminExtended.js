@@ -1,6 +1,8 @@
 // Admin Extended Routes - adds APIs for missing sidebar features
 const classResultAdminController =
   require('../controllers/classResultAdminController');
+const adminClassRequestController =
+  require('../controllers/adminClassRequestController');
 const express = require('express');
 const router = express.Router();
 
@@ -104,4 +106,29 @@ router.post(
   '/class-results/:id/declare',
   classResultAdminController.declareResult
 );
+
+// ============================================================
+// STAFF-CREATED CLASS REQUEST APPROVAL
+// ============================================================
+
+router.get(
+  '/class-requests/stats',
+  adminClassRequestController.getStats
+);
+
+router.get(
+  '/class-requests',
+  adminClassRequestController.listRequests
+);
+
+router.post(
+  '/class-requests/:id/approve',
+  adminClassRequestController.approveRequest
+);
+
+router.post(
+  '/class-requests/:id/reject',
+  adminClassRequestController.rejectRequest
+);
+
 module.exports = router;

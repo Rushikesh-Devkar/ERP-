@@ -251,6 +251,12 @@
             : 'Not marked yet';
           const pctTone = attPct >= 75 ? 'dash-pct-good' : (attPct >= 50 ? 'dash-pct-warn' : 'dash-pct-bad');
           const cid = c._id;
+          const approvalStatus = c.approvalStatus || 'PENDING';
+          const approvalBadge = approvalStatus === 'APPROVED'
+            ? '<span class="badge badge-green rounded-pill"><i class="fa-solid fa-circle-check me-1"></i>Active</span>'
+            : approvalStatus === 'REJECTED'
+              ? '<span class="badge badge-red rounded-pill" title="' + StaffCommon.esc(c.rejectionReason || '') + '"><i class="fa-solid fa-circle-xmark me-1"></i>Rejected by Admin</span>'
+              : '<span class="badge badge-amber rounded-pill"><i class="fa-solid fa-clock me-1"></i>Pending Admin Approval</span>';
 
           return `
             <div class="col-12 col-md-6 col-xl-4">
@@ -260,7 +266,7 @@
                   <div class="flex-grow-1 min-width-0">
                     <div class="class-name">${name} - ${section}</div>
                     <div class="class-section">${subject || 'General'}</div>
-                    <div class="mt-1"><span class="badge badge-soft rounded-pill">${year}</span></div>
+                    <div class="mt-1 d-flex gap-1 flex-wrap"><span class="badge badge-soft rounded-pill">${year}</span>${approvalBadge}</div>
                   </div>
                 </div>
                 <div class="d-flex gap-3 mb-3 flex-wrap">
@@ -299,6 +305,9 @@
                   </a>
                   <button class="btn btn-sm btn-soft rounded-pill" onclick="openEditModal('${cid}')">
                     <i class="fa-solid fa-pen me-1"></i>Edit Class
+                  </button>
+                  <button class="btn btn-sm btn-soft rounded-pill text-danger" onclick="confirmDeleteClass('${cid}', '${name} - ${section}')">
+                    <i class="fa-solid fa-trash me-1"></i>Delete
                   </button>
                 </div>
               </div>
@@ -412,6 +421,20 @@
       }
       window.openEditModal = openEditModal;
 
+      // ── Delete (archive) a teaching class ──────────────────────────
+      async function confirmDeleteClass(id, label) {
+        const ok = window.confirm('Delete "' + label + '"?\n\nThis will remove the class from your list. This cannot be undone from here.');
+        if (!ok) return;
+        try {
+          await StaffAPI.archiveClassroomClass(id);
+          StaffCommon.showToast('Class deleted successfully', 'success');
+          loadData();
+        } catch (err) {
+          StaffCommon.showToast('Failed to delete: ' + err.message, 'error');
+        }
+      }
+      window.confirmDeleteClass = confirmDeleteClass;
+
       // ── Save class (create or update) ─────────────────────────────
       document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('classForm').addEventListener('submit', async (e) => {
@@ -475,4 +498,3 @@ const payload = {
   </script>
 </body>
 </html>
-

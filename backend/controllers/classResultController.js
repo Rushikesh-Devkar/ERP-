@@ -291,7 +291,7 @@ const teacherClassAssignments =
 
 // Combine both sources
 const allAssignments = [
-  ...assignments,
+  ...classTeacherassignments,
   ...teacherClassAssignments
 ];
 

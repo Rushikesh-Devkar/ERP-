@@ -30,6 +30,15 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 // API ROUTES
 // ============================================================
 
+// Never let the browser cache API responses (was causing 304s that
+// served stale data after creates/updates).
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  next();
+});
+
 app.use('/api/auth', require('./routes/auth'));
 
 app.use('/api/students', require('./routes/students'));

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Requests - School ERP</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .glass-title { color: rgba(27, 42, 74, .95) !important; font-weight: 900; }
+    .table-modern td, .table-modern th { border-color: rgba(255, 255, 255, .08) !important; }
+    .card-glass-light { background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
+    .page-shell { padding: 24px 0; }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 1.25rem;
+      transition: transform 0.2s ease;
+    }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .status-pill { font-weight: 700; font-size: .72rem; letter-spacing: .02em; }
+  </style>
+</head>
+<body>
+  <div class="app-shell d-flex">
+    <!-- Sidebar -->
+    <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">
+      <div class="sidebar-brand">
+        <div class="brand-mark">🏫</div>
+        <div class="brand-text">
+          <strong>School ERP</strong>
+          <span>Admin Console</span>
+        </div>
+      </div>
+
+      <div class="px-2 pb-3">
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-soft rounded-pill" onclick="DashUI.sidebarToggle()" title="Collapse sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
+        <a class="nav-link" href="#" data-nav="dashboard" onclick="location.href='admin-dashboard.html'">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-link" href="./students.html" data-nav="students">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span>Students</span>
+        </a>
+        <a class="nav-link" href="#" onclick="location.href='exams-results.html'" data-nav="exams_results">
+          <i class="fa-solid fa-award"></i>
+          <span>Exams &amp; Results</span>
+        </a>
+        <a class="nav-link" href="#" onclick="location.href='class-result-approval.html'" data-nav="class_result_approval">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span>Class Result Declaration</span>
+        </a>
+        <a class="nav-link active" href="#" onclick="location.href='admin-class-requests.html'" data-nav="class_requests">
+          <i class="fa-solid fa-bell-concierge"></i>
+          <span>Class Requests</span>
+          <span id="sidebarPendingBadge" class="badge bg-danger rounded-pill ms-auto d-none">0</span>
+        </a>
+        <a class="nav-link mt-2" href="#" onclick="DashUI.logout()">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main flex-fill">
+      <div class="topbar py-3">
+        <div class="container-fluid px-3 px-md-4">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex d-md-none">
+              <button class="btn btn-soft rounded-pill" onclick="DashUI.sidebarToggle()" aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+              </button>
+            </div>
+            <div class="flex-grow-1">
+              <div class="fw-bold" style="color:rgba(27,42,74,.82);">Class Requests</div>
+              <div class="text-muted small">Approve or reject teaching classes created by staff/teachers</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <div class="dropdown">
+                <button class="btn btn-soft dropdown-toggle rounded-pill" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="fa-solid fa-circle-user me-2"></i>
+                  <span class="d-none d-md-inline">Admin</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="#" onclick="DashUI.logout()"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container-fluid">
+        <div class="main-inner page-shell">
+          <div class="p-3 p-md-4">
+
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+              <div>
+                <h4 class="m-0 glass-title"><i class="fa-solid fa-bell-concierge me-2"></i>Class Requests</h4>
+                <div class="text-muted fw-bold small">When a teacher creates a new teaching class, it needs your approval before it becomes active.</div>
+              </div>
+              <button class="btn btn-soft rounded-pill" onclick="ClassRequests.init()"><i class="fa-solid fa-rotate me-2"></i>Refresh</button>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+              <div class="col-6 col-md-4">
+                <div class="kpi-card text-center border-warning">
+                  <div class="text-warning small fw-bold"><i class="fa-solid fa-clock me-1"></i>Pending</div>
+                  <div class="fs-4 fw-black mt-1 text-warning" id="stat_pending">—</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="kpi-card text-center border-success">
+                  <div class="text-success small fw-bold"><i class="fa-solid fa-circle-check me-1"></i>Approved</div>
+                  <div class="fs-4 fw-black mt-1 text-success" id="stat_approved">—</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="kpi-card text-center border-danger">
+                  <div class="text-danger small fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i>Rejected</div>
+                  <div class="fs-4 fw-black mt-1 text-danger" id="stat_rejected">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filter tabs -->
+            <ul class="nav nav-pills mb-3 gap-2" id="requestTabs" role="tablist">
+              <li class="nav-item">
+                <button class="nav-link active" data-status="PENDING" onclick="ClassRequests.setFilter('PENDING', this)">
+                  <i class="fa-solid fa-clock me-2"></i>Pending
+                </button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link" data-status="APPROVED" onclick="ClassRequests.setFilter('APPROVED', this)">
+                  <i class="fa-solid fa-circle-check me-2"></i>Approved
+                </button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link" data-status="REJECTED" onclick="ClassRequests.setFilter('REJECTED', this)">
+                  <i class="fa-solid fa-circle-xmark me-2"></i>Rejected
+                </button>
+              </li>
+            </ul>
+
+            <!-- Table -->
+            <div class="card-glass-light p-3">
+              <div class="table-responsive">
+                <table class="table table-modern align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Teacher</th>
+                      <th>Class</th>
+                      <th>Subject</th>
+                      <th>Academic Year</th>
+                      <th>Requested On</th>
+                      <th>Status</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="requestsTbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Reject Reason Modal -->
+  <div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content card-glass">
+        <div class="modal-header border-bottom" style="border-color:rgba(255,255,255,.1)!important;">
+          <h5 class="modal-title text-danger"><i class="fa-solid fa-circle-xmark me-2"></i>Reject Class Request</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label fw-bold small">Reason for rejection (required)</label>
+          <textarea class="form-control rounded-3" id="rejectReasonInput" rows="3" placeholder="e.g. Duplicate class already exists for this section."></textarea>
+        </div>
+        <div class="modal-footer border-top" style="border-color:rgba(255,255,255,.1)!important;">
+          <button type="button" class="btn btn-soft rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger rounded-pill px-4" onclick="ClassRequests.confirmReject()">
+            <i class="fa-solid fa-xmark me-2"></i>Reject
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../script.js"></script>
+  <script src="admin-class-requests.js"></script>
+</body>
+</html>

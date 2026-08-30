@@ -25,6 +25,7 @@ function cleanToken(t){
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
+        cache: 'no-store',
         ...options,
       };
       // If body is FormData, let the browser set the multipart Content-Type
@@ -256,4 +257,3 @@ function cleanToken(t){
     }
   };
 })();
-
