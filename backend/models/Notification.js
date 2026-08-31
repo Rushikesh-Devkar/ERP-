@@ -22,6 +22,7 @@ const notificationSchema = new mongoose.Schema(
         'class_request_submitted',
 'class_request_approved',
 'class_request_rejected',
+'notice_reply',
       ],
       required: true,
     },
@@ -45,4 +46,3 @@ notificationSchema.index({ type: 1, createdAt: -1 });
 notificationSchema.index({ senderId: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Notification', notificationSchema);
-

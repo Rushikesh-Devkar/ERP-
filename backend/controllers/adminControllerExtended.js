@@ -407,7 +407,7 @@ exports.payFee = async (req, res) => {
 // ----------------------------
 exports.createNotice = async (req, res) => {
   try {
-    const { title, content, type = 'Notice', audienceRole = 'all' } = req.body;
+    const { title, content, type = 'Notice', audienceRole = 'all', targetStaffIds } = req.body;
     if (!title || !content) return res.status(400).json({ message: 'title and content are required' });
 
     const announcement = await Announcement.create({
@@ -423,12 +423,37 @@ exports.createNotice = async (req, res) => {
       endDate: req.body.endDate || null,
     });
 
-    // Also create notifications (best-effort)
-    await Notification.insertMany([
-      // we cannot enumerate users without more querying; keep minimal.
-    ]).catch(() => {});
+    // ── Fan out a real Notification to the intended recipients ──────────
+    // If specific staff were chosen, notify only them. Otherwise notify
+    // every active staff member (broadcast).
+    let recipientUserIds = [];
 
-    res.status(201).json(announcement);
+    if (Array.isArray(targetStaffIds) && targetStaffIds.length) {
+      const staffDocs = await Staff.find({ _id: { $in: targetStaffIds } }).select('userId').lean();
+      recipientUserIds = staffDocs.map((s) => s.userId).filter(Boolean);
+    } else {
+      const staffDocs = await Staff.find({}).select('userId').lean();
+      recipientUserIds = staffDocs.map((s) => s.userId).filter(Boolean);
+    }
+
+    if (recipientUserIds.length) {
+      await Notification.insertMany(
+        recipientUserIds.map((uid) => ({
+          userId: uid,
+          senderId: req.user?.userId,
+          type: 'new_announcement',
+          entityRef: { type: 'Announcement', id: announcement._id },
+          message: `${title}: ${content}`.slice(0, 300),
+          status: 'unread',
+          priority: 'Medium',
+        }))
+      ).catch((err) => console.warn('Notice notification fan-out error:', err.message));
+    }
+
+    res.status(201).json({
+      ...announcement.toObject(),
+      notifiedCount: recipientUserIds.length
+    });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
@@ -443,6 +468,34 @@ exports.listNotices = async (req, res) => {
     }).sort({ createdAt: -1 }).limit(50);
 
     res.json(notices);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+// Mark one of the admin's own notifications as read.
+exports.markMessageRead = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const uid = req.user?.userId;
+    const updated = await Notification.findOneAndUpdate(
+      { _id: id, userId: uid },
+      { status: 'read' },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ message: 'Notification not found' });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+// Mark all of the admin's own notifications as read.
+exports.markAllMessagesRead = async (req, res) => {
+  try {
+    const uid = req.user?.userId;
+    await Notification.updateMany({ userId: uid, status: 'unread' }, { status: 'read' });
+    res.json({ message: 'All notifications marked as read' });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
@@ -1016,5 +1069,3 @@ exports.getStaffOnLeave = async (req, res) => {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 };
-
-

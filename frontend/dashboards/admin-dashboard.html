@@ -66,20 +66,24 @@
           <i class="fa-solid fa-layer-group"></i>
           <span>Classes</span>
         </a>
+
+       
+
+
+        <a class="nav-link" href="#" onclick="adminNavigate('exams_results')" data-nav="exams_results">
+          <i class="fa-solid fa-award"></i>
+          <span>Exams & Results</span>
+        </a>
+
         <a class="nav-link" href="#" onclick="location.href='./class-result-approval.html'" data-nav="class_result_approval">
-  <i class="fa-solid fa-clipboard-check"></i>
-  <span>Class Result Declaration</span>
-</a>
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span>Class Result Declaration</span>
+        </a>
 
-<a class="nav-link" href="#" onclick="location.href='./admin-class-requests.html'" data-nav="class_requests">
-  <i class="fa-solid fa-bell-concierge"></i>
-  <span>Class Requests</span>
-</a>
-
-       
-
-
-       
+        <a class="nav-link" href="#" onclick="location.href='./admin-class-requests.html'" data-nav="class_requests">
+          <i class="fa-solid fa-bell-concierge"></i>
+          <span>Class Requests</span>
+        </a>
 
         <a class="nav-link" href="#" onclick="adminNavigate('fee_collection')" data-nav="fee_collection">
           <i class="fa-solid fa-receipt"></i>
@@ -99,7 +103,7 @@
           <i class="fa-solid fa-users-gear"></i>
           <span>User Management</span>
         </a>
-        <a class="nav-link" href="#" onclick="adminNavigate('notices')" data-nav="notices">
+        <a class="nav-link" href="./notices.html" onclick="adminNavigate('notices')" data-nav="notices">
           <i class="fa-solid fa-bullhorn"></i>
           <span>Notices</span>
         </a>
@@ -144,13 +148,10 @@
 
 
             <div class="d-flex align-items-center gap-2">
-              <button class="btn btn-soft rounded-pill px-3" title="Notifications" onclick="window.dispatchEvent(new CustomEvent('dash:toast', {detail:'Notifications'}))">
+              <button id="notifBellBtn" class="btn btn-soft rounded-pill px-3" title="Notifications" onclick="openNotificationCenter()">
                 <i class="fa-solid fa-bell"></i>
                 <span class="ms-2 d-none d-sm-inline">Notifications</span>
-              </button>
-              <button class="btn btn-soft rounded-pill px-3" title="Messages" onclick="window.dispatchEvent(new CustomEvent('dash:toast', {detail:'Messages'}))">
-                <i class="fa-regular fa-message"></i>
-                <span class="ms-2 d-none d-sm-inline">Messages</span>
+                <span id="notifBellBadge" class="d-none">0</span>
               </button>
 
               <div class="dropdown">
@@ -359,7 +360,7 @@
                     <div class="card-glass p-3">
                       <div class="d-flex align-items-center justify-content-between mb-2">
                         <h5 class="glass-title m-0"><i class="fa-solid fa-file-signature me-2"></i>Recent Admissions</h5>
-                        <a href="#" onclick="AppViews.render('dashboard')" class="text-decoration-none" style="color:rgba(33,212,253,.95); font-weight:800;">View all</a>
+                        <a href="./admissions.html" onclick="AppViews.render('dashboard')" class="text-decoration-none" style="color:rgba(33,212,253,.95); font-weight:800;">View all</a>
                       </div>
                       <div class="table-responsive">
                         <table class="table table-modern mb-0">
@@ -385,7 +386,7 @@
                     <div class="card-glass p-3">
                       <div class="d-flex align-items-center justify-content-between mb-2">
                         <h5 class="glass-title m-0"><i class="fa-solid fa-clipboard-check me-2"></i>Recent Leave Requests</h5>
-                        <a href="#" onclick="AppViews.render('dashboard')" class="text-decoration-none" style="color:rgba(33,212,253,.95); font-weight:800;">View all</a>
+                        <a href="./leave-management.html" onclick="AppViews.render('dashboard')" class="text-decoration-none" style="color:rgba(33,212,253,.95); font-weight:800;">View all</a>
                       </div>
                       <div class="table-responsive">
                         <table class="table table-modern mb-0">
@@ -445,52 +446,19 @@
 
               <!-- Right: Notification Center + Dynamic content -->
               <div class="col-12 col-xl-4">
-                <div class="card-glass p-3 h-100">
+                <div class="card-glass p-3 h-100" id="notificationCenterCard">
                   <div class="d-flex align-items-center justify-content-between mb-3">
                     <h5 class="glass-title m-0"><i class="fa-solid fa-bell me-2"></i>Notification Center</h5>
-                    <span class="badge badge-soft rounded-pill">Admin</span>
+                    <div class="d-flex align-items-center gap-2">
+                      <button class="btn btn-sm btn-soft rounded-pill" onclick="markAllNotificationsRead()" title="Mark all as read">
+                        <i class="fa-solid fa-check-double"></i>
+                      </button>
+                      <span class="badge badge-soft rounded-pill">Admin</span>
+                    </div>
                   </div>
 
                   <div class="d-flex flex-column gap-2" id="notifList">
-                    <div class="d-flex align-items-start justify-content-between gap-2 p-2" style="border:1px solid rgba(255,255,255,.10); border-radius:14px; background:rgba(255,255,255,.03);">
-                      <div>
-                        <div class="fw-bold"><i class="fa-solid fa-hourglass-half me-2" style="color:rgba(245,158,11,.95)"></i>Pending Leave Requests</div>
-                        <div class="text-muted" style="color:rgba(234,240,255,.65)!important;">2 requests need approval.</div>
-                      </div>
-                      <button class="btn btn-sm btn-soft rounded-pill" onclick="AppViews.render('dashboard')">Review</button>
-                    </div>
-
-                    <div class="d-flex align-items-start justify-content-between gap-2 p-2" style="border:1px solid rgba(255,255,255,.10); border-radius:14px; background:rgba(255,255,255,.03);">
-                      <div>
-                        <div class="fw-bold"><i class="fa-solid fa-circle-exclamation me-2" style="color:rgba(245,158,11,.95)"></i>Pending Fee Payments</div>
-                        <div class="text-muted" style="color:rgba(234,240,255,.65)!important;">₹180,000 pending.</div>
-                      </div>
-                      <button class="btn btn-sm btn-soft rounded-pill" onclick="AppViews.render('dashboard')">Manage</button>
-                    </div>
-
-                    <div class="d-flex align-items-start justify-content-between gap-2 p-2" style="border:1px solid rgba(255,255,255,.10); border-radius:14px; background:rgba(255,255,255,.03);">
-                      <div>
-                        <div class="fw-bold"><i class="fa-solid fa-user-plus me-2" style="color:rgba(33,212,253,.95)"></i>New Admissions</div>
-                        <div class="text-muted" style="color:rgba(234,240,255,.65)!important;">1 application received.</div>
-                      </div>
-                      <button class="btn btn-sm btn-soft rounded-pill" onclick="AppViews.render('dashboard')">Open</button>
-                    </div>
-
-                    <div class="d-flex align-items-start justify-content-between gap-2 p-2" style="border:1px solid rgba(255,255,255,.10); border-radius:14px; background:rgba(255,255,255,.03);">
-                      <div>
-                        <div class="fw-bold"><i class="fa-solid fa-file-lines me-2" style="color:rgba(109,94,252,.95)"></i>Document Requests</div>
-                        <div class="text-muted" style="color:rgba(234,240,255,.65)!important;">3 documents in queue.</div>
-                      </div>
-                      <button class="btn btn-sm btn-soft rounded-pill" onclick="AppViews.render('dashboard')">View</button>
-                    </div>
-
-                    <div class="d-flex align-items-start justify-content-between gap-2 p-2" style="border:1px solid rgba(255,255,255,.10); border-radius:14px; background:rgba(255,255,255,.03);">
-                      <div>
-                        <div class="fw-bold"><i class="fa-solid fa-shield-halved me-2" style="color:rgba(34,197,94,.95)"></i>Attendance Alerts</div>
-                        <div class="text-muted" style="color:rgba(234,240,255,.65)!important;">Daily alerts configured.</div>
-                      </div>
-                      <button class="btn btn-sm btn-soft rounded-pill" onclick="AppViews.render('dashboard')">Alerts</button>
-                    </div>
+                    <div class="text-center text-muted py-4"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading notifications...</div>
                   </div>
 
                 </div>
@@ -611,39 +579,15 @@
             <section class="mt-3">
               <div id="mainContent" class="d-none"></div>
               <div id="wiredArea">
-
-                <div class="card-glass-light p-3">
-                  <div class="d-flex align-items-center justify-content-between">
-                    <h5 class="glass-title m-0"><i class="fa-solid fa-layer-group me-2"></i>Admin Workflow Center</h5>
-                    <span class="badge rounded-pill bg-transparent" style="border:1px solid rgba(27,42,74,.15); color:rgba(27,42,74,.7);">Demo + wired endpoints</span>
-                  </div>
-                  <p class="mb-0" style="color:rgba(27,42,74,.65)!important;">
-                    Student/Staff add and list are wired to existing backend endpoints.
-                    All other navigation items use safe placeholders.
-                  </p>
-                </div>
-
-                <div class="row g-3 mt-3">
-                  <div class="col-12 col-lg-6">
-                    <div class="card-glass p-3">
-                      <div class="d-flex align-items-center justify-content-between mb-2">
-                        <h5 class="glass-title m-0"><i class="fa-solid fa-user-graduate me-2"></i>Student Management (wired)</h5>
-                        <button class="btn btn-sm btn-soft rounded-pill" onclick="loadStudents()"><i class="fa-solid fa-rotate"></i> Refresh</button>
-                      </div>
-                      <div id="studentsBox">Loading students...</div>
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="card-glass p-3">
-                      <div class="d-flex align-items-center justify-content-between mb-2">
-                        <h5 class="glass-title m-0"><i class="fa-solid fa-user-tie me-2"></i>Staff Management (wired)</h5>
-                        <button class="btn btn-sm btn-soft rounded-pill" onclick="loadStaff()"><i class="fa-solid fa-rotate"></i> Refresh</button>
-                      </div>
-                      <div id="staffBox">Loading staff...</div>
-                    </div>
-                  </div>
-                </div>
+                <!--
+                  The old "Admin Workflow Center" demo panel was removed
+                  (too cluttered once real student/staff counts grow).
+                  These two boxes stay in the DOM but hidden -- loadStudents()
+                  and loadStaff() still populate them to keep the KPI counts
+                  (Total Students / Total Staff) above accurate.
+                -->
+                <div id="studentsBox" class="d-none"></div>
+                <div id="staffBox" class="d-none"></div>
               </div>
             </section>
 
@@ -1118,11 +1062,56 @@ function setWidgetDefaults(){
           case 'notices':
             showLoading('Notices');
             {
-              const items = await apiCall('/admin/notices');
+              const [items, staffList] = await Promise.all([
+                apiCall('/admin/notices'),
+                apiCall('/admin/staff').catch(() => [])
+              ]);
+              const staffArr = Array.isArray(staffList) ? staffList : (staffList.staff || staffList.data || []);
+
               renderBlock(`
+                <div class="card-glass p-3 mb-3">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="glass-title m-0"><i class="fa-solid fa-bullhorn me-2"></i>New Notice</h5>
+                  </div>
+                  <form id="noticeForm" class="row g-3">
+                    <div class="col-12">
+                      <label class="form-label fw-bold small">Title</label>
+                      <input type="text" class="form-control" id="notice_title" placeholder="e.g. Diwali Holiday Notice" required />
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label fw-bold small">Message</label>
+                      <textarea class="form-control" id="notice_content" rows="3" placeholder="Write the notice content here..." required></textarea>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label fw-bold small d-block">Send to</label>
+                      <div class="d-flex gap-3 flex-wrap">
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="notice_audience" id="notice_audience_all" value="all" checked onchange="toggleNoticeStaffPicker()">
+                          <label class="form-check-label" for="notice_audience_all">All Staff</label>
+                        </div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="notice_audience" id="notice_audience_specific" value="specific" onchange="toggleNoticeStaffPicker()">
+                          <label class="form-check-label" for="notice_audience_specific">Specific Staff</label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-12 d-none" id="noticeStaffPickerWrap">
+                      <label class="form-label fw-bold small">Select staff (you can pick more than one)</label>
+                      <select class="form-select" id="notice_staff_picker" multiple size="6">
+                        ${staffArr.map(s => `<option value="${s._id}">${safeText(s.fullName || s.name || s.employeeId || 'Staff')}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <button type="submit" class="btn btn-accent rounded-pill px-4" id="noticeSubmitBtn">
+                        <i class="fa-solid fa-paper-plane me-2"></i>Send Notice
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
                 <div class="card-glass p-3">
                   <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h5 class="glass-title m-0"><i class="fa-solid fa-bullhorn me-2"></i>Notices</h5>
+                    <h5 class="glass-title m-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>Past Notices</h5>
                     <span class="badge badge-soft rounded-pill">${Array.isArray(items)?items.length:0}</span>
                   </div>
                   <div class="d-flex flex-column gap-2">${(items||[]).slice(0,10).map(n=>`
@@ -1131,8 +1120,48 @@ function setWidgetDefaults(){
                       <div class="small" style="color:rgba(234,240,255,.65)!important; font-weight:800;">${safeText(n.type)} • ${n.createdAt?new Date(n.createdAt).toLocaleDateString():''}</div>
                       <div class="text-muted" style="color:rgba(234,240,255,.72)!important;">${safeText(n.content).slice(0,120)}...</div>
                     </div>
-                  `).join('')}</div>
+                  `).join('') || '<div class="text-center text-muted py-3">No notices sent yet.</div>'}</div>
                 </div>`);
+
+              window.toggleNoticeStaffPicker = function(){
+                const specific = document.getElementById('notice_audience_specific').checked;
+                document.getElementById('noticeStaffPickerWrap').classList.toggle('d-none', !specific);
+              };
+
+              document.getElementById('noticeForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('noticeSubmitBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending...';
+
+                try{
+                  const title = document.getElementById('notice_title').value.trim();
+                  const content = document.getElementById('notice_content').value.trim();
+                  const isSpecific = document.getElementById('notice_audience_specific').checked;
+                  const targetStaffIds = isSpecific
+                    ? Array.from(document.getElementById('notice_staff_picker').selectedOptions).map(o => o.value)
+                    : [];
+
+                  if(isSpecific && !targetStaffIds.length){
+                    alert('Please select at least one staff member, or choose "All Staff".');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i>Send Notice';
+                    return;
+                  }
+
+                  const result = await apiCall('/admin/notices', {
+                    method: 'POST',
+                    body: JSON.stringify({ title, content, audienceRole: 'staff', targetStaffIds })
+                  });
+
+                  alert(`Notice sent to ${result.notifiedCount || 0} staff member(s).`);
+                  await adminNavigate('notices');
+                }catch(err){
+                  alert('Failed to send notice: ' + (err.message || err));
+                  btn.disabled = false;
+                  btn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i>Send Notice';
+                }
+              });
             }
             break;
           case 'messages':
@@ -1719,11 +1748,132 @@ function setWidgetDefaults(){
     window.loadClassroomAttendance = loadClassroomAttendance;
     window.loadMoreClassroomAttendance = loadMoreClassroomAttendance;
     window.exportClassroomAttendance = exportClassroomAttendance;
+
+    // ============================================================
+    // NOTIFICATION CENTER (real data, wired to /api/admin/messages)
+    // ============================================================
+
+    function notifIconFor(type){
+      const map = {
+        class_request_submitted: { icon: 'fa-bell-concierge', color: '#f59e0b' },
+        class_request_approved: { icon: 'fa-circle-check', color: '#22c55e' },
+        class_request_rejected: { icon: 'fa-circle-xmark', color: '#ef4444' },
+        new_announcement: { icon: 'fa-bullhorn', color: '#6d5efc' },
+        leave_request: { icon: 'fa-hourglass-half', color: '#f59e0b' },
+      };
+      return map[type] || { icon: 'fa-bell', color: '#21d4fd' };
+    }
+
+    function timeAgo(dateStr){
+      if(!dateStr) return '';
+      const diffMs = Date.now() - new Date(dateStr).getTime();
+      const mins = Math.floor(diffMs / 60000);
+      if(mins < 1) return 'just now';
+      if(mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if(hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ago`;
+    }
+
+    async function loadNotifications(){
+      const list = document.getElementById('notifList');
+      const badge = document.getElementById('notifBellBadge');
+      try{
+        const items = await apiCall('/admin/messages/unread');
+        const arr = Array.isArray(items) ? items : [];
+
+        if(badge){
+          if(arr.length){
+            badge.textContent = arr.length > 99 ? '99+' : arr.length;
+            badge.classList.remove('d-none');
+          } else {
+            badge.classList.add('d-none');
+          }
+        }
+
+        if(!list) return;
+
+        if(!arr.length){
+          list.innerHTML = `<div class="text-center text-muted py-4">
+            <i class="fa-regular fa-bell-slash fs-3 mb-2 d-block"></i>
+            You're all caught up. No new notifications.
+          </div>`;
+          return;
+        }
+
+        list.innerHTML = arr.slice(0, 20).map(n => {
+          const meta = notifIconFor(n.type);
+          return `
+            <div class="notif-card is-unread d-flex align-items-start justify-content-between gap-2">
+              <div class="flex-grow-1">
+                <div class="fw-bold"><i class="fa-solid ${meta.icon} me-2" style="color:${meta.color}"></i>${safeText(n.message)}</div>
+                <div class="notif-time mt-1">${timeAgo(n.createdAt)}</div>
+              </div>
+              <button class="btn btn-sm btn-soft rounded-pill" onclick="markNotificationReadInline('${n._id}')" title="Mark as read">
+                <i class="fa-solid fa-check"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+      }catch(err){
+        if(list) list.innerHTML = `<div class="text-center text-danger py-4">Failed to load notifications.</div>`;
+        console.warn('loadNotifications error:', err.message);
+      }
+    }
+
+    async function markNotificationReadInline(id){
+      try{
+        await apiCall(`/admin/messages/${id}/read`, { method: 'PATCH' });
+        await loadNotifications();
+      }catch(err){
+        console.warn('markNotificationReadInline error:', err.message);
+      }
+    }
+
+    async function markAllNotificationsRead(){
+      try{
+        await apiCall('/admin/messages/read-all', { method: 'POST' });
+        await loadNotifications();
+      }catch(err){
+        console.warn('markAllNotificationsRead error:', err.message);
+      }
+    }
+
+    // Bell button click: scroll the Notification Center into view, show
+    // whatever's unread, then quietly mark it as read after a few seconds
+    // so the badge clears -- it will only reappear once a genuinely NEW
+    // notification arrives later.
+    async function openNotificationCenter(){
+      const card = document.getElementById('notificationCenterCard');
+      if(!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.style.transition = 'box-shadow .2s ease';
+      card.style.boxShadow = '0 0 0 3px rgba(109,94,252,.6)';
+      setTimeout(() => { card.style.boxShadow = ''; }, 1200);
+
+      await loadNotifications();
+
+      clearTimeout(window.__notifAutoReadTimer);
+      window.__notifAutoReadTimer = setTimeout(async () => {
+        await markAllNotificationsRead();
+      }, 3000);
+    }
+
+    window.openNotificationCenter = openNotificationCenter;
+    window.markNotificationReadInline = markNotificationReadInline;
+    window.markAllNotificationsRead = markAllNotificationsRead;
+    window.loadNotifications = loadNotifications;
+
     loadStudents();
     loadStaff();
     loadDashboardMetrics();
     loadClassroomOverview();
     loadClassroomAttendance(true);
+    loadNotifications();
+    // Refresh unread count periodically so the bell badge stays current.
+    setInterval(loadNotifications, 60000);
 
 
 
@@ -1737,4 +1887,3 @@ function setWidgetDefaults(){
   </script>
 </body>
 </html>
-

@@ -8,6 +8,31 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
   <link rel="stylesheet" href="./staff-dashboard.css" />
+  <style>
+    .reply-bubble {
+      max-width: 80%;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: .88rem;
+    }
+    .reply-bubble.from-staff {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(109,94,252,.9), rgba(33,212,253,.75));
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .reply-bubble.from-admin {
+      align-self: flex-start;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      border-bottom-left-radius: 4px;
+    }
+    .reply-bubble .reply-meta {
+      font-size: .68rem;
+      opacity: .6;
+      margin-top: 3px;
+    }
+  </style>
   <script src="./staff-api.js?v=1.0"></script>
   <script src="./staff-common.js?v=1.0"></script>
   <script src="./staff-header.js?v=1.0"></script>
@@ -106,6 +131,35 @@
 
       </div></div></div>
     </main>
+  </div>
+
+  <!-- ═══ NOTICE DETAIL + REPLY MODAL ═══ -->
+  <div class="modal fade" id="noticeDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius:16px;border:none;overflow:hidden;background:rgba(15,27,51,.97);color:#fff;">
+        <div class="modal-header" style="border-bottom:1px solid rgba(255,255,255,.1);">
+          <h5 class="modal-title fw-bold m-0" id="noticeDetailTitle"><i class="fa-solid fa-bullhorn me-2"></i>Notice</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="noticeDetailBody">
+            <div class="text-center py-5"><i class="fa-solid fa-spinner fa-spin fs-3"></i></div>
+          </div>
+
+          <hr style="border-color:rgba(255,255,255,.1);" />
+
+          <h6 class="fw-bold mb-3"><i class="fa-solid fa-comments me-2"></i>Reply to Admin</h6>
+          <div id="noticeThreadList" class="d-flex flex-column gap-2 mb-3" style="max-height:260px; overflow-y:auto;"></div>
+
+          <form id="noticeReplyForm" class="d-flex gap-2">
+            <input type="text" class="form-control" id="noticeReplyInput" placeholder="Type your reply..." autocomplete="off" required />
+            <button type="submit" class="btn btn-accent rounded-pill px-4" id="noticeReplySendBtn">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -222,7 +276,7 @@
             }
 
             return `
-              <div class="notif-item ${isUnread ? 'unread' : ''} mb-2" data-notif-id="${StaffCommon.esc(item._id)}" onclick="NotifModule.markRead('${StaffCommon.esc(item._id)}')">
+              <div class="notif-item ${isUnread ? 'unread' : ''} mb-2" data-notif-id="${StaffCommon.esc(item._id)}" onclick="NotifModule.openItem('${StaffCommon.esc(item._id)}')">
                 <div class="notif-icon" style="background:${iconBg};color:${iconColor};">
                   <i class="${icon}"></i>
                 </div>
@@ -258,6 +312,110 @@
           }
         },
 
+        // Resolve the underlying Announcement ID for a clicked item, then
+        // open the detail + reply modal. Falls back to a plain mark-as-read
+        // for notification types that aren't tied to a notice (e.g. leave
+        // approvals) since there's nothing to "reply" to there.
+        async openItem(id) {
+          const allItems = [
+            ...this.state.notifications.map(n => ({ ...n, _type: 'notification' })),
+            ...this.state.announcements.map(a => ({ ...a, _type: 'announcement' })),
+          ];
+          const item = allItems.find(i => i._id === id);
+          if (!item) return;
+
+          // Mark the underlying Notification as read (announcements from
+          // the raw list don't have a per-user read state).
+          if (item._type === 'notification' && item.status === 'unread') {
+            this.markRead(id);
+          }
+
+          let announcementId = null;
+          if (item._type === 'announcement') {
+            announcementId = item._id;
+          } else if (item.entityRef?.type === 'Announcement' && item.entityRef?.id) {
+            announcementId = item.entityRef.id;
+          }
+
+          if (!announcementId) {
+            // Not a notice - nothing to open, it's already marked read above.
+            return;
+          }
+
+          await this.openNoticeModal(announcementId);
+        },
+
+        async openNoticeModal(announcementId) {
+          this.currentAnnouncementId = announcementId;
+
+          const modalEl = document.getElementById('noticeDetailModal');
+          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+          const body = document.getElementById('noticeDetailBody');
+          const threadList = document.getElementById('noticeThreadList');
+
+          body.innerHTML = '<div class="text-center py-5"><i class="fa-solid fa-spinner fa-spin fs-3"></i></div>';
+          threadList.innerHTML = '';
+          modal.show();
+
+          try {
+            const [notice, threadData] = await Promise.all([
+              StaffAPI.getNotice(announcementId),
+              StaffAPI.getNoticeThread(announcementId),
+            ]);
+
+            document.getElementById('noticeDetailTitle').innerHTML =
+              `<i class="fa-solid fa-bullhorn me-2"></i>${StaffCommon.esc(notice.title)}`;
+
+            body.innerHTML = `
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge badge-soft rounded-pill">${StaffCommon.esc(notice.type || 'Notice')}</span>
+                <span class="text-muted small">from ${StaffCommon.esc(notice.senderName)} • ${StaffCommon.formatDateTime(notice.createdAt)}</span>
+              </div>
+              <div style="white-space:pre-wrap; line-height:1.6;">${StaffCommon.esc(notice.content)}</div>
+            `;
+
+            this.renderThread(threadData.replies || []);
+
+          } catch (err) {
+            body.innerHTML = `<div class="text-danger text-center py-4">Failed to load notice: ${StaffCommon.esc(err.message)}</div>`;
+          }
+        },
+
+        renderThread(replies) {
+          const threadList = document.getElementById('noticeThreadList');
+          if (!replies.length) {
+            threadList.innerHTML = '<div class="text-center text-muted small py-2">No replies yet. Start the conversation below.</div>';
+            threadList.style.display = 'flex';
+            threadList.style.flexDirection = 'column';
+            return;
+          }
+          threadList.style.display = 'flex';
+          threadList.style.flexDirection = 'column';
+          threadList.innerHTML = replies.map(r => `
+            <div class="reply-bubble ${r.senderRole === 'staff' ? 'from-staff' : 'from-admin'}">
+              <div>${StaffCommon.esc(r.message)}</div>
+              <div class="reply-meta">${r.senderRole === 'staff' ? 'You' : StaffCommon.esc(r.senderName)} • ${StaffCommon.formatDateTime(r.createdAt)}</div>
+            </div>
+          `).join('');
+          threadList.scrollTop = threadList.scrollHeight;
+        },
+
+        async sendReply(message) {
+          if (!this.currentAnnouncementId || !message.trim()) return;
+          const btn = document.getElementById('noticeReplySendBtn');
+          btn.disabled = true;
+          try {
+            await StaffAPI.postNoticeReply(this.currentAnnouncementId, message.trim());
+            const threadData = await StaffAPI.getNoticeThread(this.currentAnnouncementId);
+            this.renderThread(threadData.replies || []);
+            document.getElementById('noticeReplyInput').value = '';
+          } catch (err) {
+            StaffCommon.showToast('Failed to send reply: ' + err.message, 'error');
+          } finally {
+            btn.disabled = false;
+          }
+        },
+
         async markAllRead() {
           try {
             await StaffAPI.markAllNotificationsRead();
@@ -288,6 +446,12 @@
         wireEvents() {
           document.getElementById('notifTypeFilter')?.addEventListener('change', () => this.applyFilters());
           document.getElementById('notifStatusFilter')?.addEventListener('change', () => this.applyFilters());
+
+          document.getElementById('noticeReplyForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('noticeReplyInput');
+            this.sendReply(input.value);
+          });
         },
 
         refresh() {

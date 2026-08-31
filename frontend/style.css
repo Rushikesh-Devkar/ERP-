@@ -558,3 +558,101 @@ body{
 }
 .sidebar-collapsed .nav-link span{ display:none; }
 
+
+/* ═══════════════════════════════════════════════════════════════════════
+   FIX: light (.card-glass-light) boxes nested INSIDE a dark (.card-glass)
+   panel — e.g. "Teacher Activity" / "Recent Attendance Records" tables
+   inside the "Teacher Classroom Monitor" section — were inheriting the
+   white/light text rules meant for dark cards above, making text nearly
+   invisible on the light nested background. These higher-specificity
+   rules restore dark, readable text specifically for that nested case.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.card-glass .card-glass-light,
+.card-glass .card-glass-light * {
+  color: var(--lightText);
+}
+
+.card-glass .card-glass-light h1,
+.card-glass .card-glass-light h2,
+.card-glass .card-glass-light h3,
+.card-glass .card-glass-light h4,
+.card-glass .card-glass-light h5,
+.card-glass .card-glass-light h6,
+.card-glass .card-glass-light .glass-title,
+.card-glass .card-glass-light .fw-bold {
+  color: #1b2a4a !important;
+}
+
+.card-glass .card-glass-light .table thead th,
+.card-glass .card-glass-light .table-modern thead th,
+.card-glass .card-glass-light table thead th {
+  color: #1b2a4a !important;
+  background: rgba(27,42,74,.06) !important;
+  font-weight: 700 !important;
+}
+
+.card-glass .card-glass-light .table td,
+.card-glass .card-glass-light .table-modern td,
+.card-glass .card-glass-light table td,
+.card-glass .card-glass-light .table tbody tr,
+.card-glass .card-glass-light .table-modern tbody tr {
+  color: rgba(27,42,74,.85) !important;
+}
+
+.card-glass .card-glass-light .text-muted,
+.card-glass .card-glass-light .small.text-muted {
+  color: rgba(27,42,74,.55) !important;
+}
+
+.card-glass .card-glass-light input,
+.card-glass .card-glass-light .form-control,
+.card-glass .card-glass-light .filter-select {
+  color: #1b2a4a !important;
+  background: #fff !important;
+  border-color: rgba(27,42,74,.15) !important;
+}
+
+.card-glass .card-glass-light .badge-soft {
+  color: #1b2a4a !important;
+}
+
+/* ── Notification bell badge (unread count) in the top navbar ────────── */
+#notifBellBtn {
+  position: relative;
+}
+#notifBellBadge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  border: 2px solid rgba(15,27,51,1);
+}
+
+/* ── Notification Center: redesigned item card ────────────────────────── */
+.notif-card {
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 14px;
+  background: rgba(255,255,255,.04);
+  padding: 12px 14px;
+  transition: background .15s ease, transform .15s ease;
+}
+.notif-card:hover {
+  background: rgba(255,255,255,.08);
+}
+.notif-card.is-unread {
+  border-left: 3px solid #6d5efc;
+}
+.notif-card .notif-time {
+  color: rgba(234,240,255,.5) !important;
+  font-size: 11px;
+}

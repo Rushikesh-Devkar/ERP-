@@ -62,6 +62,12 @@ router.get('/school', staffController.getSchoolInfo);
 router.patch('/notifications/:id/read', staffController.markNotificationRead);
 router.post('/notifications/read-all', staffController.markAllNotificationsRead);
 
+// Notice detail + reply thread
+const noticeReplyController = require('../controllers/noticeReplyController');
+router.get('/notices/:id', noticeReplyController.getNoticeForStaff);
+router.get('/notices/:id/thread', noticeReplyController.getThreadForStaff);
+router.post('/notices/:id/thread', noticeReplyController.postReplyFromStaff);
+
 // Student attendance routes (teacher module)
 router.get('/student-attendance', staffController.getStudentAttendanceRecords);
 router.post('/student-attendance', staffController.markStudentAttendance);

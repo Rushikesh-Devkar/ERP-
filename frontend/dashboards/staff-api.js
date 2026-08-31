@@ -253,6 +253,30 @@
     });
   }
 
+  /**
+   * Fetch full notice content (title + full message, not truncated)
+   */
+  async function getNotice(id) {
+    return apiCall(`/staff/notices/${id}`);
+  }
+
+  /**
+   * Fetch this staff member's reply thread for a notice
+   */
+  async function getNoticeThread(id) {
+    return apiCall(`/staff/notices/${id}/thread`);
+  }
+
+  /**
+   * Reply to a notice
+   */
+  async function postNoticeReply(id, message) {
+    return apiCall(`/staff/notices/${id}/thread`, {
+      method: 'POST',
+      body: JSON.stringify({ message }),
+    });
+  }
+
 /**
    * Fetch student attendance records
    */
@@ -491,6 +515,9 @@
     getSchoolInfo,
     markNotificationRead,
     markAllNotificationsRead,
+    getNotice,
+    getNoticeThread,
+    postNoticeReply,
     // Classroom & attendance module
     getClassroomClasses,
     createClassroomClass,
@@ -519,4 +546,3 @@
 
   console.log('[StaffAPI] Service layer initialized.');
 })();
-

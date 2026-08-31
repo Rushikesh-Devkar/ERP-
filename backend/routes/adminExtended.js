@@ -53,9 +53,18 @@ router.post('/fees/pay', adminExtendedController.payFee);
 router.post('/notices', adminExtendedController.createNotice);
 router.get('/notices', adminExtendedController.listNotices);
 
+// Notice reply threads (admin side)
+const noticeReplyController = require('../controllers/noticeReplyController');
+router.get('/notices/:id/threads', noticeReplyController.listThreadsForAdmin);
+router.get('/notices/:id/thread', noticeReplyController.getThreadForAdmin);
+router.post('/notices/:id/thread', noticeReplyController.postReplyFromAdmin);
+
+
 // Messages
 router.get('/messages/unread', adminExtendedController.listUnreadMessages);
 router.post('/messages/send', adminExtendedController.sendMessage);
+router.patch('/messages/:id/read', adminExtendedController.markMessageRead);
+router.post('/messages/read-all', adminExtendedController.markAllMessagesRead);
 
 // Reports
 router.get('/reports', adminExtendedController.getReports);
