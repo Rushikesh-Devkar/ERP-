@@ -23,6 +23,8 @@ const notificationSchema = new mongoose.Schema(
 'class_request_approved',
 'class_request_rejected',
 'notice_reply',
+'staff_message',
+'staff_message_reply',
       ],
       required: true,
     },

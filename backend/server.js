@@ -45,6 +45,8 @@ app.use('/api/students', require('./routes/students'));
 
 app.use('/api/staff', require('./routes/staff'));
 
+app.use('/api/messages', require('./routes/messages'));
+
 app.use('/api/principal', require('./routes/principal'));
 
 app.use('/api/admin', require('./routes/admin'));

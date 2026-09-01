@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Messages - School ERP</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .glass-title { color: rgba(27, 42, 74, .95) !important; font-weight: 900; }
+    .card-glass-light { background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
+    .page-shell { padding: 24px 0; }
+
+    .audience-pill {
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 999px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: .82rem;
+      color: rgba(234,240,255,.75);
+      background: rgba(255,255,255,.03);
+      transition: all .15s ease;
+      user-select: none;
+    }
+    .audience-pill.active {
+      background: linear-gradient(135deg, rgba(109,94,252,.9), rgba(33,212,253,.75));
+      border-color: transparent;
+      color: #fff;
+    }
+    .audience-pill i { margin-right: 6px; }
+
+    #recipientPickerBox {
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      background: rgba(255,255,255,.03);
+      padding: 6px;
+    }
+    .recipient-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .recipient-row:hover { background: rgba(255,255,255,.06); }
+    .recipient-row .r-name { font-weight: 700; font-size: .85rem; }
+    .recipient-row .r-meta { font-size: .72rem; color: rgba(234,240,255,.5); }
+
+    .msg-tabs .nav-link {
+      color: rgba(234,240,255,.6);
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 6px 16px;
+    }
+    .msg-tabs .nav-link.active {
+      background: rgba(255,255,255,.10);
+      color: #fff;
+    }
+
+    .msg-item {
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      background: rgba(255,255,255,.03);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .msg-item:hover { background: rgba(255,255,255,.07); }
+    .msg-item .msg-subject { font-weight: 800; }
+    .msg-item .msg-preview { color: rgba(234,240,255,.6); font-size: .85rem; }
+    .msg-item .msg-meta { color: rgba(234,240,255,.45); font-size: .72rem; }
+
+    .reply-bubble {
+      max-width: 80%;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: .88rem;
+    }
+    .reply-bubble.mine {
+      align-self: flex-end;
+      margin-left: auto;
+      background: linear-gradient(135deg, rgba(109,94,252,.9), rgba(33,212,253,.75));
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .reply-bubble.theirs {
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      border-bottom-left-radius: 4px;
+    }
+    .reply-bubble .reply-meta {
+      font-size: .68rem;
+      opacity: .6;
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell d-flex">
+    <!-- Sidebar -->
+    <nav id="sidebar" class="sidebar d-flex flex-column vh-100 position-sticky top-0">
+      <div class="sidebar-brand">
+        <div class="brand-mark">🏫</div>
+        <div class="brand-text"><strong>School ERP</strong><span>Admin Console</span></div>
+      </div>
+      <div class="px-2 pb-3">
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-soft rounded-pill" onclick="DashUI.sidebarToggle()" title="Collapse sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+      <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
+        <a class="nav-link" href="#" data-nav="dashboard" onclick="location.href='admin-dashboard.html'">
+          <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-link" href="./students.html" data-nav="students">
+          <i class="fa-solid fa-user-graduate"></i><span>Students</span>
+        </a>
+        <a class="nav-link" href="#" onclick="location.href='exams-results.html'" data-nav="exams_results">
+          <i class="fa-solid fa-award"></i><span>Exams &amp; Results</span>
+        </a>
+        <a class="nav-link" href="#" onclick="location.href='class-result-approval.html'" data-nav="class_result_approval">
+          <i class="fa-solid fa-clipboard-check"></i><span>Class Result Declaration</span>
+        </a>
+        <a class="nav-link" href="#" onclick="location.href='admin-class-requests.html'" data-nav="class_requests">
+          <i class="fa-solid fa-bell-concierge"></i><span>Class Requests</span>
+        </a>
+        <a class="nav-link" href="#" onclick="location.href='notices.html'" data-nav="notices">
+          <i class="fa-solid fa-bullhorn"></i><span>Notices</span>
+        </a>
+        <a class="nav-link active" href="#" onclick="location.href='admin-messages.html'" data-nav="staff_messages">
+          <i class="fa-solid fa-comment-dots"></i><span>Staff Messages</span>
+        </a>
+        <a class="nav-link mt-2" href="#" onclick="DashUI.logout()">
+          <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main flex-fill">
+      <div class="topbar py-3">
+        <div class="container-fluid px-3 px-md-4">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex d-md-none">
+              <button class="btn btn-soft rounded-pill" onclick="DashUI.sidebarToggle()" aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+              </button>
+            </div>
+            <div class="flex-grow-1">
+              <div class="fw-bold" style="color:rgba(27,42,74,.82);">Staff Messages</div>
+              <div class="text-muted small">Direct two-way messages with staff — send to everyone, one person, or read what staff sent you</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container-fluid">
+        <div class="main-inner page-shell">
+          <div class="p-3 p-md-4">
+            <div class="row g-4">
+
+              <!-- ═══ LEFT: Compose ═══ -->
+              <div class="col-12 col-xl-5">
+                <div class="card-glass p-4">
+                  <h5 class="glass-title mb-3"><i class="fa-solid fa-pen-to-square me-2"></i>New Message</h5>
+                  <form id="composeForm">
+                    <div class="mb-3">
+                      <label class="form-label fw-bold small">Send to</label>
+                      <div class="d-flex gap-2 flex-wrap">
+                        <div class="audience-pill active" id="pill_all_staff" onclick="Messages.setAudience('all_staff')">
+                          <i class="fa-solid fa-users"></i>All Staff
+                        </div>
+                        <div class="audience-pill" id="pill_specific" onclick="Messages.setAudience('specific')">
+                          <i class="fa-solid fa-user-check"></i>Specific Staff
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mb-3 d-none" id="recipientPickerWrap">
+                      <div class="d-flex align-items-center justify-content-between mb-2">
+                        <label class="form-label fw-bold small m-0">Select recipient(s)</label>
+                        <span class="badge badge-soft rounded-pill" id="recipientSelectedCount">0 selected</span>
+                      </div>
+                      <input type="text" class="form-control form-control-sm mb-2" id="recipientSearchInput" placeholder="Search staff by name..." oninput="Messages.filterRecipients()" />
+                      <div id="recipientPickerBox">
+                        <div class="text-center text-muted py-3"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</div>
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label fw-bold small">Subject (optional)</label>
+                      <input type="text" class="form-control" id="msg_subject" placeholder="e.g. Reminder about staff meeting" />
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label fw-bold small">Message</label>
+                      <textarea class="form-control" id="msg_content" rows="5" placeholder="Write your message..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-accent rounded-pill px-4 w-100" id="composeSendBtn">
+                      <i class="fa-solid fa-paper-plane me-2"></i>Send
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- ═══ RIGHT: Inbox / Sent ═══ -->
+              <div class="col-12 col-xl-7">
+                <div class="card-glass p-4">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <ul class="nav msg-tabs gap-2" id="msgTabs">
+                      <li class="nav-item"><button class="nav-link active" onclick="Messages.setTab('received', this)">Inbox</button></li>
+                      <li class="nav-item"><button class="nav-link" onclick="Messages.setTab('sent', this)">Sent</button></li>
+                    </ul>
+                    <button class="btn btn-sm btn-soft rounded-pill" onclick="Messages.reloadCurrentTab()">
+                      <i class="fa-solid fa-rotate me-2"></i>Refresh
+                    </button>
+                  </div>
+                  <div class="d-flex flex-column gap-2" id="messagesList">
+                    <div class="text-center text-muted py-4"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading...</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Message detail + thread modal -->
+  <div class="modal fade" id="msgThreadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content" style="border-radius:16px;border:none;overflow:hidden;background:rgba(15,27,51,.97);color:#fff;">
+        <div class="modal-header" style="border-bottom:1px solid rgba(255,255,255,.1);">
+          <h5 class="modal-title fw-bold m-0" id="msgThreadTitle"><i class="fa-solid fa-comment-dots me-2"></i>Message</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="row g-0">
+            <div class="col-4 d-none" id="msgThreadPickerCol" style="border-right:1px solid rgba(255,255,255,.1); max-height:480px; overflow-y:auto;">
+              <div class="p-2" id="msgThreadPicker"></div>
+            </div>
+            <div class="col-12" id="msgThreadMainCol" style="max-height:480px; display:flex; flex-direction:column;">
+              <div class="p-3" id="msgOriginalContent" style="border-bottom:1px solid rgba(255,255,255,.08); white-space:pre-wrap;"></div>
+              <div class="p-3 flex-grow-1 d-flex flex-column gap-2" id="msgConversation" style="overflow-y:auto;"></div>
+              <form id="msgReplyForm" class="p-3 d-flex gap-2" style="border-top:1px solid rgba(255,255,255,.08);">
+                <input type="text" class="form-control" id="msgReplyInput" placeholder="Type your reply..." autocomplete="off" required />
+                <button type="submit" class="btn btn-accent rounded-pill px-4" id="msgReplySendBtn">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../script.js"></script>
+  <script src="admin-messages.js"></script>
+</body>
+</html>
