@@ -103,6 +103,7 @@
           <i class="fa-solid fa-users-gear"></i>
           <span>User Management</span>
         </a>
+        <div class="sidebar-section-label"><span>Communication</span></div>
         <a class="nav-link" href="./notices.html" onclick="adminNavigate('notices')" data-nav="notices">
           <i class="fa-solid fa-bullhorn"></i>
           <span>Notices</span>
@@ -111,7 +112,10 @@
           <i class="fa-regular fa-message"></i>
           <span>Messages</span>
         </a>
-
+        <a class="nav-link" href="#" onclick="location.href='admin-dashboard.html#notificationCenterCard'; setTimeout(() => openNotificationCenter && openNotificationCenter(), 200);" data-nav="notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span>Notifications</span>
+        </a>
 
         <a class="nav-link" href="#" onclick="adminNavigate('reports')" data-nav="reports">
           <i class="fa-solid fa-chart-line"></i>

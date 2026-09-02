@@ -73,6 +73,31 @@ body{
   box-shadow: 0 10px 30px rgba(109,94,252,.12);
 }
 
+.sidebar-section-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.9rem 0.85rem 0.2rem;
+  padding: 0.55rem 0.35rem 0.25rem;
+  border-top: 1px solid rgba(255,255,255,.08);
+  color: rgba(234,240,255,.6);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sidebar-section-label:first-of-type {
+  margin-top: 0.35rem;
+  border-top: none;
+}
+
+#sidebar .nav-link i {
+  width: 1.1rem;
+  text-align: center;
+  flex: 0 0 auto;
+}
+
 /* Main content wrapper */
 .main{
   background: transparent;
@@ -216,14 +241,6 @@ body{
 }
 
 /* ── Icons inside dark cards – convert dark icons to white ──────────── */
-.card-glass i,
-.card-glass .fa-solid,
-.card-glass .fa-regular,
-.card-glass .fa-brands {
-  /* Only force white if the icon color is dark (override inline styles) */
-  /* We use a targeted approach: icons that have inline color set to dark values */
-}
-
 /* ── Notification items inside dark cards ──────────────────────────── */
 .card-glass .notif-item .notif-title,
 .card-glass .notif-item .fw-bold {
@@ -310,30 +327,12 @@ body{
 }
 
 /* ── Badges inside dark cards – keep original colors ────────────────── */
-.card-glass .badge,
-.card-glass .badge-soft,
-.card-glass .badge-green,
-.card-glass .badge-red,
-.card-glass .badge-amber {
-  /* inherit existing badge colors, do NOT override */
-}
-
-/* ── Buttons inside dark cards – keep original colors ────────────────── */
-.card-glass .btn,
-.card-glass button {
-  /* inherit existing button colors, do NOT override */
-}
-
 /* ── Section headers in dark cards ──────────────────────────────────── */
 .card-glass .section-header h5 i {
   color: #FFFFFF !important;
 }
 
 /* ── Attendance status badges inside dark cards ──────────────────────── */
-.card-glass .attendance-status-badge {
-  /* keep existing badge colors */
-}
-
 /* ── Profile detail rows inside dark cards ───────────────────────────── */
 .card-glass .profile-detail-label {
   color: #D1D5DB !important;

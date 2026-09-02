@@ -12,6 +12,42 @@
     .glass-title { color: rgba(27, 42, 74, .95) !important; font-weight: 900; }
     .card-glass-light { background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px; }
     .page-shell { padding: 24px 0; }
+    .communication-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .communication-page-header h2 {
+      margin: 0;
+      font-size: clamp(1.75rem, 2vw, 2.4rem);
+      font-weight: 900;
+      color: rgba(27, 42, 74, 0.96);
+      letter-spacing: -0.03em;
+    }
+    .communication-page-header .page-subtitle {
+      margin-top: 0.35rem;
+      color: rgba(27, 42, 74, 0.68);
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .communication-page-header .page-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .notice-card {
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 16px;
+      background: rgba(255,255,255,.03);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
 
     /* ── Audience toggle pills ─────────────────────────────────────── */
     .audience-pill {
@@ -55,12 +91,6 @@
     .staff-pick-row .staff-meta { font-size: .74rem; color: rgba(234,240,255,.55); }
 
     /* ── Notice card in the past-notices list ──────────────────────── */
-    .notice-card {
-      border: 1px solid rgba(255,255,255,.10);
-      border-radius: 16px;
-      background: rgba(255,255,255,.03);
-      padding: 14px 16px;
-    }
     .notice-card .notice-type-badge {
       font-size: .7rem;
       font-weight: 800;
@@ -150,10 +180,21 @@
           <i class="fa-solid fa-bell-concierge"></i>
           <span>Class Requests</span>
         </a>
+
+        <div class="sidebar-section-label"><span>Communication</span></div>
         <a class="nav-link active" href="#" onclick="location.href='notices.html'" data-nav="notices">
           <i class="fa-solid fa-bullhorn"></i>
           <span>Notices</span>
         </a>
+        <a class="nav-link" href="admin-messages.html" onclick="location.href='admin-messages.html'" data-nav="staff_messages">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span>Messages</span>
+        </a>
+        <a class="nav-link" href="admin-dashboard.html#notificationCenterCard" onclick="setTimeout(() => window.openNotificationCenter && window.openNotificationCenter(), 150);" data-nav="notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span>Notifications</span>
+        </a>
+
         <a class="nav-link mt-2" href="#" onclick="DashUI.logout()">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Logout</span>
@@ -182,6 +223,18 @@
       <div class="container-fluid">
         <div class="main-inner page-shell">
           <div class="p-3 p-md-4">
+
+            <div class="communication-page-header">
+              <div>
+                <h2><i class="fa-solid fa-bullhorn me-2"></i>Notices</h2>
+                <div class="page-subtitle">School announcements and important updates</div>
+              </div>
+              <div class="page-actions">
+                <button class="btn btn-accent rounded-pill px-4" id="createNoticeBtn" type="button" onclick="document.getElementById('notice_title').focus(); window.scrollTo({ top: 0, behavior: 'smooth' });">
+                  <i class="fa-solid fa-plus me-2"></i>Create Notice
+                </button>
+              </div>
+            </div>
 
             <div class="row g-4">
 
