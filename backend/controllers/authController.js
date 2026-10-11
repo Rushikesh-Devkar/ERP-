@@ -3,12 +3,25 @@ const User = require('../models/User');
 const Student = require('../models/Student');
 const Staff = require('../models/Staff');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 
 // Login function
 exports.login = async (req, res) => {
   try {
     const identifier = String(req.body.email || req.body.username || req.body.identifier || '').trim().toLowerCase();
-    const { password } = req.body;
+    const password = String(req.body.password || '');
+
+    if (!identifier || !password) {
+      return res.status(400).json({ message: 'Email/username and password are required' });
+    }
+    if (!process.env.JWT_SECRET) {
+      console.error('❌ LOGIN: JWT_SECRET is missing in backend/.env');
+      return res.status(500).json({ message: 'Server config error: JWT_SECRET missing in .env' });
+    }
+    if (mongoose.connection.readyState !== 1) {
+      console.error('❌ LOGIN: MongoDB is not connected (readyState=' + mongoose.connection.readyState + ')');
+      return res.status(503).json({ message: 'Database not connected. Check MongoDB Atlas IP access / MONGODB_URI and restart the server.' });
+    }
 
     const user = await User.findOne({ $or: [{ email: identifier }, { username: identifier }] });
     if (!user || !(await user.comparePassword(password))) {
@@ -35,7 +48,7 @@ exports.login = async (req, res) => {
         userData.rollNo = student.rollNo;
         userData.section = student.section || '';
       }
-    } else if (user.role === 'staff') {
+    } else if (user.role === 'staff' || user.role === 'teacher') {
       const staff = await Staff.findOne({ userId: user._id });
       if (staff) {
         payload.staffId = staff._id;
@@ -69,7 +82,8 @@ exports.login = async (req, res) => {
       user: { ...userData, firstLogin: user.firstLogin, forcePasswordReset: user.forcePasswordReset }
     });
   } catch (error) {
-    res.status(500).json({ message: 'Server error' });
+    console.error('❌ LOGIN ERROR:', error);
+    res.status(500).json({ message: 'Server error: ' + (error.message || 'unknown') });
   }
 };
 
@@ -113,4 +127,3 @@ exports.register = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
-

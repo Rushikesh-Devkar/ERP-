@@ -19,6 +19,7 @@ const Class = require('../models/Class');
 const Section = require('../models/Section');
 const Staff = require('../models/Staff');
 const ClassTeacher = require('../models/ClassTeacher');
+const ClassResult = require('../models/ClassResult');
 
 // Helper: Get current student doc from req.user
 async function getStudent(userId) {
@@ -129,18 +130,38 @@ exports.getDashboardSummary = async (req, res) => {
     attendancePct = totalDays > 0 ? Math.round((presentCount / totalDays) * 100) : 0;
 
     // Marks %
-    let marksPct = 0, marksEntries = [];
-    if (classId) {
-      const marksDocs = await Marks.find({ classId }).lean();
-      for (const doc of marksDocs) {
-        if (Array.isArray(doc.entries)) {
-          const entry = doc.entries.find(e => String(e.studentId) === String(student._id));
-          if (entry && typeof entry.marks === 'number') marksEntries.push(entry.marks);
+    let marksPct = 0;
+    const declaredClassResults = await ClassResult.find({
+      status: 'DECLARED',
+      'students.studentId': student._id
+    }).lean();
+
+    let totalObt = 0, totalMax = 0;
+    if (declaredClassResults && declaredClassResults.length > 0) {
+      for (const cr of declaredClassResults) {
+        const studentEntry = cr.students.find(s => String(s.studentId) === String(student._id));
+        if (studentEntry && typeof studentEntry.percentage === 'number') {
+          totalObt += (studentEntry.totalMarks || 0);
+          totalMax += (studentEntry.totalMaxMarks || 100);
         }
       }
-    }
-    if (marksEntries.length > 0) {
-      marksPct = Math.round((marksEntries.reduce((s, v) => s + v, 0) / (marksEntries.length * 100)) * 100);
+      if (totalMax > 0) {
+        marksPct = Math.round((totalObt / totalMax) * 100);
+      }
+    } else {
+      let marksEntries = [];
+      if (classId) {
+        const marksDocs = await Marks.find({ classId }).lean();
+        for (const doc of marksDocs) {
+          if (Array.isArray(doc.entries)) {
+            const entry = doc.entries.find(e => String(e.studentId) === String(student._id));
+            if (entry && typeof entry.marks === 'number') marksEntries.push(entry.marks);
+          }
+        }
+      }
+      if (marksEntries.length > 0) {
+        marksPct = Math.round((marksEntries.reduce((s, v) => s + v, 0) / (marksEntries.length * 100)) * 100);
+      }
     }
 
     // Subject count
@@ -458,27 +479,53 @@ exports.getTimetable = async (req, res) => {
 exports.getMarks = async (req, res) => {
   try {
     const student = await getStudent(req.user.userId);
-    const { classId, sectionId } = await getStudentClassSection(student);
-
     const marksList = [];
 
-    if (classId) {
-      const marksDocs = await Marks.find({ classId, sectionId }).lean();
-      for (const doc of marksDocs) {
-        const entry = doc.entries.find(e => String(e.studentId) === String(student._id));
-        if (entry && typeof entry.marks === 'number') {
-          let subjectName = '';
-          if (doc.subjectId) {
-            const subject = await Subject.findById(doc.subjectId).lean();
-            subjectName = subject?.name || '';
+    // 1. Check declared ClassResult
+    const declaredClassResults = await ClassResult.find({
+      status: 'DECLARED',
+      'students.studentId': student._id
+    }).sort({ declaredAt: -1, createdAt: -1 }).lean();
+
+    if (declaredClassResults && declaredClassResults.length > 0) {
+      for (const cr of declaredClassResults) {
+        const studentEntry = cr.students.find(s => String(s.studentId) === String(student._id));
+        if (studentEntry && Array.isArray(studentEntry.subjects)) {
+          for (const sub of studentEntry.subjects) {
+            marksList.push({
+              subject: sub.subjectName || 'Unknown',
+              obtained: sub.marksObtained ?? 0,
+              total: sub.maxMarks || 100,
+              percentage: sub.maxMarks > 0 ? Math.round(((sub.marksObtained ?? 0) / sub.maxMarks) * 100) : 0,
+              examId: cr._id,
+              examName: cr.examName || cr.examType || 'Exam'
+            });
           }
-          marksList.push({
-            subject: subjectName || 'Unknown',
-            obtained: entry.marks,
-            total: 100,
-            percentage: entry.marks,
-            examId: doc.examId
-          });
+        }
+      }
+    }
+
+    // 2. Fallback to legacy Marks if no ClassResult
+    if (marksList.length === 0) {
+      const { classId, sectionId } = await getStudentClassSection(student);
+      if (classId) {
+        const marksDocs = await Marks.find({ classId, sectionId }).lean();
+        for (const doc of marksDocs) {
+          const entry = doc.entries.find(e => String(e.studentId) === String(student._id));
+          if (entry && typeof entry.marks === 'number') {
+            let subjectName = '';
+            if (doc.subjectId) {
+              const subject = await Subject.findById(doc.subjectId).lean();
+              subjectName = subject?.name || '';
+            }
+            marksList.push({
+              subject: subjectName || 'Unknown',
+              obtained: entry.marks,
+              total: 100,
+              percentage: entry.marks,
+              examId: doc.examId
+            });
+          }
         }
       }
     }

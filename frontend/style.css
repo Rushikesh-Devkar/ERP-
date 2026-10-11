@@ -655,3 +655,10 @@ body{
   color: rgba(234,240,255,.5) !important;
   font-size: 11px;
 }
+table th {
+    color: black !important;
+}
+html body #attendanceStatsRow .fs-4 {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}

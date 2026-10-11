@@ -14,7 +14,9 @@
 (function () {
   'use strict';
 
-  const API_BASE = 'http://localhost:5000/api';
+  const API_BASE = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http') && window.location.port && window.location.port !== '5000' && (window.location.port === '5500' || window.location.port === '3000' || window.location.port === '8080')) 
+    ? 'http://localhost:5000/api' 
+    : '/api';
 
   /**
    * Get the stored JWT token
@@ -41,6 +43,13 @@
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     window.location.href = '../index.html';
+  }
+
+  // A 401 can also mean that an individual action was rejected (for example,
+  // an incorrect current password). Only discard the session when the server
+  // says the bearer token itself is missing, invalid, or expired.
+  function isInvalidSession(message) {
+    return /no token|invalid token|token is not valid|token is not active|session has expired|jwt malformed|jwt expired/i.test(message || '');
   }
 
   /**
@@ -77,13 +86,18 @@
       const res = await fetch(`${API_BASE}${endpoint}`, config);
 
       if (!res.ok) {
-        if (res.status === 401) {
-          console.error('[StaffAPI] Token expired or invalid. Logging out.');
+        const text = await res.text().catch(() => 'Unknown error');
+        let message = text;
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed?.message) message = parsed.message;
+        } catch { /* Keep the response text. */ }
+        if (res.status === 401 && isInvalidSession(message)) {
+          console.warn('[StaffAPI] Session token is invalid or expired. Logging out.');
           forceLogout();
           return;
         }
-        const text = await res.text().catch(() => 'Unknown error');
-        throw new Error(text || `Request failed (${res.status})`);
+        throw new Error(message || `Request failed (${res.status})`);
       }
 
       const contentType = res.headers.get('content-type') || '';

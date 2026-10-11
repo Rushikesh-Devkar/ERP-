@@ -1,5 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+  <style>
+  .table-modern thead th,
+  .table-modern tbody td {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+  }
+
+  .table-modern tbody td .text-muted {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+  }
+</style>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -129,7 +141,9 @@
             <!-- Student attendance list -->
             <div class="card-glass p-3" style="background:rgba(255,255,255,.72);">
               <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                <h5 class="glass-title m-0"><i class="fa-solid fa-users me-2"></i>Student List</h5>
+        <h5 class="glass-title m-0" style="color: #000000 !important;">
+    <i class="fa-solid fa-users me-2"></i>Student List
+</h5>
                 <div class="d-flex gap-2 flex-wrap">
                   <button class="btn btn-sm btn-success rounded-pill" onclick="markAll('Present')"><i class="fa-solid fa-check me-1"></i>Mark All Present</button>
                   <button class="btn btn-sm btn-danger rounded-pill" onclick="markAll('Absent')"><i class="fa-solid fa-xmark me-1"></i>Mark All Absent</button>
@@ -140,11 +154,12 @@
                 <table class="table table-modern align-middle mb-0">
                   <thead>
                     <tr>
-                      <th style="width:60px; color: black;" >Photo</th>
-                      <th style="color: black;">Roll</th>
-                      <th style="color: black;">Admission No</th>
-                      <th style="color: black;">Student Name</th>
-                      <th style="width:220px;">Attendance Status</th>
+                      <th style="width:60px !important; color:#000 !important; -webkit-text-fill-color:#000 !important;">Photo</th>
+<th style="color:#000 !important; -webkit-text-fill-color:#000 !important;">Roll</th>
+<th style="color:#000 !important; -webkit-text-fill-color:#000 !important;">Admission No</th>
+<th style="color:#000 !important; -webkit-text-fill-color:#000 !important;">Student Name</th>
+<th style="width:220px !important; color:#000 !important; -webkit-text-fill-color:#000 !important;">Attendance Status</th>
+                  
                     </tr>
                   </thead>
                   <tbody id="attendanceTableBody">

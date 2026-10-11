@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const TeacherClass = require('../models/TeacherClass');
 const Staff = require('../models/Staff');
 const Notification = require('../models/Notification');
-
+const TeacherAssignment = require('../models/TeacherAssignment');
 /*
 |--------------------------------------------------------------------------
 | Admin - Class Request Approval Controller
@@ -169,7 +169,36 @@ exports.approveRequest = async (req, res) => {
     teacherClass.rejectionReason = '';
 
     await teacherClass.save();
+    await teacherClass.save();
 
+    // ---- Sync into TeacherAssignment so it shows up under the ----
+    // ---- staff member's "My Subjects" page (staff/assignments) ----
+    try {
+      if (teacherClass.subjectId && teacherClass.classId) {
+        await TeacherAssignment.findOneAndUpdate(
+          {
+            staffId: teacherClass.teacherId,
+            subjectId: teacherClass.subjectId,
+            classId: teacherClass.classId,
+            sectionId: teacherClass.sectionId || null,
+          },
+          {
+            $setOnInsert: {
+              staffId: teacherClass.teacherId,
+              subjectId: teacherClass.subjectId,
+              classId: teacherClass.classId,
+              sectionId: teacherClass.sectionId || null,
+            },
+          },
+          { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
+      }
+    } catch (syncErr) {
+      console.warn('TeacherAssignment sync error on class approval:', syncErr.message);
+    }
+
+    // ---- Notify the staff member back ----
+    // (rest of the function continues as before)
     // ---- Notify the staff member back ----
     try {
       const staff = await Staff.findById(teacherClass.teacherId).select('userId');

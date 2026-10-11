@@ -16,11 +16,20 @@
       <div class="px-2 pb-3"><button class="btn btn-sm btn-soft rounded-pill" onclick="DashUI.sidebarToggle()" title="Collapse sidebar"><i class="fa-solid fa-bars"></i></button></div>
       <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
         <a class="nav-link" href="./admin-dashboard.html"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
-        <a class="nav-link active" href="/staff"><i class="fa-solid fa-users"></i><span>Staff Directory</span></a>
-        <a class="nav-link" href="/staff/add"><i class="fa-solid fa-user-plus"></i><span>Add Staff</span></a>
-        <a class="nav-link" href="/teachers"><i class="fa-solid fa-chalkboard-user"></i><span>Teachers</span></a>
         <a class="nav-link" href="./students.html"><i class="fa-solid fa-user-graduate"></i><span>Students</span></a>
         <a class="nav-link" href="./admissions.html"><i class="fa-solid fa-file-signature"></i><span>Admissions</span></a>
+        <a class="nav-link" href="./attendance.html"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span></a>
+        <a class="nav-link" href="./classes.html"><i class="fa-solid fa-layer-group"></i><span>Classes</span></a>
+        <a class="nav-link" href="./teachers.html"><i class="fa-solid fa-chalkboard-user"></i><span>Teachers</span></a>
+        <a class="nav-link active" href="./staff-directory.html"><i class="fa-solid fa-users"></i><span>Staff Directory</span></a>
+        <a class="nav-link" href="./add-staff.html"><i class="fa-solid fa-user-plus"></i><span>Add Staff</span></a>
+        <a class="nav-link" href="./generate-id-card.html"><i class="fa-solid fa-id-card"></i><span>Student ID Cards</span></a>
+        <a class="nav-link" href="./class-result-approval.html"><i class="fa-solid fa-clipboard-check"></i><span>Result Declaration</span></a>
+        <a class="nav-link" href="./fees-collection.html"><i class="fa-solid fa-receipt"></i><span>Fee Collection</span></a>
+        <a class="nav-link" href="./leave-management.html"><i class="fa-solid fa-calendar-xmark"></i><span>Leave Management</span></a>
+        <a class="nav-link" href="./notices.html"><i class="fa-solid fa-bullhorn"></i><span>Notices</span></a>
+        <a class="nav-link" href="./admin-messages.html"><i class="fa-regular fa-message"></i><span>Messages</span></a>
+        <a class="nav-link" href="./user-management.html"><i class="fa-solid fa-users-gear"></i><span>User Management</span></a>
         <a class="nav-link mt-2" href="#" onclick="DashUI.logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
       </div>
     </nav>
@@ -28,7 +37,7 @@
       <div class="topbar py-3">
         <div class="container-fluid px-3 px-md-4 d-flex align-items-center justify-content-between gap-3 flex-wrap">
           <div><h4 class="m-0 staff-page-title"><i class="fa-solid fa-users me-2"></i>Staff Directory</h4><div class="staff-muted">Complete staff source of truth for teaching and non-teaching employees.</div></div>
-          <div class="d-flex gap-2 flex-wrap"><span class="staff-badge" id="recordCount">0 records</span><a class="btn btn-accent rounded-pill" href="/staff/add"><i class="fa-solid fa-user-plus me-2"></i>Add Staff</a></div>
+          <div class="d-flex gap-2 flex-wrap"><span class="staff-badge" id="recordCount">0 records</span><a class="btn btn-accent rounded-pill" href="./add-staff.html"><i class="fa-solid fa-user-plus me-2"></i>Add Staff</a></div>
         </div>
       </div>
       <div class="container-fluid"><div class="main-inner"><div class="p-3 p-md-4">

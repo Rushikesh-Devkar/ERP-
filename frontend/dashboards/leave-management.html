@@ -9,6 +9,53 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 
   <link rel="stylesheet" href="../style.css" />
+  <style>
+    :root { --leave-ink:#1c2b24; --leave-muted:#65736b; --leave-green:#155534; --leave-line:#d9e5dc; }
+    body { min-height:100vh; background:#f1f6f2; color:var(--leave-ink); }
+    .main { background:transparent; }
+    .container-fluid { max-width:1600px; }
+    .container-fluid h3.glass-title { color:var(--leave-ink)!important; font-size:clamp(1.55rem,2.4vw,2rem); font-weight:800; letter-spacing:-.035em; }
+    .container-fluid h3.glass-title i { color:var(--leave-green)!important; }
+    .container-fluid h3 + .small { color:var(--leave-muted)!important; font-size:.94rem; margin-top:5px; }
+    .container-fluid > .d-flex .btn { min-height:42px; border-radius:12px!important; font-weight:700; }
+    .container-fluid > .d-flex .btn-soft { background:#fff; border:1px solid var(--leave-line); color:var(--leave-ink); }
+    .container-fluid > .d-flex .btn-soft:hover { background:#e9f2eb; }
+    .card-glass { background:#fff!important; border:1px solid var(--leave-line); border-radius:20px; box-shadow:0 8px 25px rgba(33,65,45,.035); }
+    .card-glass .form-control, .card-glass .form-select { min-height:44px; border:1px solid var(--leave-line); border-radius:11px; color:var(--leave-ink); background-color:#fff; }
+    .card-glass .form-control::placeholder { color:#829087; }
+    .card-glass .form-control:focus, .card-glass .form-select:focus { border-color:#77a68a; box-shadow:0 0 0 .2rem rgba(21,85,52,.1); }
+    .btn-accent { background:var(--leave-green); border-color:var(--leave-green); color:#fff; font-weight:700; }
+    .btn-accent:hover { background:#104529; border-color:#104529; }
+    .btn-soft { background:#fff; border:1px solid var(--leave-line); color:var(--leave-ink); font-weight:700; }
+    .glass-title { color:var(--leave-ink)!important; font-weight:800; }
+    .table-modern { min-width:1650px; border-collapse:separate; border-spacing:0; color:var(--leave-ink)!important; }
+    .table-modern thead th { position:sticky; top:0; z-index:1; padding:12px 10px; background:#f4f8f5; color:#526258!important; border-bottom:1px solid var(--leave-line)!important; font-size:.76rem; text-transform:uppercase; letter-spacing:.045em; white-space:nowrap; }
+    .table-modern td { padding:13px 10px; color:#34483b!important; background:#fff; border-color:#e8eee9!important; vertical-align:middle; font-size:.86rem; }
+    .table-modern tbody tr:hover td { background:#f8fbf8; }
+    #lm_count_badge { padding:.55rem .85rem; background:#e5f1e8; color:var(--leave-green); font-weight:800; }
+    #lm_status_text { color:var(--leave-muted)!important; }
+    .leave-status { display:inline-block; padding:5px 10px; border-radius:999px; background:#fff0cc; color:#805000; font-size:.75rem; font-weight:800; white-space:nowrap; }
+    .leave-status.is-approved { background:#e1f3e7; color:#16613a; }
+    .leave-status.is-rejected { background:#fbe5e4; color:#9a302c; }
+    .table-modern td:last-child { min-width:285px; }
+    .table-modern td:last-child .btn { border-radius:9px!important; padding:.38rem .58rem; font-size:.76rem; white-space:nowrap; }
+    @media(max-width:767px) { .container-fluid { padding-left:14px!important; padding-right:14px!important; } }
+   
+/* Force Pending Leave Requests table text to black */
+html body .main .table-responsive table.table-modern,
+html body .main .table-responsive table.table-modern th,
+html body .main .table-responsive table.table-modern td,
+html body .main .table-responsive table.table-modern th *,
+html body .main .table-responsive table.table-modern td * {
+    color: #000000 !important;
+}
+
+html body .main .table-responsive table.table-modern tbody td.text-muted,
+html body .main .table-responsive table.table-modern tbody td.text-danger {
+    color: #000000 !important;
+}
+
+  </style>
 </head>
 <body>
   <div class="app-shell d-flex">
@@ -16,11 +63,11 @@
       <div class="container-fluid px-3 px-md-4 py-4">
         <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap mb-3">
           <div>
-           <h3 class="glass-title m-0" style="color: #ffffff !important;">
-    <i class="fa-solid fa-calendar-check me-2" style="color: #ffffff !important;"></i>
+           <h3 class="glass-title m-0">
+    <i class="fa-solid fa-calendar-check me-2"></i>
     Leave Management
 </h3>
-            <div class="small text-muted" style="color:rgba(240, 241, 243, 0.65)!important; font-weight:800;">Pending leave requests • Admin verification & approval workflow</div>
+            <div class="small text-muted" style="font-weight:600;">Review requests, verify documents, and record approval decisions.</div>
           </div>
           <div class="d-flex gap-2 flex-wrap">
             <button class="btn btn-soft rounded-pill" onclick="LeaveUI.refresh()"><i class="fa-solid fa-rotate me-2"></i>Refresh</button>
@@ -85,8 +132,11 @@
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
             <div>
               <h5 class="glass-title m-0"><i class="fa-solid fa-list-check me-2"></i>Pending Leave Requests</h5>
-              <div class="small text-muted" style="color:rgba(241, 242, 244, 0.65)!important; font-weight:800;">Review, verify documents, approve/reject, request more info, and update leave dates with audit trail.</div>
-            </div>
+              
+<div class="small" style="font-weight:600; color:#000000 !important;">
+  Pending requests appear first. Search or filter to find a specific request.
+</div>
+
             <div class="badge badge-soft rounded-pill" id="lm_count_badge">—</div>
           </div>
 
@@ -187,12 +237,14 @@
             const idOrAdm = row.employeeIdOrAdmissionNo;
             const totalDays = row.totalDays ?? row._days ?? '';
             const status = row.statusBadge || row.status || 'pending';
+            const normalizedStatus = String(status).toLowerCase();
+            const statusClass = normalizedStatus.includes('approv') ? 'is-approved' : normalizedStatus.includes('reject') ? 'is-rejected' : '';
 
             return `
               <tr>
                 <td>${safeText(reqId)}</td>
                 <td>${safeText(idOrAdm)}</td>
-                <td><img src="${safeText(photo)}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.05);" /></td>
+                <td><img src="${safeText(photo)}" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;background:#edf3ee;border:2px solid #e5eee7;" /></td>
                 <td>${safeText(row.name)}</td>
                 <td>${safeText(row.requestedByRole === 'staff' ? 'Staff' : 'Student')}</td>
                 <td>${safeText(row.department)}</td>
@@ -202,10 +254,10 @@
                 <td>${row.fromDate ? new Date(row.fromDate).toLocaleDateString() : '—'}</td>
                 <td>${row.toDate ? new Date(row.toDate).toLocaleDateString() : '—'}</td>
                 <td>${safeText(totalDays)}</td>
-                <td>${safeText(row.reason)}</td>
+                <td style="min-width:170px;max-width:260px;white-space:normal;line-height:1.4;">${safeText(row.reason)}</td>
                 <td>${row.attachmentFileName ? safeText(row.attachmentFileName) : '—'}</td>
                 <td>${row.appliedAt ? new Date(row.appliedAt).toLocaleDateString() : (row.createdAt ? new Date(row.createdAt).toLocaleDateString() : '—')}</td>
-                <td>${safeText(status)}</td>
+                <td><span class="leave-status ${statusClass}">${safeText(status)}</span></td>
                 <td>
                   <div class="d-flex gap-2 flex-wrap">
                     <button class="btn btn-sm btn-soft rounded-pill" onclick="LeaveUI.view('${reqId}')"><i class="fa-solid fa-eye me-1"></i>View</button>

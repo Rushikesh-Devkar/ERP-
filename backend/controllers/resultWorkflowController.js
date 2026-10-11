@@ -1,4 +1,5 @@
 const ResultSubmission = require('../models/ResultSubmission');
+const ClassResult = require('../models/ClassResult');
 const Student = require('../models/Student');
 const Staff = require('../models/Staff');
 const TeacherAssignment = require('../models/TeacherAssignment');
@@ -768,41 +769,79 @@ exports.reopenResult = async (req, res) => {
 // Returns declared results for the authenticated student
 exports.getStudentResults = async (req, res) => {
   try {
-    const student = await Student.findOne({ userId: req.user.userId });
+    const student = await Student.findOne({ userId: req.user.userId }).populate('userId', 'name email');
     if (!student) return res.status(404).json({ message: 'Student profile not found' });
 
-    const submissions = await ResultSubmission.find({
-      status: { $in: ['DECLARED', 'PUBLISHED'] },
-      'entries.studentId': student._id,
+    // 1. Check ClassResult (primary unified class results)
+    const classResults = await ClassResult.find({
+      status: 'DECLARED',
+      'students.studentId': student._id
     })
-      .populate('examId', 'name maxMarks examDate')
       .populate('classId', 'name')
       .populate('sectionId', 'name')
-      .populate('subjectId', 'name')
-      .sort({ declaredAt: -1, approvedAt: -1 });
+      .sort({ declaredAt: -1, createdAt: -1 })
+      .lean();
 
     const school = await School.getActive();
+    let results = [];
 
-    const results = submissions.map((s) => {
-      const entry = s.entries.find((e) => String(e.studentId) === String(student._id));
-      return {
-        _id: s._id,
-        academicYear: s.academicYear,
-        exam: s.examId?.name || '',
-        examId: s.examId?._id || '',
-        examDate: s.examId?.examDate || null,
-        subject: s.subjectId?.name || '',
-        class: s.classId?.name || '',
-        section: s.sectionId?.name || '',
-        status: s.status,
-        declaredAt: s.declaredAt || s.approvedAt,
-        entry: entry || null,
-      };
-    });
+    if (classResults && classResults.length > 0) {
+      results = classResults.map((cr) => {
+        const studentEntry = cr.students.find((s) => String(s.studentId) === String(student._id));
+        return {
+          _id: cr._id,
+          academicYear: cr.academicYear,
+          exam: cr.examName || cr.examType || 'Term Examination',
+          examId: cr._id,
+          examDate: cr.declaredAt || cr.createdAt,
+          class: cr.classId?.name || cr.className || student.class || '',
+          section: cr.sectionId?.name || cr.sectionName || student.section || '',
+          status: cr.status,
+          declaredAt: cr.declaredAt || cr.updatedAt,
+          totalMarks: studentEntry?.totalMarks || 0,
+          totalMaxMarks: studentEntry?.totalMaxMarks || 0,
+          percentage: studentEntry?.percentage || 0,
+          grade: studentEntry?.grade || '',
+          rank: studentEntry?.rank || null,
+          isPassed: studentEntry?.isPassed !== false,
+          subjects: studentEntry?.subjects || [],
+          entry: studentEntry || null,
+        };
+      });
+    } else {
+      // Fallback to legacy ResultSubmission
+      const submissions = await ResultSubmission.find({
+        status: { $in: ['DECLARED', 'PUBLISHED'] },
+        'entries.studentId': student._id,
+      })
+        .populate('examId', 'name maxMarks examDate')
+        .populate('classId', 'name')
+        .populate('sectionId', 'name')
+        .populate('subjectId', 'name')
+        .sort({ declaredAt: -1, approvedAt: -1 })
+        .lean();
+
+      results = submissions.map((s) => {
+        const entry = s.entries.find((e) => String(e.studentId) === String(student._id));
+        return {
+          _id: s._id,
+          academicYear: s.academicYear,
+          exam: s.examId?.name || '',
+          examId: s.examId?._id || '',
+          examDate: s.examId?.examDate || null,
+          subject: s.subjectId?.name || '',
+          class: s.classId?.name || '',
+          section: s.sectionId?.name || '',
+          status: s.status,
+          declaredAt: s.declaredAt || s.approvedAt,
+          entry: entry || null,
+        };
+      });
+    }
 
     res.json({
       schoolName: school?.name || 'School ERP',
-      studentName: student.userId?.name || student.displayName || '',
+      studentName: student.userId?.name || student.name || student.displayName || '',
       rollNo: student.rollNo || student.rollNumber || '',
       admissionNumber: student.admissionNumber || '',
       className: student.class || '',
@@ -821,6 +860,74 @@ exports.getStudentMarksheet = async (req, res) => {
     const student = await Student.findOne({ userId: req.user.userId }).populate('userId', 'name email');
     if (!student) return res.status(404).json({ message: 'Student profile not found' });
 
+    const school = await School.getActive();
+
+    // 1. Check ClassResult first
+    const classResult = await ClassResult.findOne({
+      _id: req.params.id,
+      status: 'DECLARED',
+      'students.studentId': student._id
+    })
+      .populate('classId', 'name')
+      .populate('sectionId', 'name')
+      .populate('declaredBy', 'name')
+      .lean();
+
+    if (classResult) {
+      const studentEntry = classResult.students.find((s) => String(s.studentId) === String(student._id));
+      const subjectRows = (studentEntry?.subjects || []).map((sub) => ({
+        subjectName: sub.subjectName || 'Subject',
+        maximumMarks: sub.maxMarks || 100,
+        passMarks: Math.ceil((sub.maxMarks || 100) * 0.35),
+        marksObtained: sub.marksObtained ?? 0,
+        percentage: sub.maxMarks > 0 ? Number((((sub.marksObtained ?? 0) / sub.maxMarks) * 100).toFixed(2)) : 0,
+        grade: gradeFor(sub.maxMarks > 0 ? ((sub.marksObtained ?? 0) / sub.maxMarks) * 100 : 0),
+        resultStatus: (sub.marksObtained ?? 0) >= Math.ceil((sub.maxMarks || 100) * 0.35) ? 'PASS' : 'FAIL',
+        remarks: sub.remarks || '',
+      }));
+
+      const totalMaxMarks = studentEntry?.totalMaxMarks || subjectRows.reduce((acc, r) => acc + r.maximumMarks, 0);
+      const totalObtainedMarks = studentEntry?.totalMarks || subjectRows.reduce((acc, r) => acc + r.marksObtained, 0);
+      const overallPercentage = studentEntry?.percentage ?? (totalMaxMarks > 0 ? Number(((totalObtainedMarks / totalMaxMarks) * 100).toFixed(2)) : 0);
+      const overallGrade = studentEntry?.grade || gradeFor(overallPercentage);
+      const overallStatus = studentEntry?.isPassed !== false && subjectRows.every((r) => r.resultStatus === 'PASS') ? 'PASS' : 'FAIL';
+
+      return res.json({
+        school: {
+          name: school?.name || 'School ERP',
+          address: school?.schoolAddress || school?.address || 'City, State, Country',
+          phone: school?.contactPhone || school?.phone || '',
+          email: school?.contactEmail || school?.email || '',
+          logoUrl: school?.logoUrl || school?.logo || '',
+          affiliationNumber: school?.affiliationNumber || '',
+        },
+        student: {
+          name: student.userId?.name || student.name || studentEntry?.studentName || '',
+          rollNo: studentEntry?.rollNo || student.rollNo || student.rollNumber || '',
+          admissionNumber: student.admissionNumber || '',
+          class: classResult.classId?.name || classResult.className || student.class || '',
+          section: classResult.sectionId?.name || classResult.sectionName || student.section || '',
+          parentName: student.parentName || student.guardianName || '',
+        },
+        exam: {
+          name: classResult.examName || classResult.examType || 'Term Examination',
+          academicYear: classResult.academicYear,
+          examDate: classResult.declaredAt || classResult.createdAt,
+          declaredAt: classResult.declaredAt || classResult.updatedAt,
+        },
+        subjects: subjectRows,
+        summary: {
+          totalMaxMarks,
+          totalObtainedMarks,
+          overallPercentage,
+          overallGrade,
+          overallStatus,
+          rank: studentEntry?.rank || null,
+        },
+      });
+    }
+
+    // 2. Fallback to ResultSubmission
     const submission = await ResultSubmission.findOne({
       _id: req.params.id,
       status: { $in: ['DECLARED', 'PUBLISHED'] },
@@ -836,7 +943,6 @@ exports.getStudentMarksheet = async (req, res) => {
       return res.status(404).json({ message: 'Declared marksheet not found for this student.' });
     }
 
-    const school = await School.getActive();
     const entry = submission.entries.find((e) => String(e.studentId) === String(student._id));
 
     // Also look for other declared subjects under the same exam & academic year for this student
@@ -872,19 +978,19 @@ exports.getStudentMarksheet = async (req, res) => {
     res.json({
       school: {
         name: school?.name || 'School ERP',
-        address: school?.address || 'City, State, Country',
-        phone: school?.phone || '',
-        email: school?.email || '',
-        logoUrl: school?.logo || '',
+        address: school?.schoolAddress || school?.address || 'City, State, Country',
+        phone: school?.contactPhone || school?.phone || '',
+        email: school?.contactEmail || school?.email || '',
+        logoUrl: school?.logoUrl || school?.logo || '',
         affiliationNumber: school?.affiliationNumber || '',
       },
       student: {
-        name: student.userId?.name || '',
+        name: student.userId?.name || student.name || '',
         rollNo: student.rollNo || student.rollNumber || '',
         admissionNumber: student.admissionNumber || '',
         class: submission.classId?.name || student.class || '',
         section: submission.sectionId?.name || student.section || '',
-        parentName: student.parentName || '',
+        parentName: student.parentName || student.guardianName || '',
       },
       exam: {
         name: submission.examId?.name || '',

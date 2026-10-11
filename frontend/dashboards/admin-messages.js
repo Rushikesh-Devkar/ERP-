@@ -2,7 +2,7 @@
   'use strict';
 
   DashUI.ensureRole('admin');
-  DashUI.setActiveNav('staff_messages');
+  // nav highlight handled by notices.js
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -50,7 +50,7 @@
   function setAudience(mode) {
     state.currentAudience = mode;
     ['all_staff', 'specific'].forEach((m) => {
-      document.getElementById('pill_' + m).classList.toggle('active', m === mode);
+      document.getElementById('mpill_' + m).classList.toggle('active', m === mode);
     });
     document.getElementById('recipientPickerWrap').classList.toggle('d-none', mode !== 'specific');
   }

@@ -127,6 +127,7 @@
           </div>
 
           <form id="wizardForm" class="wizard-panel p-3 p-md-4" enctype="multipart/form-data" novalidate>
+            <div id="stepErrorBanner" hidden></div>
             <section data-step="1">
               <div class="step-heading">
                 <h5 class="glass-title mb-1"><i class="fa-solid fa-user-graduate me-2"></i>Step 1 - Basic Student Info</h5>
@@ -493,12 +494,28 @@
     function validateStep(step){
       if(step === 3) syncPermanentAddress();
       let ok = true;
+      const failedIds = [];
       fieldsInStep(step).forEach(el => {
-        if(!validateField(el.id)) ok = false;
+        if(!validateField(el.id)){ ok = false; failedIds.push(el.id); }
       });
       (requiredByStep[step] || []).forEach(id => {
-        if(!validateField(id)) ok = false;
+        if(!validateField(id) && !failedIds.includes(id)){ ok = false; failedIds.push(id); }
       });
+
+      const banner = document.getElementById('stepErrorBanner');
+      if(!ok && banner){
+        const labels = failedIds.map(id => {
+          const lbl = document.querySelector(`label[for="${id}"]`) ||
+                      document.getElementById(id)?.closest('.col-12')?.querySelector('.form-label');
+          return (lbl ? lbl.textContent.replace('*','').trim() : id);
+        });
+        banner.innerHTML = `<div class="alert alert-danger">Please fix: ${labels.join(', ')}</div>`;
+        banner.hidden = false;
+        banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if(banner){
+        banner.hidden = true;
+        banner.innerHTML = '';
+      }
       return ok;
     }
 
@@ -624,6 +641,7 @@
         $('academic_year').value = $('academic_year').value.replace(/[^0-9-]/g, '').slice(0, 7);
         validateField('academic_year');
       });
+      $('dob').addEventListener('input', calcAge);
       $('dob').addEventListener('change', () => validateField('dob'));
       $('is_permanent_same').addEventListener('change', syncPermanentAddress);
       ['present_address_line1','present_address_line2','present_city','present_district','present_state','present_pincode'].forEach(id => {

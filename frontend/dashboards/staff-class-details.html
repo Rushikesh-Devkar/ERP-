@@ -1,5 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
+ <style>
+  html body .table-modern,
+  html body #studentsTableBody,
+  html body #searchResultsBody {
+    --bs-table-color: #000 !important;
+    --bs-table-color-state: #000 !important;
+    --bs-table-color-type: #000 !important;
+  }
+
+  html body .card-glass .glass-title,
+  html body .card-glass #studentSearchInput,
+  html body .card-glass .table-modern thead tr th,
+  html body .card-glass .table-modern tbody tr td,
+  html body .card-glass .table-modern tbody tr td *:not(i),
+  html body #addStudentsModal .table-modern tbody tr td,
+  html body #addStudentsModal .table-modern tbody tr td *:not(i) {
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+  }
+
+  html body .card-glass #studentSearchInput::placeholder {
+    color: #000 !important;
+    opacity: .6;
+  }
+</style>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -144,26 +169,12 @@
         </div>
         <div class="modal-body">
           <div class="row g-2 mb-3">
-            <div class="col-md-6">
+            <div class="col-md-9">
               <label class="form-label">Search by Name</label>
-              <input type="text" class="form-control" id="searchName" placeholder="Student name..." />
+              <input type="text" class="form-control" id="searchName" placeholder="Type student name..." autocomplete="off" oninput="searchStudents()" />
             </div>
-            <div class="col-md-3">
-              <label class="form-label">Admission No</label>
-              <input type="text" class="form-control" id="searchAdm" placeholder="e.g. ADM-108" />
-            </div>
-            <div class="col-md-3">
-              <label class="form-label">Roll No</label>
-              <input type="text" class="form-control" id="searchRoll" placeholder="e.g. 10" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Student ERP Email</label>
-              <input type="text" class="form-control" id="searchEmail" placeholder="student@school.edu" />
-            </div>
-            <div class="col-md-6 d-flex align-items-end">
-              <button class="btn btn-accent rounded-pill px-4" onclick="searchStudents()" id="btnSearchStudents">
-                <i class="fa-solid fa-magnifying-glass me-2"></i>Search
-              </button>
+            <div class="col-md-3 d-flex align-items-end">
+              <button class="btn btn-accent rounded-pill px-4" onclick="searchStudents()" id="btnSearchStudents"><i class="fa-solid fa-magnifying-glass me-2"></i>Search</button>
             </div>
           </div>
           <div id="searchResultsArea" class="d-none">
@@ -172,7 +183,6 @@
               <table class="table table-modern table-sm align-middle">
                 <thead>
                   <tr>
-                    <th></th>
                     <th>Student</th>
                     <th>Roll</th>
                     <th>Admission</th>
@@ -183,14 +193,14 @@
               </table>
             </div>
             <div class="d-flex justify-content-end mt-3">
-              <button class="btn btn-success rounded-pill px-4" onclick="addSelectedStudents()" id="btnAddSelected">
-                <i class="fa-solid fa-check me-2"></i>Add Selected
+              <button class="btn btn-success rounded-pill px-4" onclick="addSelectedStudents()" id="btnAddSelected" disabled>
+                <i class="fa-solid fa-check me-2"></i>Add Student
               </button>
             </div>
           </div>
           <div id="searchEmptyArea" class="d-none text-center text-muted py-4">
             <i class="fa-solid fa-user-slash fa-2x mb-2"></i><p style="font-weight: 600; color: #000000;">
-    No students found. Only already admitted ERP students can be added.
+    No admitted students match this name in this class and section.
 </p>
           </div>
         </div>
@@ -214,6 +224,7 @@
       let students = [];
       let searchResults = [];
       let selectedStudentIds = new Set();
+      let searchTimer = null;
       let addStudentsModal = null;
 
       const esc = StaffCommon.esc;
@@ -333,8 +344,8 @@ function flattenStudent(s) {
             <td>
               <div class="d-flex gap-1 flex-wrap">
                 <a href="staff-student-details.html?studentId=${f._id}&classId=${encodeURIComponent(classId)}" class="btn btn-sm btn-soft rounded-pill" title="View Profile"><i class="fa-solid fa-eye"></i></a>
-                <button class="btn btn-sm btn-soft rounded-pill" title="Remove from class" onclick="removeStudent('${f._id}', '${esc(name).replace(/'/g, "\\'")}')"><i class="fa-solid fa-user-minus" style="color:#dc2626;"></i></button>
-                <button class="btn btn-sm btn-soft rounded-pill" title="Move to another class" onclick="openMoveModal('${f._id}', '${esc(name).replace(/'/g, "\\'")}')"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                <button class="btn btn-sm btn-soft rounded-pill" title="Remove from class" onclick="removeStudent('${f._id}')"><i class="fa-solid fa-user-minus" style="color:#dc2626;"></i></button>
+                <button class="btn btn-sm btn-soft rounded-pill" title="Move to another class" onclick="openMoveModal('${f._id}')"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
               </div>
             </td>
           </tr>`;
@@ -354,46 +365,66 @@ function flattenStudent(s) {
       window.filterRoster = filterRoster;
 
       // ── Add Students ───────────────────────────────────────────────
-      function openAddStudentsModal() {
-        searchResults = [];
-        selectedStudentIds = new Set();
-        document.getElementById('searchResultsArea').classList.add('d-none');
-        document.getElementById('searchEmptyArea').classList.add('d-none');
-        if (addStudentsModal) addStudentsModal.show();
-      }
-      window.openAddStudentsModal = openAddStudentsModal;
+     function openAddStudentsModal() {
+  searchResults = [];
+  selectedStudentIds = new Set();
+  document.getElementById('searchResultsArea').classList.add('d-none');
+  document.getElementById('searchEmptyArea').classList.add('d-none');
+  document.getElementById('searchName').value = '';
+  if (addStudentsModal) addStudentsModal.show();
+  renderSearchResults();
+}
+window.openAddStudentsModal = openAddStudentsModal;
 
-      async function searchStudents() {
-        const name = document.getElementById('searchName').value.trim();
-        const adm = document.getElementById('searchAdm').value.trim();
-        const roll = document.getElementById('searchRoll').value.trim();
-        const email = document.getElementById('searchEmail').value.trim();
-        const btn = document.getElementById('btnSearchStudents');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Searching...';
-        try {
-          const data = await StaffAPI.searchClassroomStudents({ name, admissionNumber: adm, rollNo: roll, email });
-          searchResults = data.students || [];
-          // Filter out already-added
-          const addedIds = new Set(students.map(s => String(s._id)));
-          searchResults = searchResults.filter(s => !addedIds.has(String(s._id)));
-          selectedStudentIds = new Set();
-          renderSearchResults();
-        } catch (e) {
-          StaffCommon.showToast('Search failed: ' + e.message, 'error');
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-magnifying-glass me-2"></i>Search';
-        }
-      }
-      window.searchStudents = searchStudents;
+    async function searchStudents() {
+  clearTimeout(searchTimer);
+  const query = document.getElementById('searchName').value.trim();
+  if (!query) {
+    searchResults = [];
+    selectedStudentIds = new Set();
+    renderSearchResults();
+    return;
+  }
+  searchTimer = setTimeout(runStudentSearch, 250);
+}
+async function runStudentSearch() {
+  const name = document.getElementById('searchName').value.trim();
+  const btn = document.getElementById('btnSearchStudents');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Searching...';
+  try {
+    // Scope search to THIS class's classId/sectionId so teacher only
+    // ever sees students belonging to this class — not the whole school.
+    const scopeParams = { name };
+    // TeacherClass stores className/section as plain strings -- send
+    // those (not classId/sectionId, which this record doesn't have).
+    if (classDetail?.className) scopeParams.className = classDetail.className;
+    if (classDetail?.section) scopeParams.section = classDetail.section;
+    const data = await StaffAPI.searchClassroomStudents(scopeParams);
+    // Ignore stale responses when the user has already typed a new query.
+    if (name !== document.getElementById('searchName').value.trim()) return;
+    searchResults = data.students || [];
+    // Filter out already-added
+    const addedIds = new Set(students.map(s => String(s._id)));
+    searchResults = searchResults.filter(s => !addedIds.has(String(s._id)));
+    selectedStudentIds = new Set();
+    renderSearchResults();
+  } catch (e) {
+    StaffCommon.showToast('Search failed: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-magnifying-glass me-2"></i>Search';
+  }
+}
+window.searchStudents = searchStudents;
 
       function renderSearchResults() {
         const area = document.getElementById('searchResultsArea');
         const empty = document.getElementById('searchEmptyArea');
+        document.getElementById('btnAddSelected').disabled = selectedStudentIds.size === 0;
         if (!searchResults.length) {
           area.classList.add('d-none');
-          empty.classList.remove('d-none');
+          empty.classList.toggle('d-none', !document.getElementById('searchName').value.trim());
           return;
         }
         area.classList.remove('d-none');
@@ -404,10 +435,7 @@ function flattenStudent(s) {
           const roll = s.rollNumber || s.rollNo || '—';
           const sec = s.sectionName || s.section || '';
           return `
-          <tr>
-            <td>
-              <input type="checkbox" class="form-check-input student-select" value="${s._id}" style="cursor:pointer;" onchange="toggleSelect('${s._id}', this.checked)" ${selectedStudentIds.has(String(s._id)) ? 'checked' : ''} />
-            </td>
+          <tr class="student-search-result ${selectedStudentIds.has(String(s._id)) ? 'table-active' : ''}" onclick="toggleSelect('${s._id}')" style="cursor:pointer;">
             <td>${photoHtml(s.profilePhoto, name)} ${esc(name)}</td>
             <td>${roll}</td>
             <td>${adm}</td>
@@ -417,9 +445,10 @@ function flattenStudent(s) {
       }
       window.renderSearchResults = renderSearchResults;
 
-      function toggleSelect(id, checked) {
-        if (checked) selectedStudentIds.add(String(id));
-        else selectedStudentIds.delete(String(id));
+      function toggleSelect(id) {
+        selectedStudentIds = selectedStudentIds.has(String(id)) ? new Set() : new Set([String(id)]);
+        renderSearchResults();
+        document.getElementById('btnAddSelected').disabled = selectedStudentIds.size === 0;
       }
       window.toggleSelect = toggleSelect;
 
@@ -437,13 +466,21 @@ function flattenStudent(s) {
           StaffCommon.showToast('Failed: ' + e.message, 'error');
         } finally {
           btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-check me-2"></i>Add Selected';
+        btn.innerHTML = '<i class="fa-solid fa-check me-2"></i>Add Student';
         }
       }
       window.addSelectedStudents = addSelectedStudents;
 
       // ── Remove / Move student ──────────────────────────────────────
-      async function removeStudent(studentId, name) {
+      // Name is looked up here (not passed through the onclick attribute),
+      // so names with apostrophes/quotes can never break the HTML handler.
+      function studentNameById(studentId) {
+        const s = students.find(x => String(x._id) === String(studentId));
+        return s ? flattenStudent(s).name : 'this student';
+      }
+
+      async function removeStudent(studentId) {
+        const name = studentNameById(studentId);
         if (!confirm('Remove ' + name + ' from this class?')) return;
         try {
           const res = await StaffAPI.removeClassroomStudent(classId, studentId);
@@ -457,7 +494,8 @@ function flattenStudent(s) {
 
       // ── Move Student Modal ─────────────────────────────────────────
       let movingStudentId = null;
-      function openMoveModal(studentId, name) {
+      function openMoveModal(studentId) {
+        const name = studentNameById(studentId);
         movingStudentId = studentId;
         const classes = (window.teachingClassesCache || []).filter(c => String(c._id) !== String(classId));
         const opts = classes.length
@@ -509,4 +547,3 @@ function flattenStudent(s) {
   </script>
 </body>
 </html>
-

@@ -224,7 +224,7 @@ exports.applyLeave = async (req, res) => {
 
     const staff = await Staff.findOne({ userId: req.user?.userId });
     const staffId = staff?._id || null;
-    if (!staffId) return res.status(401).json({ message: 'Unauthorized' });
+    if (!staffId) return res.status(403).json({ message: 'Staff profile not found for this account' });
 
     // === VALIDATION ===
     if (!reason || !reason.trim()) return res.status(400).json({ message: 'Reason is required' });
@@ -369,7 +369,7 @@ exports.getLeaveRequests = async (req, res) => {
   try {
     const staff = await Staff.findOne({ userId: req.user?.userId }).select('_id');
     const staffId = staff?._id;
-    if (!staffId) return res.status(401).json({ message: 'Unauthorized' });
+    if (!staffId) return res.status(403).json({ message: 'Staff profile not found for this account' });
 
     const { year, status, search } = req.query;
     const filter = { staffId: staffId || null };
@@ -420,7 +420,7 @@ exports.getLeaveStats = async (req, res) => {
   try {
     const staff = await Staff.findOne({ userId: req.user?.userId });
     const staffId = staff?._id;
-    if (!staffId) return res.status(401).json({ message: 'Unauthorized' });
+    if (!staffId) return res.status(403).json({ message: 'Staff profile not found for this account' });
 
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -466,7 +466,7 @@ exports.getLeaveAnalytics = async (req, res) => {
   try {
     const staff = await Staff.findOne({ userId: req.user?.userId });
     const staffId = staff?._id;
-    if (!staffId) return res.status(401).json({ message: 'Unauthorized' });
+    if (!staffId) return res.status(403).json({ message: 'Staff profile not found for this account' });
 
     const now = new Date();
     const currentYear = now.getFullYear();
@@ -552,7 +552,7 @@ exports.cancelLeave = async (req, res) => {
   try {
     const staff = await Staff.findOne({ userId: req.user?.userId });
     const staffId = staff?._id;
-    if (!staffId) return res.status(401).json({ message: 'Unauthorized' });
+    if (!staffId) return res.status(403).json({ message: 'Staff profile not found for this account' });
 
     const { id } = req.params;
     const leave = await LeaveRequest.findOne({ _id: id, staffId });

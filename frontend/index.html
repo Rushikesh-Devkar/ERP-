@@ -160,6 +160,7 @@ const response = await fetch(`${API_BASE}/auth/login`, {
     window.location.href = '/dashboards/student-dashboard.html';
     break;
   case 'staff':
+  case 'teacher':
     window.location.href = '/dashboards/staff-dashboard-home.html';
     break;
   case 'principal':

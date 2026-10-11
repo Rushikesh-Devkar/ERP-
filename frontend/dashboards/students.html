@@ -206,8 +206,8 @@
 
       try{
         const [registered, admissionsData] = await Promise.all([
-          apiCall('/admin/students').catch(()=>[]),
-          apiCall('/admissions?page=1&limit=500').catch(()=>({items:[]}))
+          apiCall('/admin/students').catch((e)=>{ console.error('Failed to load /admin/students:', e); return []; }),
+          apiCall('/admissions?page=1&limit=500').catch((e)=>{ console.error('Failed to load /admissions:', e); return {items:[]}; })
         ]);
 
         const admissionItems = admissionsData.items || [];
@@ -372,4 +372,3 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-

@@ -536,20 +536,22 @@ exports.searchStudents = async (req, res) => {
     const staff = await currentStaff(req.user.userId);
     if (!staff) return res.status(404).json({ message: 'Staff profile not found' });
 
-    const { q = '', admissionNumber = '', rollNo = '', email = '', name = '', classId, sectionId, academicYear, limit = 20 } = req.query;
+    const { q = '', admissionNumber = '', rollNo = '', email = '', name = '', classId, sectionId, className, section, academicYear, limit = 20 } = req.query;
 
     const filter = {};
-    const ors = [];
+    const andClauses = [];
 
+    // ── Free-text search (roll/admission/name/email) -- these match
+    // each other with OR, never with the class scope below. ──────────
+    const textOrs = [];
     if (q) {
       const rx = new RegExp(escaped(q), 'i');
-      ors.push({ rollNo: rx });
-      ors.push({ admissionNumber: rx });
-      ors.push({ rollNumber: rx });
+      textOrs.push({ rollNo: rx });
+      textOrs.push({ admissionNumber: rx });
+      textOrs.push({ rollNumber: rx });
     }
     if (admissionNumber) filter.admissionNumber = new RegExp(escaped(admissionNumber), 'i');
     if (rollNo) filter.rollNo = new RegExp(escaped(rollNo), 'i');
-    if (classId) filter.$or = filter.$or || [];
     if (academicYear) filter.academicYear = academicYear;
 
     if (email || name) {
@@ -560,29 +562,80 @@ exports.searchStudents = async (req, res) => {
       if (uOrs.length) {
         const users = await User.find({ role: 'student', $or: uOrs }).select('_id');
         const userIds = users.map((u) => u._id);
-        if (userIds.length) ors.push({ userId: { $in: userIds } });
+        // If a name/email filter was given but matched no User at all,
+        // force zero results instead of silently ignoring the filter.
+        textOrs.push({ userId: { $in: userIds } });
+      }
+      // Admissions without ERP login have no User document. Their name lives
+      // on the admission application, linked to the Student profile by ID.
+      if (name) {
+        const nameRx = new RegExp(escaped(name.trim()), 'i');
+        const nameParts = name.trim().split(/\s+/).filter(Boolean).map((part) => new RegExp(escaped(part), 'i'));
+        const admissionNameOr = [
+          { student_first_name: nameRx },
+          { student_middle_name: nameRx },
+          { student_last_name: nameRx },
+        ];
+        // Match multi-part names such as "Rohan Kumar" across first/last fields.
+        if (nameParts.length > 1) {
+          admissionNameOr.push({ $and: nameParts.map((rx) => ({ $or: [
+            { student_first_name: rx }, { student_middle_name: rx }, { student_last_name: rx },
+          ] })) });
+        }
+        const admissions = await AdmissionApplication.find({ $or: admissionNameOr }).select('studentId');
+        textOrs.push({ _id: { $in: admissions.map((admission) => admission.studentId).filter(Boolean) } });
       }
     }
+    if (textOrs.length) andClauses.push({ $or: textOrs });
 
-    // Add class scope if provided
-    if (classId) {
+    // ── Hard class/section scope -- an AND constraint, always applied
+    // on top of the text search above. A teacher can only ever see
+    // students who actually belong to the class they're adding to;
+    // this is never OR'd away by a search box match from another class.
+    //
+    // TeacherClass stores className/section as plain strings (not the
+    // normalized Class/Section ObjectId refs), and many Student records
+    // likewise only have the plain `class`/`section` string fields
+    // populated (their classId/sectionObjectId refs are often null).
+    // So the primary match is by STRING, same as addStudents() below --
+    // this is what actually works for real data. classId/sectionId
+    // (ObjectId) are still accepted as a fallback for fully-normalized
+    // records.
+    if (className) {
+      // Class/section are free text, so match tolerantly (same idea as
+      // addStudents): ignore case/extra spaces and an optional leading
+      // "class"/"std"/"grade" word -- "2", "Class 2", "class  2" all match.
+      const coreClass = String(className).trim().toLowerCase().replace(/\s+/g, ' ').replace(/^(class|std|standard|grade)\.?\s+/, '');
+      const classDoc = classId && toObjectId(classId)
+        ? await Class.findById(classId).select('_id')
+        : await Class.findOne({ name: new RegExp('^\\s*((class|std|standard|grade)\\.?\\s*)?' + escaped(coreClass).replace(/ /g, '\\s+') + '\\s*$', 'i') }).select('_id');
+      const classMatches = [{ class: new RegExp('^\\s*((class|std|standard|grade)\\.?\\s*)?' + escaped(coreClass).replace(/ /g, '\\s+') + '\\s*$', 'i') }];
+      if (classDoc) classMatches.push({ classId: classDoc._id });
+      andClauses.push({ $or: classMatches });
+      if (section) {
+        const sectionRx = new RegExp('^\\s*' + escaped(String(section).trim()) + '\\s*$', 'i');
+        const sectionDoc = classDoc ? await Section.findOne({ classId: classDoc._id, name: sectionRx }).select('_id') : null;
+        const sectionMatches = [{ section: sectionRx }, { sectionId: sectionRx }];
+        if (sectionDoc) sectionMatches.push({ sectionObjectId: sectionDoc._id });
+        andClauses.push({ $or: sectionMatches });
+      }
+    } else if (classId) {
       const cid = toObjectId(classId);
       if (cid) {
+        filter.classId = cid;
         if (sectionId) {
           const sid = toObjectId(sectionId);
-          if (sid) {
-            ors.push({ classId: cid, sectionObjectId: sid });
-            ors.push({ classId: cid, section: sectionId });
-          } else {
-            ors.push({ classId: cid });
-          }
-        } else {
-          ors.push({ classId: cid });
+          andClauses.push({
+            $or: [
+              ...(sid ? [{ sectionObjectId: sid }] : []),
+              { section: sectionId },
+            ],
+          });
         }
       }
     }
 
-    if (ors.length) filter.$or = ors;
+    if (andClauses.length) filter.$and = andClauses;
 
     const students = await Student.find(filter)
       .populate('userId', 'name email')
@@ -590,8 +643,18 @@ exports.searchStudents = async (req, res) => {
       .limit(Math.min(100, Number(limit) || 20))
       .lean();
 
+    const admissionRecords = students.length
+      ? await AdmissionApplication.find({ studentId: { $in: students.map((student) => student._id) } })
+        .sort({ createdAt: -1 }).select('studentId student_first_name student_middle_name student_last_name').lean()
+      : [];
+    const admissionNames = new Map();
+    for (const admission of admissionRecords) {
+      const sid = String(admission.studentId);
+      if (!admissionNames.has(sid)) admissionNames.set(sid, [admission.student_first_name, admission.student_middle_name, admission.student_last_name].filter(Boolean).join(' ').trim());
+    }
+
     const mapped = students.map((s) => {
-      const nm = s.userId?.name || '';
+      const nm = s.userId?.name || admissionNames.get(String(s._id)) || '';
       const sec = s.section || s.sectionId || '';
       return {
         _id: s._id,
@@ -637,10 +700,47 @@ exports.addStudents = async (req, res) => {
       return res.status(403).json({ message: 'You do not have access to this class' });
     }
 
-    // Validate all students exist (must be already-admitted ERP students)
-    const students = await Student.find({ _id: { $in: studentIds.map(toObjectId).filter(Boolean) } }).select('_id');
+    // Validate all students exist AND actually belong to THIS class +
+    // section. This is the real enforcement point -- even a direct API
+    // call (bypassing the search UI) can never add a student from a
+    // different class than the one the teacher is adding to.
+    const studentClassDoc = teacherClass.classId
+      ? await Class.findById(teacherClass.classId).select('_id')
+      : await Class.findOne({ name: new RegExp('^\\s*((class|std|standard|grade)\\.?\\s*)?' + escaped(teacherClass.className.trim().toLowerCase().replace(/^(class|std|standard|grade)\\.?\\s+/, '')).replace(/ /g, '\\s+') + '\\s*$', 'i') }).select('_id');
+    const studentSectionDoc = teacherClass.sectionId
+      ? await Section.findById(teacherClass.sectionId).select('_id')
+      : studentClassDoc ? await Section.findOne({ classId: studentClassDoc._id, name: new RegExp('^\\s*' + escaped(teacherClass.section) + '\\s*$', 'i') }).select('_id') : null;
+    const students = await Student.find({ _id: { $in: studentIds.map(toObjectId).filter(Boolean) } })
+      .select('_id class section sectionId classId sectionObjectId');
+
     if (students.length !== new Set(studentIds.map(String)).size) {
       return res.status(400).json({ message: 'One or more student IDs are invalid' });
+    }
+
+    // Class/section are free-text fields (no fixed dropdown), so the same
+    // class can be stored differently in different places -- "Class 2",
+    // "2", "class  2", etc. Normalize before comparing: lowercase, trim,
+    // collapse whitespace, and drop a leading "class"/"std"/"grade" word.
+    const normalizeClassLabel = (val) =>
+      String(val || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .replace(/^(class|std|standard|grade)\.?\s+/, '');
+    const normalizeSimple = (val) => String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+    const expectedClass = normalizeClassLabel(teacherClass.className);
+    const expectedSection = normalizeSimple(teacherClass.section);
+
+    const mismatched = students.filter((s) => {
+      const classMatches = normalizeClassLabel(s.class) === expectedClass || (studentClassDoc && String(s.classId) === String(studentClassDoc._id));
+      const sectionMatches = normalizeSimple(s.section || s.sectionId) === expectedSection || (studentSectionDoc && String(s.sectionObjectId) === String(studentSectionDoc._id));
+      return !(classMatches && sectionMatches);
+    });
+    if (mismatched.length) {
+      return res.status(400).json({
+        message: `${mismatched.length} selected student(s) do not belong to ${teacherClass.className} - ${teacherClass.section}. You can only add students from this class.`,
+      });
     }
 
     // Verify they aren't already added
@@ -1740,4 +1840,3 @@ exports.adminListTeacherClasses = async (req, res) => {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
-

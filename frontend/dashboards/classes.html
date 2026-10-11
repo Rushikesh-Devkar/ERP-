@@ -38,7 +38,7 @@
       </div>
 
       <div class="sidebar-nav nav flex-column gap-1 px-2 pb-3" style="overflow:auto;">
-        <a class="nav-link" href="admin-dashboard.html" data-nav="dashboard" onclick="AppViews.render('dashboard')">
+        <a class="nav-link" href="./admin-dashboard.html" data-nav="dashboard">
           <i class="fa-solid fa-gauge-high"></i>
           <span>Dashboard</span>
         </a>
@@ -48,60 +48,59 @@
           <span>Students</span>
         </a>
 
-        <a class="nav-link" href="#" onclick="adminNavigate('admissions')" data-nav="admissions">
+        <a class="nav-link" href="./admissions.html" data-nav="admissions">
           <i class="fa-solid fa-file-signature"></i>
           <span>Admissions</span>
         </a>
 
-        <a class="nav-link" href="./attendance.html" onclick="return true" data-nav="attendance">
+        <a class="nav-link" href="./attendance.html" data-nav="attendance">
           <i class="fa-solid fa-calendar-check"></i>
           <span>Attendance</span>
         </a>
 
-        <a class="nav-link active" href="#" onclick="location.href='./classes.html'" data-nav="classes">
+        <a class="nav-link active" href="./classes.html" data-nav="classes">
           <i class="fa-solid fa-layer-group"></i>
           <span>Classes</span>
         </a>
 
-        <a class="nav-link" href="#" onclick="location.href='./subjects.html'" data-nav="subjects">
-          <i class="fa-solid fa-book"></i>
-          <span>Subjects</span>
-        </a>
-
-       
-        <a class="nav-link" href="#" onclick="adminNavigate('fee_collection')" data-nav="fee_collection">
-          <i class="fa-solid fa-receipt"></i>
-          <span>Fee Collection</span>
-        </a>
-
-        <a class="nav-link" href="#" onclick="adminNavigate('fee_reports')" data-nav="fee_reports">
-          <i class="fa-solid fa-file-lines"></i>
-          <span>Fee Reports</span>
-        </a>
-
-        <a class="nav-link" href="/teachers" data-nav="teachers">
+        <a class="nav-link" href="./teachers.html" data-nav="teachers">
           <i class="fa-solid fa-chalkboard-user"></i>
           <span>Teachers</span>
         </a>
 
-        <a class="nav-link" href="#" onclick="adminNavigate('notices')" data-nav="notices">
+        <a class="nav-link" href="./generate-id-card.html" data-nav="id_card">
+          <i class="fa-solid fa-id-card"></i>
+          <span>Student ID Cards</span>
+        </a>
+
+        <a class="nav-link" href="./class-result-approval.html" data-nav="class_results">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span>Result Declaration</span>
+        </a>
+
+        <a class="nav-link" href="./fees-collection.html" data-nav="fees">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Fee Collection</span>
+        </a>
+
+        <a class="nav-link" href="./leave-management.html" data-nav="leaves">
+          <i class="fa-solid fa-calendar-xmark"></i>
+          <span>Leave Management</span>
+        </a>
+
+        <a class="nav-link" href="./notices.html" data-nav="notices">
           <i class="fa-solid fa-bullhorn"></i>
           <span>Notices</span>
         </a>
 
-        <a class="nav-link" href="#" onclick="adminNavigate('messages')" data-nav="messages">
+        <a class="nav-link" href="./admin-messages.html" data-nav="messages">
           <i class="fa-regular fa-message"></i>
           <span>Messages</span>
         </a>
 
-        <a class="nav-link" href="#" onclick="adminNavigate('reports')" data-nav="reports">
-          <i class="fa-solid fa-chart-line"></i>
-          <span>Reports</span>
-        </a>
-
-        <a class="nav-link" href="#" onclick="adminNavigate('settings')" data-nav="settings">
-          <i class="fa-solid fa-gear"></i>
-          <span>Settings</span>
+        <a class="nav-link" href="./user-management.html" data-nav="users">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>User Management</span>
         </a>
 
         <a class="nav-link mt-2" href="#" onclick="DashUI.logout()">

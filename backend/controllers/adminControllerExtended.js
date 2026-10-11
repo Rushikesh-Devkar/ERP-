@@ -786,7 +786,7 @@ exports.postLeaveAction = async (req, res) => {
     if (!requestId || !action) return res.status(400).json({ message: 'requestId and action are required' });
 
     const actor = attachActorNames(req);
-    if (!actor.adminId) return res.status(401).json({ message: 'Unauthorized' });
+    if (!actor.adminId) return res.status(403).json({ message: 'Admin profile not found for this account' });
 
     const leave = await LeaveRequest.findById(requestId);
     if (!leave) return res.status(404).json({ message: 'Leave request not found' });

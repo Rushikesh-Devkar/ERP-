@@ -47,8 +47,14 @@ const teacherClassSchema = new mongoose.Schema(
     ],
 
     // Teacher's own snapshot at creation (for display/search without joins)
+        // Teacher's own snapshot at creation (for display/search without joins)
     teacherName: { type: String, trim: true, default: '' },
 
+    // ── Class Teacher for this class+section (MANDATORY) ───────────────────
+    // Whoever is Class Teacher of this className+section reviews/approves
+    // attendance taken by other subject teachers before students see it.
+    classTeacherId: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff', default: null },
+    classTeacherName: { type: String, trim: true, default: '' },
     status: {
   type: String,
   enum: ['Pending', 'Active', 'Rejected', 'Archived'],

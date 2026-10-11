@@ -1,6 +1,7 @@
 /* Shared dashboard helpers */
-(function(){
-  const API_BASE = 'http://localhost:5000/api';
+  const API_BASE = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http') && window.location.port && window.location.port !== '5000' && (window.location.port === '5500' || window.location.port === '3000' || window.location.port === '8080')) 
+    ? 'http://localhost:5000/api' 
+    : '/api';
 
   function getToken(){ return localStorage.getItem('token'); }
   function getUser(){
@@ -41,7 +42,10 @@ function cleanToken(t){
           const parsed = JSON.parse(text);
           if(parsed && parsed.message) message = parsed.message;
         }catch{}
-        if(res.status === 401){
+        // Logout only when the token itself is bad/expired. Other 401s
+        // (e.g. 'Unauthorized' for a missing profile) must NOT kick the user out.
+        const tokenProblem = /no token|invalid token|expired|token is not|jwt|malformed|signature/i.test(message);
+        if(res.status === 401 && tokenProblem){
           window.DashUI.logout();
           throw new Error(message || 'Your session has expired. Please log in again.');
         }
@@ -256,4 +260,3 @@ function cleanToken(t){
       });
     }
   };
-})();

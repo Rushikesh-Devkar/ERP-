@@ -139,7 +139,7 @@ exports.getSchoolInfoForIdCard = async (req, res) => {
     let school = null;
 
     if (School) {
-      school = await School.getActive().lean();
+      school = await School.getActive();
     }
 
     res.json({
